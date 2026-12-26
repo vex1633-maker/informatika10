@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='ank:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><title>Анкета: мои цифровые умения</title>
+<meta name="description" content="Анкета самооценки цифровых умений для учеников на уроках информатики, на русском и румынском. Ученик отмечает десять утверждений по шкале от 1 до 5 и получает короткий код для учителя. Синее оформление в стиле среды Turbo Pascal. Chestionar de autoevaluare a competențelor digitale.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Golos+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#080a2e);--ink:light-dark(#0b0d33,#eef0ff);--mute:light-dark(#4d5075,#b3b7e0);--line:light-dark(#c9cce6,#33388a);--link:light-dark(#0a0aa8,#5ff0f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,46px);line-height:1.08;text-wrap:balance}
+header,footer{background:#0a0aa8;color:#fff;padding:28px max(5vw,16px) 32px}header>*,main,footer>*{max-width:900px;margin-inline:auto}
+header p{margin-top:12px;padding-right:max(0px,calc(100% - 38em))}header>div{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+button{font:600 16px "Golos Text",sans-serif;min-height:44px;cursor:pointer;color:inherit;background:none;border:2px solid currentColor}
+:focus-visible{outline:3px solid #ffee55;outline-offset:2px;box-shadow:0 0 0 6px #000}
+#lang button{width:52px}#lang [aria-pressed=true]{background:#ffee55;color:#06066e;border-color:#ffee55}
+main{padding:12px 16px 40px}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:22px 0}legend{float:left;width:100%;font-size:19px;font-weight:500;padding:0;margin-bottom:12px}
+.o{clear:both;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.o label{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 4px;border:2px solid var(--line);cursor:pointer;text-align:center;font-size:14px;line-height:1.2;min-height:78px}
+.o b{font:700 24px/1.1 "JetBrains Mono",monospace;color:var(--link)}.o input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.o label:has(:checked){background:#ffee55;color:#06066e;border-color:#06066e}.o label:has(:checked) b{color:#06066e}.o label:has(:focus-visible){outline:3px solid #0a7a3a;outline-offset:2px}
+.miss legend{color:light-dark(#b00020,#ff9aa8)}
+footer{padding-block:32px}footer h2{font-size:26px}#code{font:700 clamp(28px,8vw,60px)/1.1 "JetBrains Mono",monospace;color:#ffee55;margin:12px auto}
+footer button{padding:8px 18px;margin:16px 8px 0 0}footer .y{background:#ffee55;color:#06066e;border-color:#ffee55}
+[hidden]{display:none!important}
+@media(max-width:560px){.o{gap:5px}.o span{font-size:13px;letter-spacing:-.01em}.o label{padding:8px 2px}}
+</style></head><body>
+<header><div><h1 id="h"></h1><div id="lang" role="group" aria-label="Язык / Limba"><button type="button" id="l-ru">RU</button><button type="button" id="l-ro">RO</button></div></div><p id="p"></p></header>
+<main id="m"></main>
+<footer><div aria-live="polite"><h2 id="t"></h2><p id="code" hidden></p><p id="n"></p></div><div><button type="button" class="y" id="go"></button><button type="button" id="copy" hidden></button><button type="button" id="re"></button></div></footer>
+<script>{
+const Q={"areas": [["Поиск информации и работа с данными", "Informații și date"], ["Общение и сотрудничество", "Comunicare și colaborare"], ["Создание цифрового контента", "Creare de conținut digital"], ["Безопасность", "Siguranță"], ["Решение проблем", "Rezolvare de probleme"]], "q": [["Нахожу нужное правило или пример на Паскале на сайте или в учебнике.", "Găsesc regula sau exemplul de Pascal de care am nevoie pe site sau în manual."], ["Выбираю подходящий тип данных для каждой величины в задаче.", "Aleg tipul de date potrivit pentru fiecare mărime din problemă."], ["Могу понятно объяснить однокласснику, как работает программа.", "Pot explica clar unui coleg cum funcționează un program."], ["Могу передать учителю свою программу или результат в цифровом виде.", "Pot transmite profesorului programul sau rezultatul meu în format digital."], ["Могу записать формулу выражением на Паскале.", "Pot scrie o formulă ca expresie în Pascal."], ["Могу без помощи написать программу с вводом, вычислением и выводом.", "Pot scrie fără ajutor un program cu citire, calcul și afișare."], ["Знаю, какие личные данные не стоит указывать на учебных сайтах.", "Știu ce date personale nu trebuie să indic pe site-urile educaționale."], ["Проверяю, можно ли доверять ссылке или файлу, прежде чем их открыть.", "Verific dacă un link sau un fișier este de încredere înainte de a-l deschide."], ["Могу найти и исправить ошибку в своей программе.", "Pot găsi și corecta o eroare în programul meu."], ["Проверяю программу на данных, для которых знаю правильный ответ.", "Verific programul cu date pentru care cunosc răspunsul corect."]], "s": [["Совсем нет", "Deloc"], ["Скорее нет", "Mai degrabă nu"], ["Отчасти", "Parțial"], ["Скорее да", "Mai degrabă da"], ["Точно да", "Cu siguranță da"]]},$=i=>document.getElementById(i);
+const W={h:['Мои цифровые умения','Competențele mele digitale'],p:['Отметьте, насколько каждое утверждение подходит вам сейчас. Это не оценка, правильных ответов нет. Имя указывать не нужно.','Marcați cât de mult vi se potrivește acum fiecare afirmație. Nu este o notă și nu există răspunsuri corecte. Numele nu trebuie indicat.'],
+go:['Получить код','Obține codul'],re:['Начать заново','De la început'],copy:['Скопировать код','Copiază codul']};
+let S={l:0,a:Array(10).fill(0),d:0};try{const x=JSON.parse(pageStore.getItem('anketa10'));if(x?.a?.length==10)S=x}catch{}
+const save=()=>{try{pageStore.setItem('anketa10',JSON.stringify(S))}catch{}};
+const code=()=>{const c=S.a.reduce((s,v,i)=>s+v*[1,3,7,9][i%4],0)%10,s=S.a.join('');return s.slice(0,5)+' '+s.slice(5)+' '+c};
+const foot=()=>{const k=S.a.filter(Boolean).length,l=S.l,full=S.d&&k==10;$('code').hidden=$('copy').hidden=!full;$('go').hidden=full;$('code').textContent=full?code():'';
+$('t').textContent=full?['Ваш код','Codul dumneavoastră'][l]:['Отвечено: ','Răspunsuri: '][l]+k+['  из 10',' din 10'][l].replace('  ',' ');
+$('n').textContent=full?['Сообщите учителю свой номер и этот код.','Comunicați profesorului numărul dumneavoastră și acest cod.'][l]:S.d?['Ответьте на все утверждения: пропущенные выделены.','Răspundeți la toate afirmațiile: cele omise sunt evidențiate.'][l]:''};
+const draw=()=>{const l=S.l;document.documentElement.lang=['ru','ro'][l];for(const k in W)$(k).textContent=W[k][l];$('l-ru').ariaPressed=!l;$('l-ro').ariaPressed=!!l;
+$('m').innerHTML=Q.q.map((q,i)=>`<fieldset id="f${i}"${S.d&&!S.a[i]?' class="miss"':''}><legend>${i+1}. ${q[l]}</legend><div class="o">${Q.s.map((s,j)=>`<label><input type="radio" name="q${i}" id="q${i}-${j+1}" value="${j+1}"${S.a[i]==j+1?' checked':''}><b>${j+1}</b><span>${s[l]}</span></label>`).join('')}</div></fieldset>`).join('');foot()};
+$('m').addEventListener('change',e=>{const i=+e.target.name.slice(1);S.a[i]=+e.target.value;$('f'+i).className='';save();foot()});
+$('lang').onclick=e=>{const b=e.target.closest('button');if(b){S.l=b.id=='l-ro'?1:0;save();draw()}};
+$('go').onclick=()=>{S.d=1;save();draw();const i=S.a.indexOf(0);if(i>=0)$('f'+i).scrollIntoView({block:'center'})};
+$('re').onclick=()=>{S.a=Array(10).fill(0);S.d=0;save();draw();scrollTo(0,0)};
+$('copy').onclick=async()=>{let ok=0;try{await navigator.clipboard.writeText($('code').textContent);ok=1}catch{const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r)}$('copy').textContent=ok?['Скопировано','Copiat'][S.l]:['Код выделен','Codul este selectat'][S.l]};
+window.kit?.hot?.snapshot?.(()=>S);const start=x=>{if(x?.a?.length==10)S=x;draw()};window.kit?.hot?.ready?window.kit.hot.ready(start):start(window.kit?.hot?.data);
+(async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>{const l=i?.lang=='ro'?1:i?.lang=='ru'?0:-1;if(l>=0&&l!=S.l){S.l=l;save();draw()}};f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
+}</script></body></html>

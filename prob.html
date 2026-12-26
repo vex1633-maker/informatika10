@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='prob:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><title>Пробный тест: простые типы данных</title>
+<meta name="description" content="Пробный онлайн-тест по информатике для 10 класса на русском и румынском: концепция данных и простые типы в Pascal. Восемь заданий на 50 баллов, автопроверка, оценка по шкале и разбор ошибок после сдачи.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f2,#0d1714);--card:light-dark(#fff,#15231f);--ink:light-dark(#0f1f1b,#e8f1ec);--mute:light-dark(#566b64,#9db3aa);
+--line:light-dark(#d9e3dd,#284039);--g:#00463c;--g2:light-dark(#00463c,#7fd4b8);--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#0b7a4b,#5fd39a);
+--codebg:light-dark(#f1f5ef,#0f1c18);--sel:light-dark(#e6f5c8,#1f3a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+pre,code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+pre{overflow-x:auto;background:var(--codebg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.5}
+.band{background:var(--g);color:#fff;padding:28px 16px 30px}
+.band .in{max-width:860px;margin:auto}
+.band h1{font-size:clamp(28px,5vw,44px)}
+.band p{margin:8px 0 0;color:var(--lime)}
+main{max-width:860px;margin:auto;padding:18px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.task h3{font-size:19px;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.pts{font:600 13px Inter,sans-serif;color:var(--g2);white-space:nowrap}
+.theme{margin:30px 0 6px;font-size:15px;color:var(--g2);font-weight:600}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
+select{cursor:pointer}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+button{font:600 16px Inter,sans-serif;border:0;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--g);color:#fff}
+button.alt{background:transparent;color:var(--g2);border:1.5px solid var(--g2)}
+button:disabled{opacity:.5;cursor:default}
+.vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.vars button{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:18px;padding:16px}
+.vars button.on{border-color:var(--g2);background:var(--sel)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.tok{font-family:"JetBrains Mono",monospace;font-size:16px;background:var(--codebg);padding:3px 8px;border-radius:6px;justify-self:start}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:8px 14px;min-width:56px;font-weight:500}
+.seg button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.legend{font-size:14px;color:var(--mute);margin:6px 0 4px}
+.stmt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.exh{font-size:13px;color:var(--mute);border-top:0;padding-bottom:0}
+.gridw{overflow-x:auto;padding-bottom:4px}
+table.g{border-collapse:collapse;margin:8px 0}
+table.g th{font:500 12px Inter,sans-serif;color:var(--mute);padding:2px 0;width:26px}
+table.g td{padding:0;border:1px solid var(--line)}
+table.g td.rn{border:0;font-size:12px;color:var(--mute);padding-right:6px;text-align:right}
+table.g input{width:26px;height:38px;border:0;border-radius:0;text-align:center;font:600 18px "JetBrains Mono",monospace;padding:0;min-height:0;background:var(--card)}
+.code8{white-space:pre-wrap;line-height:2.3}
+.code8 select{width:auto;display:inline-block;min-height:36px;padding:4px 6px;font-family:"JetBrains Mono",monospace;font-size:15px;margin:2px 0;border-color:var(--coral)}
+.code8 select.done{border-color:var(--g2);background:var(--sel)}
+.extab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin:8px 0}
+.extab div{background:var(--codebg);border-radius:8px;padding:8px 10px;font-family:"JetBrains Mono",monospace;white-space:pre-wrap;font-size:14px}
+.extab b{display:block;font:600 12px Inter,sans-serif;color:var(--mute);margin-bottom:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:8px 16px}
+.bar .in{max-width:860px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.bar .who{font-weight:600;flex:1}
+.prog{height:5px;background:rgba(255,255,255,.25);border-radius:3px;flex-basis:100%}
+.prog i{display:block;height:100%;background:var(--lime);border-radius:3px;width:0;transition:width .3s}
+.submit{display:flex;justify-content:center;margin-top:24px}
+.submit button{font-size:18px;padding:16px 34px;background:var(--coral)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .card{max-width:440px;width:100%}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.big{font:700 clamp(56px,14vw,96px)/1 "Inter Tight",sans-serif;color:var(--g2)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:center}
+.res .card{margin:0}
+.sl{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.sl .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.sl .t i{display:block;height:100%;background:var(--ok)}
+.note{font-size:14px;color:var(--mute)}
+.warn{background:var(--coral);color:#1a0b07;padding:8px 16px;text-align:center;font-size:14px;font-weight:500}
+.err{color:var(--coral);font-weight:600}
+.qr{background:#fff;padding:14px;border-radius:14px;width:min(100%,420px);margin:12px auto;display:block}
+.qr svg{display:block;width:100%;height:auto}
+.url{word-break:break-all;text-align:center;font-family:"JetBrains Mono",monospace;font-size:14px}
+.hide{display:none!important}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.ex{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ex .e{grid-column:1/-1}.exh{display:none}.extab{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media print{.bar,.btns,.noprint{display:none!important}.band{background:#fff;color:#000}.band p{color:#000}}
+
+.lg{float:right;display:flex;gap:4px}.lg button{min-width:44px;padding:8px;background:transparent;color:#fff;border:1.5px solid #fff}.lg [aria-pressed=true]{background:#fff;color:var(--g)}
+pre,.tok,.mono{font-variant-ligatures:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere}.tok{overflow-wrap:anywhere}.row select,.row input{font-family:"JetBrains Mono",monospace;font-size:15px}input[type=text]::placeholder{color:var(--mute)}
+.task{animation:up .4s backwards}@keyframes up{from{opacity:0;transform:translateY(14px)}}.task.full{border-color:var(--ok)}.task.full .pts::after{content:"";display:inline-block;width:6px;height:11px;border:solid var(--ok);border-width:0 3px 3px 0;transform:rotate(42deg);margin-left:10px;animation:up .3s}
+.seg button{transition:background .2s}.seg button:active{transform:scale(.95)}.bad{border-top:1px solid var(--line);padding:9px 0}.bad b{color:var(--ok)}.bad s{color:var(--coral)}.sl .t i{transition:width .8s}.sl{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.5em}
+.stmt{grid-template-columns:minmax(0,1fr) auto}.task h3 .pts{flex:none}@media(max-width:560px){.stmt{grid-template-columns:minmax(0,1fr)}}
+button.alt{color:var(--g2)}.submit button{color:#1a0b07}.vars.one{grid-template-columns:minmax(0,1fr)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section id="s-start"><div class="band"><div class="in"><div class="lg" role="group" aria-label="Язык / Limba"><button type="button" data-l="ru" lang="ru">RU</button><button type="button" data-l="ro" lang="ro">RO</button></div><h1 id="h1"></h1><p id="hp"></p></div></div><main id="stm"></main></section>
+<section id="s-test" class="hide"><div class="bar"><div class="in"><span class="who" id="who"></span><span id="cnt"></span><span id="tm" class="mono"></span><div class="prog"><i id="pg"></i></div></div></div><main><div id="tasks"></div><div id="mood"></div><div class="submit"><button type="button" id="fin"></button></div></main></section>
+<section id="s-res" class="hide"><div class="band"><div class="in"><h1 id="rh"></h1><p id="rw"></p></div></div><main id="rb"></main></section>
+<div class="modal" id="mdl"><div class="card" role="dialog" aria-modal="true" aria-labelledby="m-t"><h3 id="m-t"></h3><p id="m-x"></p><div class="btns" id="m-b"></div></div></div>
+<script>/* Проверка ответов: одинаковая в таблице и в пробном варианте. */
+function norm_(s) {
+  return String(s == null ? '' : s).trim().replace(/[’‘`´′]/g, "'").replace(/[−–—]/g, '-')
+    .split("'").map(function (x, i) { return i % 2 ? x : x.toLowerCase().replace(/\s+/g, ' ').replace(/ ?([=;:,().+\-]) ?/g, '$1'); }).join("'")
+    .replace(/ ?'([^']*)' ?/g, "'$1'");
+}
+function same_(a, k) { a = norm_(a); return a !== '' && [].concat(k).some(function (x) { return norm_(x) === a; }); }
+function markFor(total) {
+  var sc = [[48, 10], [45, 9], [37, 8], [29, 7], [21, 6], [13, 5], [9, 4], [5, 3], [1, 2], [0, 1]];
+  for (var i = 0; i < sc.length; i++) if (total >= sc[i][0]) return sc[i][1];
+  return 1;
+}
+function gradeTest(key, a) {
+  a = Array.isArray(a) ? a : [];
+  var ok = key.map(function (t, i) { var r = Array.isArray(a[i]) ? a[i] : []; return t.map(function (k, j) { return typeof k === 'number' ? r[j] === k : same_(r[j], k); }); });
+  var scores = ok.map(function (t) { return t.filter(Boolean).length; });
+  var total = scores.reduce(function (x, y) { return x + y; }, 0);
+  return { ok: ok, scores: scores, total: total, mark: markFor(total) };
+}
+
+</script><script>{
+const TASKS={"P":[{"h":["Тип константы","Tipul constantei"],"intro":["Определите тип каждой константы.","Determinați tipul fiecărei constante."],"kind":"sel","rows":[{"q":"const c1 = 100;","o":["integer","real","char","boolean"]},{"q":"const c2 = true;","o":["integer","real","char","boolean"]},{"q":"const c3 = 2.5;","o":["integer","real","char","boolean"]},{"q":"const c4 = 'a';","o":["integer","real","char","boolean"]},{"q":"const c5 = 1E3;","o":["integer","real","char","boolean"]},{"q":"const c6 = '9';","o":["integer","real","char","boolean"]}]},{"h":["Верно или неверно","Adevărat sau fals"],"intro":["Оцените каждое утверждение о языке Паскаль.","Apreciați fiecare afirmație despre limbajul Pascal."],"kind":"seg","rows":[{"q":["Тип boolean является порядковым.","Tipul boolean este ordinal."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["У последнего значения перечисления есть следующее значение.","Ultima valoare a unei enumerări are o valoare următoare."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["Тип данных задаёт множество значений и допустимые операции.","Tipul de date stabilește mulțimea valorilor și operațiile admise."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["Переменной типа integer можно присвоить значение типа real.","Unei variabile de tipul integer i se poate atribui o valoare de tipul real."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["Анонимный тип не имеет имени.","Tipul anonim nu are nume."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["Базовый тип интервала 'A'..'Z' — integer.","Tipul de bază al subdomeniului 'A'..'Z' este integer."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["Значение переменной может меняться во время работы программы.","Valoarea unei variabile se poate schimba în timpul execuției programului."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]},{"q":["Операция div определена для типа real.","Operația div este definită pentru tipul real."],"o":[["Верно","Adevărat"],["Неверно","Fals"]]}]},{"h":["Операции и присваивание","Operații și atribuire"],"intro":["Даны описания переменных. Определите, допустим ли каждый оператор присваивания.","Sunt date descrierile variabilelor. Stabiliți dacă fiecare atribuire este admisă."],"kind":"seg","rows":[{"q":"n := 3.5","o":[["Допустимо","Admis"],["Ошибка","Eroare"]]},{"q":"n := n div 2","o":[["Допустимо","Admis"],["Ошибка","Eroare"]]},{"q":"b := not b","o":[["Допустимо","Admis"],["Ошибка","Eroare"]]},{"q":"c := b","o":[["Допустимо","Admis"],["Ошибка","Eroare"]]},{"q":"x := 7","o":[["Допустимо","Admis"],["Ошибка","Eroare"]]},{"q":"n := ord(c)","o":[["Допустимо","Admis"],["Ошибка","Eroare"]]}],"code":"var n: integer;  x: real;\n    c: char;     b: boolean;"},{"h":["Идентичные и совместимые типы","Tipuri identice și compatibile"],"intro":["Для каждой пары определите, идентичны ли типы, только совместимы или несовместимы.","Pentru fiecare pereche stabiliți dacă tipurile sunt identice, doar compatibile sau incompatibile."],"kind":"sel","rows":[{"q":["A1 и A2","A1 și A2"],"o":[["идентичны","identice"],["только совместимы","doar compatibile"],["несовместимы","incompatibile"]]},{"q":["A3 и integer","A3 și integer"],"o":[["идентичны","identice"],["только совместимы","doar compatibile"],["несовместимы","incompatibile"]]},{"q":["A4 и A5","A4 și A5"],"o":[["идентичны","identice"],["только совместимы","doar compatibile"],["несовместимы","incompatibile"]]},{"q":["A4 и char","A4 și char"],"o":[["идентичны","identice"],["только совместимы","doar compatibile"],["несовместимы","incompatibile"]]},{"q":["типы переменных k и l","tipurile variabilelor k și l"],"o":[["идентичны","identice"],["только совместимы","doar compatibile"],["несовместимы","incompatibile"]]},{"q":["A3 и тип переменной m","A3 și tipul variabilei m"],"o":[["идентичны","identice"],["только совместимы","doar compatibile"],["несовместимы","incompatibile"]]}],"code":"type A1 = boolean;\n     A2 = A1;\n     A3 = 10..99;\n     A4 = (Nord, Sud, Est, Vest);\n     A5 = Sud..Est;\nvar  k, l: 'a'..'f';\n     m: 10..99;"},{"h":["Порядковые типы","Tipuri ordinale"],"intro":["Проанализируйте описания типов и запишите ответ. Символы записывайте в апострофах.","Analizați descrierile tipurilor și scrieți răspunsul. Caracterele se scriu între apostrofuri."],"kind":"txt","rows":[{"q":"ord(Verde)"},{"q":"succ(Rosu)"},{"q":"pred(Albastru)"},{"q":["Сколько значений в типе Culoare?","Câte valori are tipul Culoare?"]},{"q":["Сколько значений в типе An?","Câte valori are tipul An?"]},{"q":["Наименьшее значение типа An","Cea mai mică valoare a tipului An"]},{"q":"succ('p')"},{"q":["Сколько значений в типе Semn?","Câte valori are tipul Semn?"]}],"code":"type Culoare = (Rosu, Galben, Verde, Albastru);\n     An = 2020..2030;\n     Semn = 'm'..'q';"},{"h":["Проверка описаний","Verificarea descrierilor"],"intro":["Определите, записано ли каждое описание по правилам языка.","Stabiliți dacă fiecare descriere este scrisă după regulile limbajului."],"kind":"seg","rows":[{"q":"const N = 10;","o":[["Без ошибок","Fără greșeli"],["Есть ошибка","Cu greșeală"]]},{"q":"type D = 1.5..2.5;","o":[["Без ошибок","Fără greșeli"],["Есть ошибка","Cu greșeală"]]},{"q":"var y: real;","o":[["Без ошибок","Fără greșeli"],["Есть ошибка","Cu greșeală"]]},{"q":"var c char;","o":[["Без ошибок","Fără greșeli"],["Есть ошибка","Cu greșeală"]]},{"q":"type F = 'a'..'z';","o":[["Без ошибок","Fără greșeli"],["Есть ошибка","Cu greșeală"]]},{"q":"const k: 5;","o":[["Без ошибок","Fără greșeli"],["Есть ошибка","Cu greșeală"]]}]},{"h":["Описание данных программы","Descrierea datelor unui program"],"intro":["Программа продаёт билеты в кинотеатр: константа MaxRand со значением 15; интервальный тип Rand от 1 до MaxRand; перечисляемый тип Gen со значениями Comedie, Drama, Istoric; переменная r типа Rand и переменная g типа Gen; pret (цена билета, дробное число); vandut (продан ли билет). Выберите правильную запись.","Programul vinde bilete la cinema: constanta MaxRand cu valoarea 15; tipul subdomeniu Rand de la 1 la MaxRand; tipul enumerare Gen cu valorile Comedie, Drama, Istoric; variabila r de tipul Rand și variabila g de tipul Gen; pret (prețul biletului, număr real); vandut (dacă biletul este vândut). Alegeți scrierea corectă."],"kind":"sel","rows":[{"q":["Константа MaxRand","Constanta MaxRand"],"o":["var MaxRand = 15;","const MaxRand: 15;","const MaxRand = 15;","const MaxRand := 15;"]},{"q":["Тип Rand","Tipul Rand"],"o":["type Rand = 1..MaxRand;","type Rand = (1, MaxRand);","type Rand = 1 - MaxRand;","type Rand: 1..MaxRand;"]},{"q":["Тип Gen","Tipul Gen"],"o":["type Gen = [Comedie, Drama, Istoric];","type Gen = Comedie..Istoric;","type Gen: (Comedie, Drama, Istoric);","type Gen = (Comedie, Drama, Istoric);"]},{"q":["Переменные r и g","Variabilele r și g"],"o":["var r, g: Gen;","var r: Rand; g: Gen;","var Rand: r; Gen: g;","var r = Rand; g = Gen;"]},{"q":["Переменная pret","Variabila pret"],"o":["var pret: integer;","var pret: boolean;","var pret: real;","var pret: char;"]},{"q":["Переменная vandut","Variabila vandut"],"o":["var vandut: boolean;","var vandut: char;","var vandut: integer;","var vandut: real;"]}]},{"h":["Запишите сами","Scrieți singuri"],"intro":["Запишите каждое описание полностью: со служебным словом и точкой с запятой. Имена пишите латинскими буквами.","Scrieți fiecare descriere complet, cu cuvântul-cheie și cu punct și virgulă."],"kind":"txt","rows":[{"q":["Константа Oras со значением 'Comrat'","Constanta Oras cu valoarea 'Comrat'"],"w":1},{"q":["Интервальный тип Varsta от 15 до 19","Tipul subdomeniu Varsta de la 15 la 19"],"w":1},{"q":["Перечисляемый тип Semafor со значениями Rosu, Galben, Verde","Tipul enumerare Semafor cu valorile Rosu, Galben, Verde"],"w":1},{"q":["Символьные переменные c и d","Variabilele de tip caracter c și d"],"w":1}]}]},TKEY={"P":[[0,3,1,2,1,2],[0,1,0,1,0,1,0,1],[1,0,0,1,0,0],[0,1,1,2,0,1],[["2"],["Galben"],["Verde"],["4"],["11"],["2020"],["'q'"],["5"]],[0,1,0,1,0,1],[2,0,3,1,2,0],[["const Oras = 'Comrat';"],["type Varsta = 15..19;"],["type Semafor = (Rosu, Galben, Verde);"],["var c, d: char;","var d, c: char;","var c: char; d: char;","var d: char; c: char;"]]]},TRIAL=!!TKEY,PRE=TRIAL?'m4p-':'m4t-';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return JSON.parse(pageStore.getItem(PRE+k))}catch{return null}},set(k,v){try{pageStore.setItem(PRE+k,JSON.stringify(v))}catch{}},del(k){try{pageStore.removeItem(PRE+k)}catch{}}};
+let lang=store.get('lang')||'ru',st=null,timer=0,pv=TRIAL?'P':null,scr='s-start',rec=null,F={n:'',c:''};
+const t=(a,b)=>lang=='ro'?b:a,L=x=>Array.isArray(x)?x[lang=='ro'?1:0]:x;
+const go=id=>{scr=id;for(const s of['s-start','s-test','s-res'])$(s).classList.toggle('hide',s!=id);scrollTo(0,0)};
+const VN=v=>v=='P'?t('Пробный вариант','Varianta de probă'):t('Вариант ','Varianta ')+v;
+const MOOD=()=>[t('Спокойно, материал знаю','Calm, cunosc materia'),t('Немного сомневаюсь','Am unele îndoieli'),t('Было трудно','A fost greu')];
+function start(){$('h1').textContent=TRIAL?t('Пробный тест: простые типы данных','Test de probă: tipuri simple de date'):t('Тест по модулю 3: простые типы данных','Test la modulul 3: tipuri simple de date');$('hp').textContent=t('Информатика, 10 класс, гуманитарный профиль · 8 заданий · 50 баллов','Informatică, clasa a X-a, profil umanist · 8 sarcini · 50 de puncte');
+ $('stm').innerHTML=`<div class="card">${TRIAL?`<p>${t('Это тренировка перед суммативным оцениванием. Имя не нужно, результат никуда не отправляется. После сдачи откроется разбор ошибок.','Acesta este un antrenament înainte de evaluarea sumativă. Numele nu este necesar, rezultatul nu se trimite nicăieri. După predare se deschide analiza greșelilor.')}</p>`:`<label class="f" for="nm">${t('Фамилия и имя','Numele și prenumele')}</label><input type="text" id="nm" autocomplete="name" value="${esc(F.n)}"><label class="f" for="cl">${t('Класс','Clasa')}</label><input type="text" id="cl" value="${esc(F.c)}"><p class="f" style="font-weight:600;margin:14px 0 6px">${t('Вариант (назовёт учитель)','Varianta (o va spune profesorul)')}</p><div class="vars">${['I','II'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${pv==v}" class="${pv==v?'on':''}">${VN(v)}</button>`).join('')}</div>`}<p id="er" class="err hide" role="alert"></p><div class="btns"><button type="button" id="go">${t('Начать работу','Începe lucrul')}</button></div></div><p class="note">${t('Работайте самостоятельно. Ответы сохраняются на устройстве, поэтому обновление страницы их не сотрёт.','Lucrați independent. Răspunsurile se păstrează pe dispozitiv, de aceea reîncărcarea paginii nu le șterge.')}${TRIAL?'':' '+t('Не уходите со страницы: учитель увидит, сколько раз вы переключались на другие вкладки.','Nu părăsiți pagina: profesorul va vedea de câte ori ați trecut la alte file.')}</p>`}
+$('stm').addEventListener('input',()=>{F={n:$('nm').value,c:$('cl').value}});
+$('stm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){pv=b.dataset.v;start();return}
+ const er=m=>{$('er').textContent=m;$('er').classList.remove('hide')},n=F.n.trim().replace(/\s+/g,' ');if(!TRIAL&&n.split(' ').length<2)return er(t('Введите фамилию и имя.','Introduceți numele și prenumele.'));if(!TRIAL&&!F.c.trim())return er(t('Введите класс.','Introduceți clasa.'));if(!pv)return er(t('Выберите вариант.','Alegeți varianta.'));
+ st={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n,c:F.c.trim(),v:pv,s:Date.now(),l:0,m:null,a:TASKS[pv].map(x=>x.rows.map(()=>x.kind=='txt'?'':null))};save();test()});
+const save=()=>store.set('st',st),has=x=>x!==null&&String(x).trim()!=='';
+function test(){$('who').textContent=(st.n?st.n+' · ':'')+VN(st.v);
+ $('tasks').innerHTML=TASKS[st.v].map((x,i)=>`<div class="card task" id="t${i}" style="animation-delay:${i*50}ms"><h3><span>${i+1}. ${esc(L(x.h))}</span><span class="pts">${x.rows.length} ${t('б.','p.')}</span></h3><p>${esc(L(x.intro))}</p>${x.code?`<pre>${esc(x.code)}</pre>`:''}${x.rows.map((r,j)=>{const q=esc(L(r.q)),a=st.a[i][j],D=`data-i="${i}" data-j="${j}"`,code=typeof r.q=='string';
+  if(x.kind=='seg')return`<div class="${code?'row':'stmt'}"><span class="${code?'tok':''}">${q}</span><div class="seg" role="group" aria-label="${q}">${r.o.map((o,k)=>`<button type="button" ${D} data-k="${k}" aria-pressed="${a===k}" class="${a===k?'on':''}">${esc(L(o))}</button>`).join('')}</div></div>`;
+  if(x.kind=='sel')return`<div class="row"><label for="f${i}_${j}" class="${code?'tok':''}">${q}</label><select id="f${i}_${j}" ${D}><option value="">${t('выберите','alegeți')}</option>${r.o.map((o,k)=>`<option value="${k}"${a===k?' selected':''}>${esc(L(o))}</option>`).join('')}</select></div>`;
+  return`<div class="row"><label for="f${i}_${j}" class="${code?'tok':''}">${q}</label><input type="text" id="f${i}_${j}" ${D} value="${esc(a)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`}).join('')}</div>`).join('');
+ $('mood').innerHTML=`<div class="card"><h3>${t('Как вам работалось?','Cum ați lucrat?')}</h3><p class="note">${t('Ответ не влияет на оценку.','Răspunsul nu influențează nota.')}</p><div class="seg">${MOOD().map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${st.m===i}" class="${st.m===i?'on':''}">${x}</button>`).join('')}</div></div>`;
+ $('fin').textContent=t('Сдать работу','Predă lucrarea');bar();tick();clearInterval(timer);timer=setInterval(tick,1000);go('s-test')}
+const cn=()=>{const f=st.a.flat();return[f.filter(has).length,f.length]};
+function bar(){const[d,a]=cn();$('cnt').textContent=t('Ответов: ','Răspunsuri: ')+d+t(' из ',' din ')+a;$('pg').style.width=100*d/a+'%';st.a.forEach((r,i)=>$('t'+i).classList.toggle('full',r.every(has)))}
+function tick(){if(!st)return;const s=Math.floor((Date.now()-st.s)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+const press=b=>{for(const x of b.parentElement.children){x.classList.toggle('on',x==b);x.ariaPressed=x==b}};
+$('tasks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.a[b.dataset.i][b.dataset.j]=+b.dataset.k;press(b);save();bar()});
+$('tasks').addEventListener('input',e=>{const x=e.target;st.a[x.dataset.i][x.dataset.j]=x.tagName=='SELECT'?(x.value===''?null:+x.value):x.value;save();bar()});
+$('mood').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.m=+b.dataset.m;press(b);save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st&&scr=='s-test'){st.l++;save()}});
+function modal(h,x,B){$('m-t').textContent=h;$('m-x').textContent=x;$('m-b').innerHTML='';B.forEach(([l,f],i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(i)b.className='alt';b.onclick=f;$('m-b').append(b)});$('mdl').classList.add('on');$('m-b button')?.focus?.();$('m-b').firstChild?.focus()}
+const close=()=>{$('mdl').classList.remove('on');$('fin').focus()};addEventListener('keydown',e=>{if(e.key=='Escape'&&$('m-b').children.length>1)close()});
+$('fin').onclick=()=>{const[d,a]=cn();modal(t('Сдать работу?','Predați lucrarea?'),(d<a?t(`Без ответа осталось: ${a-d}. `,`Fără răspuns au rămas: ${a-d}. `):t('Ответы даны на все вопросы. ','Ați răspuns la toate întrebările. '))+t('После сдачи изменить ответы нельзя.','După predare răspunsurile nu mai pot fi modificate.'),[[t('Сдать','Predă'),send],[t('Вернуться','Înapoi'),close]])};
+function send(){const p={id:st.id,name:st.n,cls:st.c,variant:st.v,lang,answers:st.a,mood:st.m,duration:Math.round((Date.now()-st.s)/1000),leaves:st.l};
+ if(TRIAL)return done({...gradeTest(TKEY[p.variant],p.answers),show:true},p);
+ modal(t('Отправка…','Se trimite…'),t('Не закрывайте страницу.','Nu închideți pagina.'),[]);
+ google.script.run.withSuccessHandler(r=>done(r,p)).withFailureHandler(()=>modal(t('Не удалось отправить','Trimiterea nu a reușit'),t('Проверьте интернет и повторите. Ответы сохранены на устройстве.','Verificați conexiunea la internet și repetați. Răspunsurile sunt păstrate pe dispozitiv.'),[[t('Повторить','Repetă'),send],[t('Закрыть','Închide'),close]])).submitTest(p)}
+function done(r,p){$('mdl').classList.remove('on');clearInterval(timer);rec={n:p.name,v:p.variant,r,a:p.answers};store.set('done',rec);store.del('st');st=null;result()}
+function result(){const r=rec.r;$('rh').textContent=t('Работа сдана','Lucrarea este predată');$('rw').textContent=(rec.n?rec.n+' · ':'')+VN(rec.v);let h='';
+ if(r.show===false)h=`<div class="card"><p>${t('Ответы приняты. Результат сообщит учитель.','Răspunsurile au fost primite. Rezultatul îl va comunica profesorul.')}</p></div>`;
+ else{h=`<div class="res"><div class="card"><div class="big">${r.total}</div><div class="note">${t('баллов из 50','puncte din 50')}</div></div><div class="card"><div class="big">${r.mark}</div><div class="note">${t('оценка','nota')}</div></div></div><div class="card"><h3>${t('Баллы по заданиям','Puncte pe sarcini')}</h3>${TASKS[rec.v].map((x,i)=>`<div class="sl"><span>${i+1}. ${esc(L(x.h))}</span><span class="t"><i style="width:${100*r.scores[i]/x.rows.length}%"></i></span><span>${r.scores[i]} / ${x.rows.length}</span></div>`).join('')}</div>`;
+  if(TRIAL){const B=TASKS[rec.v].map((x,i)=>{const w=x.rows.map((q,j)=>{if(r.ok[i][j])return'';const k=TKEY[rec.v][i][j],a=rec.a[i][j],s=v=>x.kind=='txt'?[].concat(v)[0]:L(q.o[v]);return`<div class="bad">${esc(L(q.q))}<br><s>${has(a)?esc(s(a)):t('нет ответа','fără răspuns')}</s> → <b>${esc(s(k))}</b></div>`}).join('');return w&&`<h3 style="margin-top:18px">${i+1}. ${esc(L(x.h))}</h3>${w}`}).join('');
+   h+=`<div class="card"><h2 style="font-size:24px">${t('Разбор ошибок','Analiza greșelilor')}</h2>${B||`<p>${t('Ошибок нет.','Nu sunt greșeli.')}</p>`}</div><div class="btns"><button type="button" id="ag">${t('Пройти ещё раз','Reia testul')}</button></div>`}}
+ $('rb').innerHTML=h;if($('ag'))$('ag').onclick=()=>{store.del('done');rec=null;go('s-start')};go('s-res')}
+function setLang(l){if(l!='ru'&&l!='ro')return;lang=l;store.set('lang',l);document.documentElement.lang=l;document.querySelectorAll('.lg button').forEach(b=>b.ariaPressed=b.dataset.l==l);start();if(st)test();else if(rec)result()}
+document.querySelector('.lg').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+const s0=store.get('st');rec=store.get('done');if(s0&&TASKS[s0.v]){st=s0;rec=null}setLang(lang);
+(async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>{if(i?.lang&&i.lang!=lang)setLang(i.lang)};f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
+}</script></body></html>

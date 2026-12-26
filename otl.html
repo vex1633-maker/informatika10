@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='otl:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отладка программ на Паскале</title>
+<meta name="description" content="Интерактивная практическая работа по информатике для 10 класса: программирование выражений, разработка и отладка программ на Паскале. Пошаговый отладчик с окном переменных, трассировка, виды ошибок, подбор тестов, исправление и написание программ с автопроверкой. Таймер урока на 45 минут и реакции учеников.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a practical lesson, clear and lively, for 10th grade
+   IDEA a classic Pascal IDE: deep blue editor screen, yellow keywords, a debugger that steps through an expression
+   PICTURE the live expression debugger: the next operation lit in yellow, each step logged below it
+   COLOUR white ground, IDE blue dominant in full-width bands, deep blue code panels, yellow accent, teal = correct
+   TYPE Onest (text and titles) + JetBrains Mono (code)
+   LAYOUT blue band: title, then debugger beside the priority ladder; stacks on phones. Then task sections, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0c1c);--ink:light-dark(#0b0d26,#e9ebff);--mut:light-dark(#4a4f75,#a5aad8);--sf:light-dark(#f1f2fc,#141838);--ln:light-dark(#d3d7f3,#2a2f63);--blue:light-dark(#1d2bd0,#18219a);--deep:light-dark(#0c1478,#070b45);--yel:#ffd43b;--cy:#7cf0e6;--ok:light-dark(#08826b,#43d9b7);--no:light-dark(#cc2b36,#ff737a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}
+.mono,code,.code,input.ex{font-family:"JetBrains Mono",ui-monospace,monospace}
+.mono,code,.code,.cur,input.ex,.tm b{font-variant-ligatures:none}
+code{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:0 .3em;font-size:.92em;overflow-wrap:anywhere}
+.top{background:var(--blue);color:#fff}
+.top .meta{color:#c9cdff;margin-top:8px;font-size:17px}
+.hero{margin-top:26px}
+.win{background:var(--deep);border-radius:14px;box-shadow:0 0 0 1px #ffffff22 inset;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffff14;font-size:14px;color:#c9cdff}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--yel);display:inline-block}
+.wb{padding:18px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-size:14px;color:#c9cdff}
+input{font:16px Onest,sans-serif;min-height:44px;border-radius:10px;padding:8px 12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.win input{background:#0006;border-color:#ffffff40;color:#fff}
+input.ex{font-size:17px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button{font:600 15px Onest,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+.win button{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.win button.go,button.go{background:var(--yel);color:#0b0d26;border-color:var(--yel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 10px;font:400 13px "JetBrains Mono",monospace}
+.cur{font:700 clamp(20px,3vw,30px)/1.5 "JetBrains Mono",monospace;color:#fff;background:#0005;border-radius:12px;padding:16px 18px;min-height:96px;overflow-wrap:anywhere}
+.code{color:#fff;background:var(--deep);border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.code b,.cur b{color:var(--yel);font-weight:700}
+.code .n,.cur .n{color:var(--cy)}
+.code i,.cur i{font-style:normal;color:#ffb0e1}
+mark{background:var(--yel);color:#0b0d26;border-radius:6px;padding:0 .18em;box-decoration-break:clone}
+mark b,mark .n,mark i{color:#0b0d26!important}
+.cur mark{animation:pop .35s ease-out}
+@keyframes pop{from{background:#fff;box-shadow:0 0 0 6px #ffd43b66}}
+@media(prefers-reduced-motion:reduce){.cur mark{animation:none}html{scroll-behavior:auto}}
+.res{font-size:clamp(30px,5vw,48px)}
+.ty{display:inline-block;font:500 14px Onest,sans-serif;background:var(--yel);color:#0b0d26;border-radius:20px;padding:2px 10px;vertical-align:middle}
+.hint{color:#c9cdff;font-size:15px;margin:0}
+.err{color:#ffb3b8;font-weight:600}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.log li{display:grid;grid-template-columns:2em minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 8px;border-radius:8px;background:#ffffff0d;font-size:14px;color:#dfe2ff}
+.log .cur{all:unset;font:500 14px/1.5 "JetBrains Mono",monospace;color:#fff;overflow-wrap:anywhere}
+.log li>span:first-child{color:#8f96e8;font-variant-numeric:tabular-nums}
+.lad{background:#ffffff12;border-radius:14px;padding:18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lad h3,.lad p{grid-column:1/-1}
+.lad h3{color:#fff;margin-bottom:4px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:center;background:#ffffff14;border-radius:10px;padding:8px 10px}
+.step span:first-child{font:800 22px Onest;color:var(--yel);text-align:center}
+.step code{background:none;border:0;color:#fff;padding:0;font-size:15px}
+.step small{display:block;color:#c9cdff;font-size:13px}
+.lad p{color:#c9cdff;font-size:14px;margin:4px 0 0}
+@media(max-width:900px){.lad{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
+.nav{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+.nav .in{display:flex;gap:8px;align-items:center;padding:8px max(5vw,16px);max-width:none}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1}
+.links a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px}
+.links a:hover{background:var(--sf)}
+.score{flex:none;font-weight:800;font-variant-numeric:tabular-nums;background:var(--blue);color:#fff;border-radius:20px;padding:6px 14px;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.memo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:18px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:500}
+.rules{display:grid;gap:10px}
+.rule{background:var(--sf);border-radius:12px;padding:12px 14px;border:1px solid var(--ln)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px;margin-bottom:6px}
+.sh span{color:var(--mut);white-space:nowrap}
+.lead{color:var(--mut);max-width:68ch;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.card.bad{border-color:var(--no);box-shadow:inset 4px 0 0 var(--no)}
+.ans{display:flex;gap:8px;flex-wrap:wrap}
+.ans input{flex:1 1 120px;font-family:"JetBrains Mono",monospace}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:500 16px "JetBrains Mono",monospace;background:var(--bg)}
+.opts.txt button{font-family:Onest,sans-serif}
+.opts button.right{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--no) 16%,var(--bg));border-color:var(--no)}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.fb{font-size:15px;margin:0}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--no)}
+.fb:empty{display:none}
+.lnk{background:none;border:0;padding:0;min-height:32px;color:var(--blue);text-decoration:underline;font-weight:500;align-self:flex-start}
+:root[data-theme=dark] .lnk{color:#9aa3ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lnk{color:#9aa3ff}}
+.math{font:500 22px/1.3 "Times New Roman",serif;font-style:italic;display:flex;align-items:center;min-height:64px;gap:6px}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.ov{border-top:1.5px solid currentColor;padding:0 3px}
+.tbtn{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn button{flex:1;font-family:"JetBrains Mono",monospace;font-size:14px;padding:8px}
+.tbtn button.right{background:color-mix(in srgb,var(--ok) 20%,var(--bg));border-color:var(--ok)}
+.tbtn button.wrong{background:color-mix(in srgb,var(--no) 16%,var(--bg));border-color:var(--no)}
+.alt{background:var(--sf)}
+.alt .card{background:var(--bg)}
+.proj{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tests{font-size:14px}
+.tests td,.tests th{padding:4px 8px;font-family:"JetBrains Mono",monospace;text-align:right}
+.tests td:first-child,.tests th:first-child{text-align:left}
+.pass{color:var(--ok);font-weight:700}
+.fail{color:var(--no);font-weight:700}
+.hints{margin:0;padding-left:1.2em;color:var(--mut);font-size:15px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.big{font:800 clamp(56px,9vw,96px)/1 Onest;letter-spacing:-.03em}
+.meter{display:grid;grid-template-columns:minmax(9em,auto) minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-top:16px}
+.meter .tr{height:14px;background:var(--sf);border-radius:7px;overflow:hidden;border:1px solid var(--ln)}
+.meter .tr span{display:block;height:100%;background:var(--blue);border-radius:7px}
+.meter b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.refl{display:grid;gap:12px}
+.refl .q{display:grid;gap:6px}
+.refl .tbtn button{font-family:Onest,sans-serif}
+.refl .tbtn button.on{background:var(--yel);border-color:var(--yel);color:#0b0d26}
+.hw{background:var(--blue);color:#fff}
+.hw ol{margin:10px 0 0;padding-left:1.3em;display:grid;gap:8px;max-width:70ch}
+.hw code{background:#0004;border-color:#ffffff33;color:#fff}
+.hw p{color:#c9cdff}
+.note{font-size:13px;color:var(--mut)}
+.conn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.qr{width:220px;aspect-ratio:1;background:#fff;border-radius:14px;padding:10px;border:1px solid var(--ln);display:grid;place-items:center;color:#333;font-size:13px;text-align:center}
+.qr svg{width:100%;height:100%;display:block}
+.conn ol{margin:8px 0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
+.url{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.url code{font-size:14px}
+.full{position:fixed;inset:0;z-index:50;background:#fff;color:#0b0d26;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.full.on{display:flex}
+.full .qr{width:min(80vh,86vw);border:0}
+.full h2{font-size:clamp(26px,4vw,44px);text-align:center}
+.full button{background:#f1f2fc;color:#0b0d26}
+.rx{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--ln);box-shadow:0 -6px 18px #0b0d2614;padding:8px max(3vw,12px) calc(8px + env(safe-area-inset-bottom,0px))}
+.rx .in{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;max-width:1240px}
+.rx b{font-size:15px;margin-right:4px}
+.rx .em{min-height:44px;padding:4px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.rx .em span{font-size:20px;line-height:1}
+.rx .em.on{background:var(--yel);border-color:var(--yel);color:#0b0d26}
+.rx form{display:flex;gap:6px;flex:1 1 240px}
+.rx input{flex:1;min-height:44px}
+.rx small{flex-basis:100%;color:var(--mut);font-size:13px}
+body{padding-bottom:120px}
+.cls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px}
+.cnt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.cnt>span:first-child{font-size:24px}
+.cnt .tr{height:22px;background:var(--sf);border-radius:6px;overflow:hidden;border:1px solid var(--ln)}
+.cnt .tr span{display:block;height:100%;background:var(--blue)}
+.cnt .tr.help span{background:var(--no)}
+.cnt b{font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.who td:nth-child(2){font-size:20px}
+.who .pg{display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.who .pg i{display:block;width:70px;height:8px;border-radius:4px;background:var(--sf);border:1px solid var(--ln);overflow:hidden}
+.who .pg i s{display:block;height:100%;background:var(--ok);text-decoration:none}
+.who .ago{color:var(--mut);font-size:13px;white-space:nowrap}
+.who .msg{overflow-wrap:anywhere}
+.empty{color:var(--mut);padding:14px;border:1px dashed var(--ln);border-radius:12px}
+@media(max-width:900px){.cls{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.conn{grid-template-columns:minmax(0,1fr)}.qr{width:min(260px,100%);margin:0 auto}.rx .em small{display:none}body{padding-bottom:170px}}
+.card{position:relative}
+.meter .tr span{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.plus{position:absolute;right:14px;top:8px;font:800 24px Onest,sans-serif;color:var(--ok);pointer-events:none;animation:float 1s forwards}
+.conf{position:fixed;width:9px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:conf 1.2s cubic-bezier(.2,.7,.4,1) forwards}
+.fly{position:fixed;font-size:30px;z-index:60;pointer-events:none;animation:flyup 1s ease-out forwards}
+.tm{flex:none;display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:3px 4px 3px 12px}
+.tm b{font:700 18px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm small{color:var(--mut);font-size:13px;white-space:nowrap}
+.tm button{min-height:36px;min-width:36px;padding:0 10px;border-radius:18px;font-size:14px}
+.tm.late{background:color-mix(in srgb,var(--yel) 40%,var(--bg));border-color:var(--yel)}
+.tm.over{background:color-mix(in srgb,var(--no) 20%,var(--bg));border-color:var(--no)}
+.tline{height:4px;background:var(--sf)}
+.tline span{display:block;height:100%;width:0;background:var(--blue);transition:width 1s linear}
+.links a.now{background:var(--blue);color:#fff}
+.nav .in{flex-wrap:wrap}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+@keyframes land{0%{transform:scale(.5);opacity:0}}
+@keyframes yay{35%{transform:scale(1.035)}}
+@keyframes nope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes bump{40%{transform:scale(1.25)}}
+@keyframes hop{40%{transform:translateY(-8px) scale(1.35)}}
+@keyframes fresh{from{background:color-mix(in srgb,var(--yel) 50%,transparent)}}
+@keyframes float{to{transform:translateY(-40px);opacity:0}}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes flyup{to{transform:translateY(-130px) scale(1.5);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:no-preference){
+.top h1{animation:up .6s both}
+.top .meta{animation:up .6s .08s both}
+.lad .step{animation:up .5s both}
+.lad .step:nth-of-type(1){animation-delay:.3s}
+.lad .step:nth-of-type(2){animation-delay:.4s}
+.lad .step:nth-of-type(3){animation-delay:.5s}
+.lad .step:nth-of-type(4){animation-delay:.6s}
+.lad .step:nth-of-type(5){animation-delay:.7s}
+.bar i{animation:blink 1.4s steps(2) infinite}
+.log li.new{animation:slide .4s ease-out both}
+.res{display:inline-block;animation:land .55s cubic-bezier(.2,1.6,.4,1)}
+.card{transition:transform .2s,box-shadow .2s}
+.card.yay{animation:yay .55s}
+.card.nope{animation:nope .4s}
+.score.bump{animation:bump .5s}
+.rx .em.hop span{display:inline-block;animation:hop .5s}
+.who tr.fresh{animation:fresh 1.6s}
+.full.on .qr{animation:land .5s}
+.tm.late b{display:inline-block;animation:pulse 1s infinite}
+button{transition:background .15s,border-color .15s,transform .1s}
+}
+.progs{display:grid;gap:16px}
+.pcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.pcard>h3{grid-column:1/-1;font-weight:500;font-size:17px;line-height:1.45}
+.pside{display:flex;flex-direction:column;gap:10px}
+textarea.ed{width:100%;min-height:270px;font:15px/1.6 "JetBrains Mono",monospace;font-variant-ligatures:none;background:var(--deep);color:#fff;border-radius:10px;padding:12px 14px;border:1px solid var(--ln);resize:vertical;tab-size:2}
+textarea.ed:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.con{background:#04061f;color:#d6ffe9;font:14px/1.5 "JetBrains Mono",monospace;border-radius:10px;padding:10px 12px;min-height:84px;white-space:pre-wrap;overflow-wrap:anywhere}
+.con .e{color:#ff9aa0}
+.con .d{color:#8f96e8}
+.pin{display:flex;gap:8px;flex-wrap:wrap}
+.pin input{flex:1 1 120px;font-family:"JetBrains Mono",monospace}
+@media(max-width:900px){.pcard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero,.memo,.fin{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}@media(max-width:600px){.log li{grid-template-columns:1.6em minmax(0,1fr)}.log li>span:last-child{grid-column:2}.proj{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}table{font-size:13px}.meter{grid-template-columns:minmax(0,1fr) auto}.meter .tr{grid-column:1/-1;order:3}}
+/* debugger hero */
+.bar .sp{flex:1}
+.bar span:last-child{font-size:13px}
+.chips button.on{background:var(--yel);color:#0b0d26;border-color:var(--yel)}
+.dbg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.src{list-style:none;margin:0;padding:10px 0;counter-reset:l;font:15px/1.75 "JetBrains Mono",monospace;font-variant-ligatures:none;color:#fff;background:#0005;border-radius:12px;overflow-x:auto;min-height:270px}
+.src li{counter-increment:l;display:flex;white-space:pre;padding-right:14px;border-left:4px solid transparent;transition:background .25s}
+.src li>span{white-space:pre;flex:none}
+.src li::before{content:counter(l);flex:none;width:2.4em;text-align:right;padding-right:12px;color:#8f96e8}
+.src li.on{background:var(--yel);color:#0b0d26;border-left-color:#fff}
+.src li.on b,.src li.on i,.src li.on .n,.src li.on::before{color:#0b0d26}
+.src li.nx{border-left-color:var(--yel)}
+.src li.err{background:#ff737a;color:#0b0d26}
+.src li.err b,.src li.err i,.src li.err .n,.src li.err::before{color:#0b0d26}
+.src b{color:var(--yel)}.src .n{color:var(--cy)}.src i{font-style:normal;color:#ffb0e1}
+.side{display:flex;flex-direction:column;gap:12px}
+.wh{color:#fff;font-size:15px;margin-bottom:6px}
+.watch{background:#0005;border-radius:10px;color:#fff;font:14px "JetBrains Mono",monospace}
+.watch th{color:#8f96e8;font:500 13px Onest,sans-serif;border-color:#ffffff22}
+.watch td{border-color:#ffffff22;padding:6px 10px}
+.watch td.chg{background:var(--yel);color:#0b0d26;font-weight:700}
+.watch .un{color:#8f96e8;font-family:Onest,sans-serif;font-size:13px}
+.win #trEd{min-height:270px}
+.win .con{min-height:60px}
+.con .w{color:#ffd98a}
+.top .hint{color:#c9cdff}
+#trNote{font-size:15px}
+@media(prefers-reduced-motion:no-preference){.watch td.chg{animation:pop .45s ease-out}.src li.on{animation:slide .3s ease-out}}
+@media(max-width:900px){.dbg{grid-template-columns:minmax(0,1fr)}.src{min-height:0}.bar span:last-child{display:none}}
+/* memo stages */
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.stages>div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.stages b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-size:17px;margin-bottom:6px}
+.stages p{font-size:15px;color:var(--mut)}
+@media(max-width:900px){.stages{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}}
+.inp{font-size:14px;color:var(--mut);margin:0}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr))}
+.tests tr.pick td{background:color-mix(in srgb,var(--yel) 30%,transparent)}
+.plus.sad{color:var(--no)}
+.card .code{font-size:15px}
+</style>
+<style>#connect,#class,#navConn,.nav a[href="#class"],.rx{display:none!important}</style></head>
+<body>
+
+<header class="band top">
+ <div class="in">
+  <h1>Отладка программ на Паскале</h1>
+  <div class="meta">Практикум, 10 класс · 09.12 · программирование выражений, разработка и отладка программ · 45 минут · 25 баллов</div>
+  <div class="hero">
+   <div class="win" id="tracer">
+    <div class="bar"><i></i><span id="trName">SHOP.PAS</span><span class="sp"></span><span>отладчик: выполняем программу по одной строке</span></div>
+    <div class="wb">
+     <div class="chips" id="trTabs" role="group" aria-label="Пример программы"></div>
+     <div class="dbg">
+      <div>
+       <ol class="src" id="trSrc" aria-label="Текст программы"></ol>
+       <textarea class="ed" id="trEd" hidden spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Текст программы"></textarea>
+      </div>
+      <div class="side">
+       <label class="f">Входные данные (то, что вводят с клавиатуры)<input id="trIn" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+       <div class="row">
+        <button class="go" id="trStep"><b>F7</b> Шаг</button>
+        <button id="trAll">Выполнить всё</button>
+        <button id="trReset">↺ Сначала</button>
+        <button id="trEdit">Изменить код</button>
+       </div>
+       <p class="hint" id="trInfo" aria-live="polite"></p>
+       <div><h3 class="wh">Переменные (окно Watch)</h3><table class="watch" id="trWatch"></table></div>
+       <div><h3 class="wh">Экран вывода</h3><div class="con" id="trOut"></div></div>
+      </div>
+     </div>
+     <p class="hint" id="trNote"></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="nav"><div class="in">
+ <div class="links">
+  <a href="#connect" id="navConn">Подключение</a><a href="#class">Класс</a><a href="#memo">Памятка</a><a href="#trace">Трассировка</a><a href="#kinds">Вид ошибки</a><a href="#tests">Тесты</a><a href="#fix">Исправь</a><a href="#write">Напиши</a><a href="#finish">Итог</a>
+ </div>
+ <div class="tm" id="tm"><b id="tmTxt">45:00</b><small id="tmStage">урок не начат</small><button id="tmGo" aria-label="Запустить таймер">▶</button><button id="tmReset" aria-label="Сбросить таймер">↺</button></div>
+ <span class="score" id="score">0 / 25</span>
+</div><div class="tline"><span id="tmBar"></span></div></nav>
+
+<section class="band alt" id="connect"><div class="in">
+ <div class="sh"><h2>Подключение учеников</h2><span>этот блок видит только учитель</span></div>
+ <div class="conn">
+  <div class="qr" id="qr">QR появится через секунду</div>
+  <div>
+   <p>Ученики сканируют код камерой планшета и проходят задания каждый в своём темпе: ответы сохраняются на их планшете, а реакции и баллы приходят сюда, в раздел «Класс».</p>
+   <ol>
+    <li>Покажи QR на проекторе кнопкой ниже.</li>
+   </ol>
+   <div class="url"><code id="urlTxt"></code><button id="copyUrl">Скопировать ссылку</button><button class="go" id="bigQr">QR на весь экран</button></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="class"><div class="in">
+ <div class="sh"><h2>Класс сейчас</h2><span id="clsState">подключаемся…</span></div>
+ <p class="lead">Реакции и прогресс обновляются сами. Ученик ставит реакцию на панели внизу экрана в любой момент урока.</p>
+ <div class="cls">
+  <div class="cnt" id="cnt"></div>
+  <div><div class="scroll" id="who"><p class="empty">Пока никто не отправил реакцию.</p></div>
+  <p><button class="lnk" id="clearRx" hidden>Очистить реакции и вопросы</button></p></div>
+ </div>
+</div></section>
+
+<section class="band" id="memo"><div class="in">
+ <div class="sh"><h2>Памятка</h2><span>≈ 4 минуты: прочитай перед заданиями</span></div>
+ <div class="stages">
+  <div><b>1</b><h3>Пойми условие</h3><p>Что дано (ввод), что найти (вывод), какого оно типа.</p></div>
+  <div><b>2</b><h3>Придумай формулу</h3><p>Запиши выражение на Паскале: <code>div</code>, <code>mod</code>, <code>/</code>, <code>sqrt</code>, скобки.</p></div>
+  <div><b>3</b><h3>Напиши программу</h3><p><code>var</code> → <code>readln</code> → <code>:=</code> → <code>writeln</code>.</p></div>
+  <div><b>4</b><h3>Составь тесты</h3><p>Ввод и ответ, посчитанный вручную. Обычный случай, граница (0, 100, 999), особый случай.</p></div>
+  <div><b>5</b><h3>Отладь</h3><p>Запусти тесты. Не сошлось? Трассировка по шагам и поиск строки, где значение стало неверным.</p></div>
+ </div>
+ <div class="memo">
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Вид ошибки</th><th>Когда видно</th><th>Пример</th><th>Как найти</th></tr></thead>
+   <tbody>
+    <tr><td><b>Компиляции</b> (синтаксис, типы)</td><td>Программа вообще не запускается</td><td><code>x := 5</code> без <code>;</code>, <code>2a</code>, <code>k := 7 / 2</code> при <code>k: integer</code></td><td>Читай сообщение компилятора и номер строки</td></tr>
+    <tr><td><b>Выполнения</b></td><td>Программа запустилась и аварийно остановилась</td><td>Деление на 0, <code>sqrt</code> из отрицательного, буква вместо числа при вводе</td><td>Посмотри, при каком вводе падает</td></tr>
+    <tr><td><b>Логическая</b></td><td>Программа работает, но ответ неверный</td><td><code>a + b + c / 3</code> вместо <code>(a + b + c) / 3</code></td><td>Тесты с известным ответом и трассировка</td></tr>
+   </tbody>
+  </table></div>
+  <div class="rules">
+   <div class="rule"><b>Трассировка.</b> Выполняй программу по строкам и записывай значения всех переменных после каждой строки. Первая строка, где значение не совпало с ожидаемым, и есть место ошибки.</div>
+   <div class="rule"><b>Отладочный вывод.</b> Временно добавь <code>writeln('s = ', s);</code> после подозрительной строки, а когда ошибка найдена, убери.</div>
+   <div class="rule"><b>Хороший тест ловит ошибку.</b> Тест <code>r = 2</code> не отличит <code>r * 2</code> от <code>r * r</code>. Выбирай такие данные, на которых неверная формула даст другой ответ.</div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="trace"><div class="in">
+ <div class="sh"><h2>1. Трассировка: что выведет программа?</h2><span>≈ 7 минут · 6 баллов</span></div>
+ <p class="lead">Выполни программу в уме, строка за строкой, записывая значения переменных на черновике. Введи то, что появится на экране. Две попытки, потом покажем ответ и предложим пройти программу в отладчике.</p>
+ <div class="grid" id="gT"></div>
+</div></section>
+
+<section class="band" id="kinds"><div class="in">
+ <div class="sh"><h2>2. Какая это ошибка?</h2><span>≈ 5 минут · 8 баллов</span></div>
+ <p class="lead">Определи вид ошибки: компиляции, выполнения или логическая. Засчитывается первое нажатие.</p>
+ <div class="grid" id="gK"></div>
+</div></section>
+
+<section class="band alt" id="tests"><div class="in">
+ <div class="sh"><h2>3. Подбери тест, который поймает ошибку</h2><span>≈ 4 минуты · 3 балла</span></div>
+ <p class="lead">В программе спрятана логическая ошибка, но на многих тестах она даёт верный ответ. Выбери ввод, на котором ошибка станет видна. После выбора покажем, что программа выводит на каждом тесте.</p>
+ <div class="grid wide" id="gQ"></div>
+</div></section>
+
+<section class="band" id="fix"><div class="in">
+ <div class="sh"><h2>4. Исправь программу</h2><span>≈ 10 минут · 4 балла</span></div>
+ <p class="lead">В каждой программе одна или несколько ошибок. «Запустить» выполнит её с твоим вводом, «По шагам» откроет её в отладчике наверху страницы, «Проверить» прогонит все тесты. Сначала добейся, чтобы программа компилировалась, потом чтобы ответы совпали.</p>
+ <div class="progs" id="gF"></div>
+</div></section>
+
+<section class="band alt" id="write"><div class="in">
+ <div class="sh"><h2>5. Напиши программу сам</h2><span>≈ 12 минут · 4 балла</span></div>
+ <p class="lead">Заготовка уже есть: допиши строки с вычислениями. Перед проверкой придумай свой тест и посчитай ответ на черновике, потом сравни с выводом программы.</p>
+ <div class="progs" id="gW"></div>
+</div></section>
+
+<section class="band" id="finish"><div class="in">
+ <div class="sh"><h2>Итог урока</h2><span>≈ 3 минуты</span></div>
+ <div class="fin">
+  <div>
+   <div class="big" id="total">0</div>
+   <p id="verdict" style="font-size:18px"></p>
+   <div class="meter" id="meter"></div>
+   <p class="note">Ответы сохраняются в этом браузере. <button class="lnk" id="wipe">Начать урок заново</button></p>
+  </div>
+  <div class="refl">
+   <h3>Оцени себя честно</h3>
+   <div id="refl"></div>
+  </div>
+ </div>
+</div></section>
+
+<div class="full" id="full" role="dialog" aria-label="QR-код урока"><h2>Отладка программ: сканируй и начинай</h2><div class="qr" id="qr2"></div><button id="closeFull">Закрыть</button></div>
+
+<div class="rx" role="region" aria-label="Реакции"><div class="in">
+ <b>Как тебе?</b>
+ <span id="rxBtns" style="display:contents"></span>
+ <form id="askF"><input id="ask" maxlength="80" placeholder="Вопрос учителю" autocomplete="off"><button>Отправить</button></form>
+ <small id="rxNote">Учитель и класс видят твоё имя, реакцию, вопрос и баллы.</small>
+</div></div>
+
+<section class="band hw"><div class="in">
+ <h2>Домашнее задание</h2>
+ <ol>
+  <li>Дано четырёхзначное <code>n</code>. Напиши программу, которая выводит число из тех же цифр в обратном порядке. Придумай 4 теста, среди них <code>1000</code> и <code>9990</code>, и запиши ожидаемые ответы.</li>
+  <li>Составь таблицу трассировки для ввода <code>7 3</code>: <code>readln(a, b); a := a + b; b := a - b; a := a - b; writeln(a, ' ', b);</code> Что делает эта программа?</li>
+  <li>Найди и исправь три ошибки: <code>var r: integer; s: integer; begin readln(r) s := 3.14 * r^2; writeln(s:0:2); end.</code></li>
+ </ol>
+</div></section>
+<script src="../qr.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* ---------- Pascal expression engine ---------- */
+const FN={abs:1,sqr:1,sqrt:1,trunc:1,round:1,odd:1};
+const WORD={div:1,mod:1,and:1,or:1,not:1};
+const REL=['=','<>','<','>','<=','>='];
+const BAD={'^':'В Паскале нет возведения в степень ^. Квадрат: sqr(x) или x * x.','**':'В Паскале нет **. Квадрат: sqr(x).',':=':'Знак := это присваивание. Введи только выражение (правую часть).','|':'Модуль пишется функцией abs(…).','%':'Остаток от деления это операция mod.','&':'Логическое «и» пишется словом and.',';':'Точка с запятой здесь не нужна.',',':'Дробную часть отделяют точкой: 2.5, а не 2,5.'};
+function lex(src){
+ const re=/(\d+\.\d+(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+|\d+)|([A-Za-z_]\w*)|(<=|>=|<>|:=|\*\*|[-+*/()=<>,^|;%&])/y;
+ const T=[];let p=0;
+ while(p<src.length){
+  if(/\s/.test(src[p])){p++;continue}
+  re.lastIndex=p;const m=re.exec(src);
+  if(!m){if(/[А-Яа-яЁё]/.test(src[p]))throw'Имена в Паскале пишутся латинскими буквами.';throw`Непонятный символ «${src[p]}».`}
+  p=re.lastIndex;
+  if(m[1])T.push({k:'num',v:Number(m[1]),real:/[.eE]/.test(m[1]),s:m[1]});
+  else if(m[2]){const w=m[2].toLowerCase();if(WORD[w])T.push({k:'op',v:w});else if(w==='true'||w==='false')T.push({k:'bool',v:w==='true',s:m[2]});else T.push({k:'id',v:w,s:m[2]})}
+  else{if(BAD[m[3]])throw BAD[m[3]];T.push({k:'op',v:m[3]})}
+ }
+ return T;
+}
+function parse(src){
+ const T=lex(src);let i=0;
+ if(!T.length)throw'Введи выражение.';
+ const is=v=>T[i]&&T[i].k==='op'&&T[i].v===v;
+ const show=t=>t.s||t.v;
+ const missing=()=>{const t=T[i];if(t&&(t.k==='num'||t.k==='id'||t.k==='bool'||(t.k==='op'&&t.v==='(')))throw`Пропущен знак операции перед «${show(t)}». Например, 2a пишется 2 * a.`};
+ function expr(){
+  let l=simple();
+  if(T[i]&&T[i].k==='op'&&REL.includes(T[i].v)){
+   const op=T[i++].v;const r=simple();l={t:'bin',op,l,r};
+   if(T[i]&&T[i].k==='op'&&REL.includes(T[i].v))throw'Двойное сравнение вида a < x < b в Паскале не работает. Пиши (a < x) and (x < b).';
+  }
+  return l;
+ }
+ function simple(){let l=term();while(is('+')||is('-')||is('or')){const op=T[i++].v;l={t:'bin',op,l,r:term()}}return l}
+ function term(){let l=factor();while(is('*')||is('/')||is('div')||is('mod')||is('and')){const op=T[i++].v;l={t:'bin',op,l,r:factor()}}return l}
+ function factor(){
+  const t=T[i];
+  if(!t)throw'Выражение оборвалось: не хватает числа или скобки в конце.';
+  if(t.k==='num'){i++;return{t:'num',v:t.v,ty:t.real?'real':'integer'}}
+  if(t.k==='bool'){i++;return{t:'num',v:t.v,ty:'boolean'}}
+  if(t.k==='id'){
+   i++;
+   if(FN[t.v]){if(!is('('))throw`После ${t.v} нужны скобки: ${t.v}(…).`;i++;const a=expr();missing();if(!is(')'))throw'Не хватает закрывающей скобки.';i++;return{t:'call',f:t.v,a}}
+   return{t:'var',name:t.v};
+  }
+  if(is('(')){i++;const e=expr();missing();if(!is(')'))throw'Не хватает закрывающей скобки.';i++;return{t:'par',e}}
+  if(is('-')||is('+')){i++;const e=factor();if(e.t==='num'&&e.ty!=='boolean')return t.v==='-'?{t:'num',v:-e.v,ty:e.ty}:e;return{t:'un',op:t.v,e}}
+  if(is('not')){i++;return{t:'un',op:'not',e:factor()}}
+  if(is(')'))throw'Лишняя закрывающая скобка или пропущено число перед ней.';
+  throw`Не ожидал здесь «${t.v}»: пропущено число?`;
+ }
+ const ast=expr();
+ if(i<T.length){missing();if(is(')'))throw'Лишняя закрывающая скобка.';throw`Лишнее «${show(T[i])}» в конце.`}
+ return ast;
+}
+const isNum=x=>x.ty==='integer'||x.ty==='real';
+function needNum(...xs){for(const x of xs)if(!isNum(x))throw'Арифметика с логическим значением (True/False) невозможна. Проверь скобки вокруг сравнений.'}
+function ap(op,a,b){
+ if(['+','-','*'].includes(op)){needNum(a,b);const v=op==='+'?a.v+b.v:op==='-'?a.v-b.v:a.v*b.v;return{v,ty:a.ty==='integer'&&b.ty==='integer'?'integer':'real'}}
+ if(op==='/'){needNum(a,b);if(b.v===0)throw'Деление на ноль: программа аварийно остановится.';return{v:a.v/b.v,ty:'real'}}
+ if(op==='div'||op==='mod'){
+  if(a.ty!=='integer'||b.ty!=='integer')throw`${op} работает только с целыми (integer), а здесь ${a.ty!=='integer'?fmt(a):fmt(b)} типа ${a.ty!=='integer'?a.ty:b.ty}.`;
+  if(b.v===0)throw'Деление на ноль: программа аварийно остановится.';
+  const q=Math.trunc(a.v/b.v);return{v:op==='div'?q:a.v-b.v*q,ty:'integer'};
+ }
+ if(op==='and'||op==='or'){if(a.ty!=='boolean'||b.ty!=='boolean')throw`${op} соединяет логические значения. Скорее всего, сравнения не взяты в скобки: (x > 0) ${op} (x < 10).`;return{v:op==='and'?a.v&&b.v:a.v||b.v,ty:'boolean'}}
+ if((a.ty==='boolean')!==(b.ty==='boolean'))throw'Нельзя сравнивать число с True/False. Это двойное сравнение или не хватает скобок.';
+ const r={'=':a.v===b.v,'<>':a.v!==b.v,'<':a.v<b.v,'>':a.v>b.v,'<=':a.v<=b.v,'>=':a.v>=b.v}[op];
+ return{v:r,ty:'boolean'};
+}
+function un(op,a){if(op==='not'){if(a.ty!=='boolean')throw'not применяется к логическому значению.';return{v:!a.v,ty:'boolean'}}needNum(a);return{v:op==='-'?-a.v:a.v,ty:a.ty}}
+function call(f,a){
+ if(f==='odd'){if(a.ty!=='integer')throw'odd работает только с целыми.';return{v:Math.abs(a.v)%2===1,ty:'boolean'}}
+ needNum(a);
+ if(f==='abs')return{v:Math.abs(a.v),ty:a.ty};
+ if(f==='sqr')return{v:a.v*a.v,ty:a.ty};
+ if(f==='sqrt'){if(a.v<0)throw'Корень из отрицательного числа: ошибка выполнения.';return{v:Math.sqrt(a.v),ty:'real'}}
+ if(f==='trunc')return{v:Math.trunc(a.v),ty:'integer'};
+ return{v:Math.sign(a.v)*Math.round(Math.abs(a.v)),ty:'integer'};
+}
+function fmt(x){if(x.ty==='boolean')return x.v?'True':'False';if(x.ty==='integer')return String(x.v);if(Number.isInteger(x.v))return x.v+'.0';return String(parseFloat(x.v.toFixed(6)))}
+function evalAll(n,env){
+ switch(n.t){
+  case'num':return{v:n.v,ty:n.ty};
+  case'var':if(n.name==='pi')return{v:Math.PI,ty:'real'};if(env&&n.name in env)return env[n.name];throw`Неизвестная переменная «${n.name}».`;
+  case'par':return evalAll(n.e,env);
+  case'un':return un(n.op,evalAll(n.e,env));
+  case'call':return call(n.f,evalAll(n.a,env));
+  default:return ap(n.op,evalAll(n.l,env),evalAll(n.r,env));
+ }
+}
+const opH=op=>WORD[op]?`<b>${op}</b>`:esc(op==='-'?'−':op);
+function render(n,hi,ctx){
+ let s;
+ switch(n.t){
+  case'num':s=esc(fmt(n));if((ctx==='r'||ctx==='u')&&n.ty!=='boolean'&&n.v<0)s='('+s+')';s=`<span class="n">${s}</span>`;break;
+  case'var':s=esc(n.name);break;
+  case'par':s='('+render(n.e,hi)+')';break;
+  case'call':s=`<i>${n.f}</i>(${render(n.a,hi)})`;break;
+  case'un':s=(n.op==='not'?'<b>not</b> ':opH(n.op))+render(n.e,hi,'u');break;
+  default:s=render(n.l,hi,'l')+' '+opH(n.op)+' '+render(n.r,hi,'r');
+ }
+ return n===hi?`<mark>${s}</mark>`:s;
+}
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c}
+
+function splitTop(str,ch){const out=[];let d=0,q=false,cur='';for(const c of str){if(c==="'")q=!q;if(!q){if(c==='(')d++;if(c===')')d--;if(c===ch&&d===0){out.push(cur);cur='';continue}}cur+=c}out.push(cur);return out}
+function sci(v){const[m,e]=v.toExponential(16).split('e');const n=Number(e);return(v<0?'':' ')+m.toUpperCase()+'E'+(n<0?'-':'+')+String(Math.abs(n)).padStart(3,'0')}
+function usedVars(n,acc=[]){if(!n)return acc;if(n.t==='var')acc.push(n.name);for(const k of[n.l,n.r,n.e,n.a])if(k)usedVars(k,acc);return acc}
+/* ---------- Program compiler + interpreter with trace ---------- */
+const lineAt=(s,k)=>s.slice(0,k).split('\n').length;
+function CE(m,l){return{k:'c',m,l}}
+function RE_(m,l){return{k:'r',m,l}}
+function splitOff(s,ch,base){const out=[];let d=0,q=false,st=0;for(let k=0;k<s.length;k++){const c=s[k];if(c==="'"){q=!q;continue}if(q)continue;if(c==='(')d++;else if(c===')')d--;else if(c===ch&&d===0){out.push([s.slice(st,k),base+st]);st=k+1}}out.push([s.slice(st),base+st]);return out}
+const TYN={integer:'integer',longint:'integer',real:'real',boolean:'boolean'};
+const DUMMY={integer:{v:7,ty:'integer'},real:{v:1.5,ty:'real'},boolean:{v:true,ty:'boolean'}};
+const isRun=e=>/ноль|отрицательн/.test(String(e));
+function compile(src){
+ const code=src.replace(/\{[^}]*\}|\(\*[\s\S]*?\*\)|\/\/[^\n]*/g,m=>m.replace(/[^\n]/g,' '));
+ code.split('\n').forEach((ln,k)=>{if((ln.match(/'/g)||[]).length%2)throw CE('строка не закрыта: не хватает апострофа \'.',k+1)});
+ const fin=code.match(/\bend\s*\.\s*$/i);if(!fin)throw CE('программа должна заканчиваться словом end с точкой: end.',lineAt(code,code.trimEnd().length));
+ const bi=code.search(/\bbegin\b/i);if(bi<0)throw CE('не найдено слово begin: с него начинается тело программы.',1);
+ let head=code.slice(0,bi);
+ const pm=head.match(/^\s*program\b[^;]*/i);
+ if(pm){if(/^\s*program\s+[A-Za-z_]\w*\s*\n\s*\S/i.test(pm[0]))throw CE('после имени программы нужна точка с запятой.',lineAt(code,head.search(/\S/)));if(!/^\s*program\s+[A-Za-z_]\w*\s*$/i.test(pm[0]))throw CE('после слова program нужно одно имя латиницей: program Test;',lineAt(code,head.search(/\S/)));if(head[pm[0].length]!==';')throw CE('после имени программы нужна точка с запятой.',lineAt(code,pm[0].length));head=' '.repeat(pm[0].length+1)+head.slice(pm[0].length+1)}
+ const types={};
+ const vi=head.search(/\bvar\b/i);
+ if(head.slice(0,vi<0?head.length:vi).trim())throw CE(`непонятный текст перед begin: «${head.trim().slice(0,30)}».`,lineAt(code,head.search(/\S/)));
+ if(vi>=0){const parts=splitOff(head.slice(vi+3),';',vi+3);
+  for(const[d,off]of parts){if(!d.trim())continue;const l=lineAt(code,off+d.search(/\S/));
+   const m=d.match(/^\s*([A-Za-z_][\w\s,]*?)\s*:\s*([A-Za-z]+)\s*$/);
+   if(!m){if(parts[parts.length-1][0]===d)throw CE('после описания переменных нужна точка с запятой.',l);throw CE(`не понял описание переменных «${d.trim()}». Пиши так: a, b: integer;`,l)}
+   const ty=TYN[m[2].toLowerCase()];if(!ty)throw CE(`неизвестный тип ${m[2]}. Здесь нужны integer, real или boolean.`,l);
+   for(const nm of m[1].split(',')){const v=nm.trim().toLowerCase();if(!/^[a-z_]\w*$/.test(v))throw CE(`плохое имя переменной «${nm.trim()}».`,l);if(v in types)throw CE(`переменная ${v} описана дважды.`,l);types[v]=ty}}}
+ const dummy=Object.fromEntries(Object.entries(types).map(([k,t])=>[k,DUMMY[t]]));
+ const chk=(e,l)=>{let ast;try{ast=parse(e)}catch(x){throw CE(String(x),l)}
+  for(const v of usedVars(ast))if(v!=='pi'&&!(v in types))throw CE(`переменная ${v} не описана в разделе var.`,l);
+  let r=null;try{r=evalAll(ast,dummy)}catch(x){if(!isRun(x))throw CE(String(x),l)}return{ast,ty:r&&r.ty}};
+ const body=code.slice(bi+5,fin.index),stmts=[];
+ for(const[p,off]of splitOff(body,';',bi+5)){
+  const t=p.trim();if(!t)continue;const l=lineAt(code,off+p.search(/\S/));
+  const lines=t.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(lines.length>1&&lines.slice(1).some(s=>/^([A-Za-z_]\w*\s*:=|readln\b|writeln\b|write\b|read\b)/i.test(s)))throw CE('пропущена точка с запятой в конце строки.',l);
+  const text=lines.join(' ');let m;
+  if(/^(if|for|while|repeat|case|begin|end)\b/i.test(t))throw CE(`в этом задании хватит readln, := и writeln. Не понял: «${text.slice(0,30)}».`,l);
+  if(m=t.match(/^readln?\s*(?:\(([\s\S]*)\))?$/i)){
+   const vars=m[1]===undefined?[]:m[1].split(',').map(s=>s.trim().toLowerCase());
+   for(const v of vars){if(!(v in types))throw CE(`readln: переменная «${v}» не описана в разделе var.`,l);if(types[v]==='boolean')throw CE('логическую переменную нельзя прочитать через readln.',l)}
+   stmts.push({k:'read',vars,l,text});
+  }else if(m=t.match(/^(writeln|write)\s*(?:\(([\s\S]*)\))?$/i)){
+   const args=[];
+   for(const a of m[2]!==undefined?splitTop(m[2],','):[]){const s=a.trim();if(!s)throw CE('writeln: пустое место между запятыми.',l);
+    if(/^'(?:[^']|'')*'$/.test(s)){args.push({s:s.slice(1,-1).replace(/''/g,"'")});continue}
+    const ps=splitTop(s,':');if(ps.length>3||ps.slice(1).some(x=>!/^\s*\d+\s*$/.test(x)))throw CE(`непонятный формат вывода «${s}». Пример: x:8:2.`,l);
+    const c=chk(ps[0],l);const d=ps[2]!==undefined?+ps[2]:null;
+    if(d!==null&&c.ty&&c.ty!=='real')throw CE(`формат :w:d (знаки после точки) только для real, а ${ps[0].trim()} типа ${c.ty}.`,l);
+    args.push({ast:c.ast,w:ps[1]!==undefined?+ps[1]:0,d})}
+   stmts.push({k:'write',nl:/^writeln/i.test(m[1]),args,l,text});
+  }else if(m=t.match(/^([A-Za-z_]\w*)\s*:=\s*([\s\S]+)$/)){
+   const v=m[1].toLowerCase();if(!(v in types))throw CE(`переменная ${m[1]} не описана в разделе var.`,l);
+   const c=chk(m[2],l),tv=types[v];
+   if(c.ty){if(tv==='integer'&&c.ty==='real')throw CE(`несовместимые типы: справа real, а ${v} типа integer. Используй div или опиши ${v}: real.`,l);
+    if(tv!=='boolean'&&c.ty==='boolean')throw CE(`несовместимые типы: справа логическое значение, а ${v} типа ${tv}.`,l);
+    if(tv==='boolean'&&c.ty!=='boolean')throw CE(`несовместимые типы: ${v} типа boolean, а справа число.`,l)}
+   stmts.push({k:'set',v,ast:c.ast,l,text});
+  }else if(/^[A-Za-z_]\w*\s*=/.test(t))throw CE('присваивание пишется :=, а не =.',l);
+  else throw CE(`не понял оператор «${text.slice(0,40)}».`,l);
+ }
+ return{types,stmts};
+}
+function snapVars(types,env,init){const o={};for(const v in types)o[v]={ty:types[v],val:env[v],init:init.has(v)};return o}
+function exec(prog,input,trace){
+ const{types,stmts}=prog;const inp=String(input||'').trim().split(/\s+/).filter(Boolean);
+ const env={},init=new Set(),warn=[],steps=[],out=[''];
+ for(const v in types)env[v]={v:types[v]==='boolean'?false:0,ty:types[v]};
+ const ev=(ast)=>{for(const v of usedVars(ast))if(v!=='pi'&&!init.has(v)&&!warn.some(w=>w.v===v))warn.push({v,m:`переменная ${v} используется до того, как ей что-то присвоили (в ней 0).`});return evalAll(ast,env)};
+ let err=null;
+ for(const s of stmts){
+  try{
+   if(s.k==='read'){for(const v of s.vars){if(!inp.length)throw'программа ждёт ещё входных данных, а они закончились.';const raw=inp.shift();
+     if(!/^-?\d+(\.\d+)?$/.test(raw)||(types[v]==='integer'&&raw.includes('.')))throw`неверный формат числа: «${raw}» нельзя прочитать в ${v} типа ${types[v]}.`;
+     env[v]={v:Number(raw),ty:types[v]};init.add(v)}}
+   else if(s.k==='write'){for(const a of s.args){if('s'in a){out[out.length-1]+=a.s;continue}const r=ev(a.ast);
+     const txt=r.ty==='boolean'?(r.v?'TRUE':'FALSE'):r.ty==='integer'?String(r.v):a.d!==null?r.v.toFixed(a.d):sci(r.v);out[out.length-1]+=txt.padStart(a.w)}
+     if(s.nl)out.push('')}
+   else{const r=ev(s.ast);env[s.v]={v:r.v,ty:types[s.v]};init.add(s.v)}
+  }catch(e){err=RE_(String(e),s.l)}
+  if(trace)steps.push({l:s.l,text:s.text,vars:snapVars(types,env,init),out:out.join('\n'),err});
+  if(err)break;
+ }
+ const o=out.slice();if(o[o.length-1]==='')o.pop();
+ return{out:o.join('\n'),steps,warn,err};
+}
+function runAll(src,input,trace){let p;try{p=compile(src)}catch(e){if(e&&e.k)return{cerr:e,out:'',steps:[],warn:[]};throw e}const r=exec(p,input,trace);r.prog=p;return r}
+const errTxt=e=>`${e.k==='c'?'Ошибка компиляции':'Ошибка выполнения'}, строка ${e.l}: ${e.m}`;
+function toks(s){return String(s).trim().split(/\s+/).filter(Boolean)}
+function sameOut(got,want,tol){const g=toks(got),w=toks(want);if(g.length!==w.length)return false;
+ return w.every((x,k)=>{const a=Number(g[k]),b=Number(x);if(!Number.isNaN(a)&&!Number.isNaN(b))return Math.abs(a-b)<=(tol||0)+1e-9;return g[k].toLowerCase()===x.toLowerCase()})}
+const KW=/('(?:[^']|'')*')|\b(program|var|begin|end|integer|longint|real|boolean|div|mod|and|or|not|readln|writeln|read|write|true|false)\b|\b(\d+(?:\.\d+)?)\b/gi;
+function hl(s){let o='',last=0;s.replace(KW,(m,str,kw,num,off)=>{o+=esc(s.slice(last,off))+(str?`<i>${esc(m)}</i>`:kw?`<b>${m}</b>`:`<span class="n">${m}</span>`);last=off+m.length;return m});return o+esc(s.slice(last))}
+const vfmt=x=>x.ty==='boolean'?(x.v?'True':'False'):x.ty==='integer'?String(x.v):fmt(x);
+
+/* ---------- Hero tracer ---------- */
+const SAMPLES=[
+ {n:'Покупка',f:'SHOP.PAS',inp:'45 3',note:'Цена 45 лей, 3 штуки, скидка 10 %. Следи, как меняются переменные на каждом шаге.',
+  code:"program Shop;\nvar price, n, sum, disc, pay: integer;\nbegin\n  readln(price, n);\n  sum := price * n;\n  disc := sum div 10;\n  pay := sum - disc;\n  writeln('Итого: ', pay, ' лей');\nend."},
+ {n:'Обмен',f:'SWAP.PAS',inp:'5 8',note:'Обмен значений через третью переменную t. Почему без t ничего не выйдет?',
+  code:"program Swap;\nvar a, b, t: integer;\nbegin\n  readln(a, b);\n  t := a;\n  a := b;\n  b := t;\n  writeln(a, ' ', b);\nend."},
+ {n:'Найди баг',f:'AVERAGE.PAS',inp:'4 5 6',note:'Среднее чисел 4, 5 и 6 равно 5.00, а программа выводит другое. Найди шаг, на котором значение m стало неверным.',
+  code:"program Average;\nvar a, b, c: integer;\n    m: real;\nbegin\n  readln(a, b, c);\n  m := a + b + c / 3;\n  writeln('Среднее = ', m:0:2);\nend."}
+];
+const TR={code:'',inp:'',k:-1,run:null,edit:false,name:'',sel:0};
+function trLoad(code,inp,name,note,sel){TR.code=code;TR.inp=inp;TR.name=name;TR.sel=sel;TR.edit=false;$('#trIn').value=inp;$('#trNote').textContent=note||'';trReset()}
+function trReset(){TR.inp=$('#trIn').value;TR.run=runAll(TR.code,TR.inp,true);TR.k=-1;trDraw()}
+function trDraw(){
+ $('#trTabs').innerHTML=SAMPLES.map((s,k)=>`<button data-s="${k}" aria-pressed="${TR.sel===k}" class="${TR.sel===k?'on':''}">${s.n}</button>`).join('')+(TR.sel<0?`<button class="on" aria-pressed="true">Моя программа</button>`:'');
+ $('#trName').textContent=TR.name;
+ const r=TR.run,st=TR.k>=0?r.steps[TR.k]:null,nx=r.steps[TR.k+1];
+ const errL=r.cerr?r.cerr.l:st&&st.err?st.l:0;
+ $('#trSrc').hidden=TR.edit;$('#trEd').hidden=!TR.edit;$('#trEdit').textContent=TR.edit?'Готово':'Изменить код';
+ if(!TR.edit)$('#trSrc').innerHTML=TR.code.split('\n').map((s,k)=>`<li class="${k+1===errL?'err':st&&k+1===st.l?'on':nx&&k+1===nx.l&&TR.k>=0?'nx':''}"><span>${hl(s)||' '}</span></li>`).join('');
+ const vars=st?st.vars:r.prog?snapVars(r.prog.types,{},new Set()):{};
+ const prev=TR.k>0?r.steps[TR.k-1].vars:null;
+ const names=Object.keys(vars);
+ $('#trWatch').innerHTML=names.length?`<thead><tr><th>имя</th><th>тип</th><th>значение</th></tr></thead><tbody>${names.map(v=>{const x=vars[v];const ch=st&&x.init&&(!prev||!prev[v].init||prev[v].val.v!==x.val.v);return`<tr><td>${v}</td><td>${x.ty}</td><td class="${ch?'chg':''}">${x.init?esc(vfmt(x.val)):'<span class="un">не задано</span>'}</td></tr>`}).join('')}</tbody>`:'<tbody><tr><td>Переменных нет</td></tr></tbody>';
+ let o=st?esc(st.out):'';
+ if(r.cerr)o=`<span class="e">${esc(errTxt(r.cerr))}</span>`;else if(st&&st.err)o+=`${o?'\n':''}<span class="e">${esc(errTxt(st.err))}</span>`;
+ $('#trOut').innerHTML=o||'<span class="d">Пока пусто.</span>';
+ const n=r.steps.length;
+ $('#trInfo').textContent=r.cerr?'Программа не компилируется: исправь строку, отмеченную красным.':TR.k<0?`Нажми «Шаг»: программа выполнится по одной строке. Всего шагов: ${n}.`:st.err?`Шаг ${TR.k+1}: аварийная остановка в строке ${st.l}.`:TR.k>=n-1?`Готово: выполнено ${n} ${plural(n,'шаг','шага','шагов')}.`:`Шаг ${TR.k+1} из ${n}: выполнена строка ${st.l} → ${st.text}`;
+ $('#trStep').disabled=!!r.cerr||TR.k>=n-1;$('#trAll').disabled=$('#trStep').disabled;
+}
+$('#trTabs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SAMPLES[+b.dataset.s];trLoad(s.code,s.inp,s.f,s.note,+b.dataset.s)};
+$('#trStep').onclick=()=>{if(TR.k<TR.run.steps.length-1){TR.k++;trDraw()}};
+$('#trAll').onclick=()=>{TR.k=TR.run.steps.length-1;trDraw()};
+$('#trReset').onclick=()=>trReset();
+$('#trIn').onchange=()=>trReset();
+$('#trEdit').onclick=()=>{if(TR.edit){TR.code=$('#trEd').value;TR.edit=false;if(TR.sel>=0){TR.sel=-1;TR.name='MY.PAS';$('#trNote').textContent=''}trReset()}else{TR.edit=true;$('#trEd').value=TR.code;trDraw();$('#trEd').focus()}};
+document.addEventListener('keydown',e=>{if(e.key==='F7'){e.preventDefault();$('#trStep').click()}});
+function toTracer(code,inp){trLoad(code,inp,'MY.PAS','Твоя программа из задания. Шагай и сравнивай значения с теми, что посчитал на черновике.',-1);$('#tracer').scrollIntoView({behavior:MOTION?'smooth':'auto',block:'start'})}
+
+/* ---------- Tasks ---------- */
+const T=[
+ {code:"var a, b: integer;\nbegin\n  a := 7;\n  b := 2;\n  writeln(a div b, ' ', a mod b);\nend.",inp:''},
+ {code:"var x: integer;\nbegin\n  x := 5;\n  x := x * 2;\n  x := x + x;\n  writeln(x);\nend.",inp:''},
+ {code:"var a, b: integer;\nbegin\n  a := 3;\n  b := a;\n  a := a + b;\n  b := a - b;\n  writeln(a, ' ', b);\nend.",inp:''},
+ {code:"var n: integer;\nbegin\n  readln(n);\n  writeln(n div 100 mod 10);\nend.",inp:'2048'},
+ {code:"var k: integer;\nbegin\n  readln(k);\n  writeln(k mod 2 = 1);\nend.",inp:'17'},
+ {code:"var x, y: integer;\n    z: real;\nbegin\n  x := 10;\n  y := 4;\n  z := x / y;\n  writeln(z:0:2, ' ', trunc(z) * y);\nend.",inp:''}
+].map((x,k)=>({...x,id:'t'+k,ans:runAll(x.code,x.inp).out}));
+const KO=['Ошибка компиляции','Ошибка выполнения','Логическая ошибка'];
+const K=[
+ {code:'x := 5\ny := x * 2;',ctx:'',c:0,w:'Пропущена точка с запятой после x := 5. Компилятор не соберёт программу.'},
+ {code:'readln(a, b);\nwriteln(a div b);',ctx:'Ввод: 7 0',c:1,w:'Программа компилируется, но при b = 0 аварийно остановится: деление на ноль.'},
+ {code:'readln(a, b, c);\nm := a + b + c / 3;',ctx:'Нужно среднее арифметическое трёх чисел',c:2,w:'Программа работает, но на 3 делится только c. Нужны скобки: (a + b + c) / 3.'},
+ {code:'var k: integer;\n…\nk := 10 / 2;',ctx:'',c:0,w:'Операция / даёт real, а k типа integer. Это несовместимость типов, её находит компилятор.'},
+ {code:'readln(x);\ny := sqrt(x - 10);',ctx:'Ввод: 4',c:1,w:'Корень из −6 вычислить нельзя: ошибка во время выполнения.'},
+ {code:'p := a + b * 2;',ctx:'Нужен периметр прямоугольника со сторонами a и b',c:2,w:'Умножение выполняется раньше сложения: получится a + 2b. Правильно: 2 * (a + b).'},
+ {code:"writeln('Сумма = , s);",ctx:'',c:0,w:'Строка не закрыта: не хватает апострофа после «= ». Правильно: writeln(\'Сумма = \', s);'},
+ {code:'h := m mod 60;',ctx:'Нужно: сколько целых часов в m минутах',c:2,w:'mod даёт остаток (минуты), а часы это m div 60. Программа работает, но ответ неверный.'}
+].map((x,k)=>({...x,id:'k'+k}));
+const Q=[
+ {q:'Дано трёхзначное <code>n</code>. Вывести сумму первой и последней цифр.',bug:"var n, s: integer;\nbegin\n  readln(n);\n  s := n div 100 + n mod 100;\n  writeln(s);\nend.",ok:"var n, s: integer;\nbegin\n  readln(n);\n  s := n div 100 + n mod 10;\n  writeln(s);\nend.",o:['105','203','478','900'],c:2,w:'n mod 100 это две последние цифры. Если цифра десятков 0, то n mod 100 = n mod 10 и ошибка не видна. Ловит только тест, где десятки не ноль: 478.'},
+ {q:'Дан радиус <code>r</code>. Вывести площадь круга (π ≈ 3.14).',bug:"var r: integer;\n    s: real;\nbegin\n  readln(r);\n  s := 3.14 * r * 2;\n  writeln(s:0:2);\nend.",ok:"var r: integer;\n    s: real;\nbegin\n  readln(r);\n  s := 3.14 * r * r;\nwriteln(s:0:2);\nend.",o:['0','2','3'],c:2,w:'При r = 0 и r = 2 значения r * 2 и r * r совпадают. Разницу показывает только r = 3: 18.84 вместо 28.26.'},
+ {q:'Даны целые <code>a</code> и <code>b</code>. Вывести их среднее арифметическое.',bug:"var a, b, m: integer;\nbegin\n  readln(a, b);\n  m := (a + b) div 2;\n  writeln(m);\nend.",ok:"var a, b: integer;\n    m: real;\nbegin\n  readln(a, b);\n  m := (a + b) / 2;\n  writeln(m:0:1);\nend.",o:['4 6','2 2','3 4','10 0'],c:2,w:'div теряет дробную часть только когда сумма нечётная. 3 + 4 = 7, среднее 3.5, а программа выведет 3.'}
+].map((x,k)=>({...x,id:'q'+k}));
+const F=[
+ {q:'Даны стороны прямоугольника <code>a</code> и <code>b</code>. Вывести периметр и площадь. Ввод: <code>3 4</code>, вывод: <code>P = 14 S = 12</code>.',
+  tpl:"program Rect;\nvar a, b, p, s: integer;\nbegin\n  readln(a, b)\n  p := 2(a + b);\n  s := a * b;\n  writeln('P = ', p, ' S = ', s);\nend.",
+  t:[['3 4','P = 14 S = 12'],['5 5','P = 20 S = 25'],['1 10','P = 22 S = 10']],tol:0,def:'3 4',
+  h:['Прочитай сообщение компилятора: в какой строке он остановился?','В конце строки 4 нет точки с запятой, а в строке 5 пропущен знак * между 2 и скобкой.'],
+  sol:"program Rect;\nvar a, b, p, s: integer;\nbegin\n  readln(a, b);\n  p := 2 * (a + b);\n  s := a * b;\n  writeln('P = ', p, ' S = ', s);\nend."},
+ {q:'Даны три целых числа. Вывести их среднее арифметическое с двумя знаками. Ввод: <code>2 3 5</code>, вывод: <code>3.33</code>.',
+  tpl:"program Avg;\nvar a, b, c: integer;\n    m: integer;\nbegin\n  readln(a, b, c);\n  m := a + b + c / 3;\n  writeln(m:0:2);\nend.",
+  t:[['2 3 5','3.33'],['1 2 3','2.00'],['4 4 5','4.33'],['-3 0 3','0.00']],tol:.006,def:'2 3 5',
+  h:['Сначала ошибка компиляции: / даёт real. Какого типа должна быть m?','Когда программа заработает, проверь порядок действий: на 3 делится вся сумма, значит она в скобках.'],
+  sol:"program Avg;\nvar a, b, c: integer;\n    m: real;\nbegin\n  readln(a, b, c);\n  m := (a + b + c) / 3;\n  writeln(m:0:2);\nend."},
+ {q:'Дано число минут <code>m</code>. Вывести, сколько это часов и минут. Ввод: <code>135</code>, вывод: <code>2 ч 15 мин</code>.',
+  tpl:"program Minutes;\nvar m, h, mm: integer;\nbegin\n  readln(m);\n  h := m mod 60;\n  mm := m div 60;\n  writeln(h, ' ч ', mm, ' мин');\nend.",
+  t:[['135','2 ч 15 мин'],['59','0 ч 59 мин'],['600','10 ч 0 мин'],['61','1 ч 1 мин']],tol:0,def:'135',
+  h:['Программа компилируется, значит ошибка логическая. Пройди её по шагам для 135: чему равны h и mm?','Целые часы это целая часть от деления на 60 (div), а оставшиеся минуты это остаток (mod).'],
+  sol:"program Minutes;\nvar m, h, mm: integer;\nbegin\n  readln(m);\n  h := m div 60;\n  mm := m mod 60;\n  writeln(h, ' ч ', mm, ' мин');\nend."},
+ {q:'Дано трёхзначное <code>n</code>. Вывести число, записанное теми же цифрами в обратном порядке. Ввод: <code>123</code>, вывод: <code>321</code>.',
+  tpl:"program Reverse;\nvar n, a, b, c, r: integer;\nbegin\n  readln(n);\n  a := n div 100;\n  b := n div 10;\n  c := n mod 10;\n  r := c * 100 + b * 10 + a;\n  writeln(r);\nend.",
+  t:[['123','321'],['908','809'],['450','54'],['777','777']],tol:0,def:'123',
+  h:['Запусти «По шагам» с вводом 123. Какое значение у b? А должно быть 2.','n div 10 убирает последнюю цифру (12). Чтобы взять из 12 последнюю цифру, нужен ещё mod 10.'],
+  sol:"program Reverse;\nvar n, a, b, c, r: integer;\nbegin\n  readln(n);\n  a := n div 100;\n  b := n div 10 mod 10;\n  c := n mod 10;\n  r := c * 100 + b * 10 + a;\n  writeln(r);\nend."}
+].map((x,k)=>({...x,id:'f'+k}));
+const W=[
+ {q:'Велосипедист проехал <code>s</code> км за <code>t</code> минут. Вывести его скорость в км/ч с одним знаком после точки. Ввод: <code>30 20</code>, вывод: <code>90.0</code>.',
+  tpl:"program Speed;\nvar s, t: integer;\n    v: real;\nbegin\n  readln(s, t);\n  \n  writeln(v:0:1);\nend.",
+  t:[['30 20','90.0'],['5 60','5.0'],['10 7','85.7'],['12 45','16.0']],tol:.06,def:'30 20',
+  h:['Сначала переведи минуты в часы: t / 60.','v := s / (t / 60); или то же самое: v := s * 60 / t;'],
+  sol:"program Speed;\nvar s, t: integer;\n    v: real;\nbegin\n  readln(s, t);\n  v := s * 60 / t;\n  writeln(v:0:1);\nend."},
+ {q:'Банкомат выдаёт сумму <code>n</code> лей купюрами по 100, 50, 10 и монетами по 1 лею, начиная с крупных. Вывести через пробел количество каждых. Ввод: <code>287</code>, вывод: <code>2 1 3 7</code>.',
+  tpl:"program Cash;\nvar n, a, b, c, d: integer;\nbegin\n  readln(n);\n  \n  writeln(a, ' ', b, ' ', c, ' ', d);\nend.",
+  t:[['287','2 1 3 7'],['99','0 1 4 9'],['1000','10 0 0 0'],['160','1 1 1 0']],tol:0,def:'287',
+  h:['Сотенных купюр: n div 100. Что останется после них? n mod 100.','b := n mod 100 div 50; c := n mod 50 div 10; d := n mod 10;'],
+  sol:"program Cash;\nvar n, a, b, c, d: integer;\nbegin\n  readln(n);\n  a := n div 100;\n  b := n mod 100 div 50;\n  c := n mod 50 div 10;\n  d := n mod 10;\n  writeln(a, ' ', b, ' ', c, ' ', d);\nend."},
+ {q:'Даны координаты двух точек <code>x1 y1 x2 y2</code>. Вывести расстояние между ними с двумя знаками. Ввод: <code>1 2 3 4</code>, вывод: <code>2.83</code>.',
+  tpl:"program Dist;\nvar x1, y1, x2, y2: integer;\n    d: real;\nbegin\n  readln(x1, y1, x2, y2);\n  \n  writeln(d:0:2);\nend.",
+  t:[['1 2 3 4','2.83'],['-2 3 1 -1','5.00'],['0 0 1 1','1.41'],['5 5 5 5','0.00']],tol:.006,def:'1 2 3 4',
+  h:['Формула: d = √((x2 − x1)² + (y2 − y1)²).','d := sqrt(sqr(x2 - x1) + sqr(y2 - y1));'],
+  sol:"program Dist;\nvar x1, y1, x2, y2: integer;\n    d: real;\nbegin\n  readln(x1, y1, x2, y2);\n  d := sqrt(sqr(x2 - x1) + sqr(y2 - y1));\n  writeln(d:0:2);\nend."},
+ {q:'Год <code>y</code> високосный, если он делится на 4 и не делится на 100, или делится на 400. Вывести TRUE или FALSE. Ввод: <code>2024</code>, вывод: <code>TRUE</code>.',
+  tpl:"program Leap;\nvar y: integer;\n    leap: boolean;\nbegin\n  readln(y);\n  \n  writeln(leap);\nend.",
+  t:[['2024','TRUE'],['1900','FALSE'],['2000','TRUE'],['2026','FALSE']],tol:0,def:'2024',
+  h:['«Делится на 4» на Паскале: y mod 4 = 0. «Не делится на 100»: y mod 100 <> 0.','Каждое сравнение в скобках: (… = 0) and (… <> 0) or (… = 0).'],
+  sol:"program Leap;\nvar y: integer;\n    leap: boolean;\nbegin\n  readln(y);\n  leap := (y mod 4 = 0) and (y mod 100 <> 0) or (y mod 400 = 0);\n  writeln(leap);\nend."}
+].map((x,k)=>({...x,id:'w'+k}));
+const PALL=[...F,...W];
+const SEC=[['Трассировка',T],['Вид ошибки',K],['Тесты',Q],['Исправь',F],['Напиши',W]];
+const TOTAL=SEC.reduce((s,x)=>s+x[1].length,0);
+
+/* ---------- State ---------- */
+const KEY='pascal-debug-practice-v1';
+let st={};try{st=JSON.parse(pageStore.getItem(KEY))||{}}catch(e){st={}}
+const save=()=>{try{pageStore.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const g=id=>st[id]||(st[id]={});
+const cls=x=>x.done?(x.ok?' ok':' bad'):'';
+const codeBox=(c,inp)=>`<div class="code">${hl(c)}</div>${inp?`<p class="inp">Ввод с клавиатуры: <code>${esc(inp)}</code></p>`:''}`;
+
+function rT(){$('#gT').innerHTML=T.map(t=>{const x=g(t.id);
+ return`<div class="card${cls(x)}" data-id="${t.id}">${codeBox(t.code,t.inp)}
+ <div class="ans"><input id="in-${t.id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="что на экране?" value="${esc(x.val||'')}" ${x.done?'disabled':''}><button data-act="ta" ${x.done?'disabled':''}>Проверить</button></div>
+ <p class="fb ${x.done?(x.ok?'ok':'no'):x.tries?'no':''}">${x.done?(x.ok?'Верно! На экране: ':'На экране будет: ')+`<code>${esc(t.ans)}</code>`:x.tries?'Не так. Осталась одна попытка: пройди строки ещё раз.':''}</p>
+ ${x.done?`<button class="lnk" data-act="tt">Пройти по шагам в отладчике</button>`:''}</div>`}).join('')}
+function rK(){$('#gK').innerHTML=K.map(t=>{const x=g(t.id);
+ return`<div class="card${cls(x)}" data-id="${t.id}"><div class="code">${hl(t.code)}</div>${t.ctx?`<p class="inp">${esc(t.ctx)}</p>`:''}
+ <div class="opts txt">${KO.map((o,k)=>`<button data-act="k" data-v="${k}" ${x.done?'disabled':''} class="${x.done&&k===t.c?'right':x.done&&k===x.val?'wrong':''}">${o}</button>`).join('')}</div>
+ <p class="fb ${x.ok?'ok':'no'}">${x.done?(x.ok?'Верно. ':'Неверно. ')+esc(t.w):''}</p></div>`}).join('')}
+function rQ(){$('#gQ').innerHTML=Q.map(t=>{const x=g(t.id);
+ let tab='';if(x.done){tab=`<div class="scroll"><table class="tests"><thead><tr><th>ввод</th><th>нужно</th><th>программа</th><th></th></tr></thead><tbody>${t.o.map((o,k)=>{const a=runAll(t.bug,o).out,b=runAll(t.ok,o).out,c=!sameOut(a,b);return`<tr class="${k===x.val?'pick':''}"><td>${esc(o)}</td><td>${esc(b)}</td><td>${esc(a)}</td><td class="${c?'fail':'pass'}">${c?'ошибка видна':'совпало'}</td></tr>`}).join('')}</tbody></table></div>`}
+ return`<div class="card${cls(x)}" data-id="${t.id}"><h3 style="font-weight:500">${t.q}</h3>${codeBox(t.bug)}
+ <div class="tbtn">${t.o.map((o,k)=>`<button data-act="q" data-v="${k}" ${x.done?'disabled':''} class="${x.done&&k===t.c?'right':x.done&&k===x.val?'wrong':''}">${esc(o)}</button>`).join('')}</div>
+ <p class="fb ${x.ok?'ok':'no'}">${x.done?(x.ok?'Верно! ':'Этот тест ошибку не поймал. ')+esc(t.w):''}</p>${tab}</div>`}).join('')}
+function rP(list,el){el.innerHTML=list.map(t=>{const x=g(t.id);const hn=x.hints||0;
+ return`<div class="card pcard${cls(x)}" data-id="${t.id}"><h3>${t.q}</h3>
+ <div><textarea class="ed" id="ed-${t.id}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Текст программы">${esc(x.code??t.tpl)}</textarea>
+ ${x.done?'':`<button class="lnk" data-act="preset">Вернуть исходный текст</button>`}</div>
+ <div class="pside">
+  <div class="pin"><input id="pi-${t.id}" value="${esc(x.inp??t.def)}" aria-label="Входные данные" autocomplete="off"><button data-act="prun">Запустить</button><button data-act="pstep">По шагам</button><button class="go" data-act="pcheck" ${x.done?'disabled':''}>Проверить</button></div>
+  <div class="con" id="con-${t.id}">${x.con||'<span class="d">Здесь появится вывод программы.</span>'}</div>
+  <div>${x.out||''}</div>
+  ${hn?`<ol class="hints">${t.h.slice(0,hn).map(h=>`<li>${esc(h)}</li>`).join('')}</ol>`:''}
+  ${x.done?'':`<div class="row">${hn<t.h.length?`<button class="lnk" data-act="phint">Подсказка ${hn+1} из ${t.h.length}</button>`:''}${(x.tries||0)>=3?'<button class="lnk" data-act="pgive">Показать решение</button>':''}</div>`}
+ </div></div>`}).join('')}
+const rF=()=>rP(F,$('#gF')),rW=()=>rP(W,$('#gW'));
+function conShow(id,code,inp){const r=runAll(code,inp);let h=r.cerr?`<span class="e">${esc(errTxt(r.cerr))}</span>`:(r.out?esc(r.out):'')+(r.err?`${r.out?'\n':''}<span class="e">${esc(errTxt(r.err))}</span>`:'')||'<span class="d">Программа ничего не вывела.</span>';
+ if(!r.cerr&&r.warn.length)h+=`\n<span class="w">Предупреждение: ${esc(r.warn[0].m)}</span>`;g(id).con=h;const c=$('#con-'+id);if(c)c.innerHTML=h}
+function checkP(t){
+ const x=g(t.id);let all=true,rows='';
+ const c0=runAll(x.code,'');if(c0.cerr){x.tries=(x.tries||0)+1;x.out=`<p class="fb no">Тесты не запущены: программа не компилируется.</p>`;return}
+ for(const[i,w]of t.t){const r=runAll(x.code,i);const got=r.err?'ошибка: '+r.err.m:r.out;const ok=!r.err&&sameOut(r.out,w,t.tol);if(!ok)all=false;
+  rows+=`<tr><td>${esc(i)}</td><td>${esc(w)}</td><td>${esc(got.replace(/\n/g,' ↵ '))}</td><td class="${ok?'pass':'fail'}">${ok?'✓':'✗'}</td></tr>`}
+ if(!all)x.tries=(x.tries||0)+1;
+ x.out=(all?'<p class="fb ok">Все тесты пройдены! Программа отлажена. 🎉</p>':'<p class="fb no">Не все тесты прошли. Найди тест с ✗ и пройди программу на нём по шагам.</p>')+`<div class="scroll"><table class="tests"><thead><tr><th>ввод</th><th>нужно</th><th>вывод</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ if(all){x.done=true;x.ok=true}
+}
+document.addEventListener('input',e=>{const m=e.target.id&&e.target.id.match(/^(ed|pi)-([fw]\d)$/);if(!m)return;const x=g(m[2]);if(m[1]==='ed')x.code=e.target.value;else x.inp=e.target.value;save()});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target.classList&&e.target.classList.contains('ed')&&!e.shiftKey){e.preventDefault();e.target.setRangeText('  ',e.target.selectionStart,e.target.selectionEnd,'end');e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
+const MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const act=b.dataset.act;const card=b.closest('[data-id]');if(!card)return;const id=card.dataset.id;const x=g(id);const before={...x};
+ const P=PALL.find(t=>t.id===id);const rer=()=>id[0]==='f'?rF():rW();
+ if(act==='ta'){const t=T.find(t=>t.id===id);const raw=$('#in-'+id).value.trim();
+  if(!raw){const f=card.querySelector('.fb');f.className='fb no';f.textContent='Сначала введи ответ.';return}
+  x.val=raw;if(sameOut(raw,t.ans,1e-6)){x.done=true;x.ok=true}else{x.tries=(x.tries||0)+1;if(x.tries>=2){x.done=true;x.ok=false}}rT()}
+ else if(act==='tt'){const t=T.find(t=>t.id===id);toTracer(t.code,t.inp);return}
+ else if(act==='k'){if(x.done)return;const t=K.find(t=>t.id===id);x.val=+b.dataset.v;x.done=true;x.ok=x.val===t.c;rK()}
+ else if(act==='q'){if(x.done)return;const t=Q.find(t=>t.id===id);x.val=+b.dataset.v;x.done=true;x.ok=x.val===t.c;rQ()}
+ else if(act==='prun'){x.code=$('#ed-'+id).value;x.inp=$('#pi-'+id).value;conShow(id,x.code,x.inp);save();return}
+ else if(act==='pstep'){x.code=$('#ed-'+id).value;toTracer(x.code,$('#pi-'+id).value);save();return}
+ else if(act==='pcheck'){x.code=$('#ed-'+id).value;x.inp=$('#pi-'+id).value;checkP(P);conShow(id,x.code,x.inp);rer()}
+ else if(act==='phint'){x.code=$('#ed-'+id).value;x.hints=(x.hints||0)+1;rer()}
+ else if(act==='preset'){x.code=P.tpl;x.con='';x.out='';rer()}
+ else if(act==='pgive'){x.done=true;x.ok=false;x.code=P.sol;x.out='<p class="fb no">Вот решение. Сравни со своим и пройди его по шагам.</p>';rer()}
+ else return;
+ save();upd();fx(id,before);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.id||!e.target.id.startsWith('in-'))return;const b=e.target.closest('.card').querySelector('[data-act="ta"]');if(b&&!b.disabled)b.click()});
+
+const REFL=['Я отличаю ошибку компиляции, ошибку выполнения и логическую ошибку','Я умею проследить значения переменных по шагам (трассировка)','Я подбираю тесты, которые ловят ошибку'];
+function rR(){const r=st.refl||{};$('#refl').innerHTML=REFL.map((q,k)=>`<div class="q"><span>${q}</span><div class="tbtn">${['Да, уверенно','Почти','Пока нет'].map((a,j)=>`<button data-r="${k}" data-j="${j}" class="${r[k]===j?'on':''}">${a}</button>`).join('')}</div></div>`).join('')}
+$('#refl').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;st.refl=st.refl||{};st.refl[b.dataset.r]=+b.dataset.j;save();rR()};
+let lastPts=null,lastAns=null;
+function burst(el,n=26){if(!MOTION||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/3;const C=['#ffd43b','#1d2bd0','#08a383','#ff5fa2','#7cf0e6'];
+ for(let k=0;k<n;k++){const d=document.createElement('i');d.className='conf';d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=C[k%C.length];d.style.setProperty('--x',(Math.random()*340-170)+'px');d.style.setProperty('--y',(Math.random()*-220+40)+'px');d.style.setProperty('--r',(Math.random()*720-360)+'deg');document.body.append(d);setTimeout(()=>d.remove(),1300)}}
+const EMO=['🎉','😎','🚀','✨','💪','🔥'];
+function fx(id,b){const x=st[id]||{};const c=document.querySelector(`[data-id="${id}"]`);if(!c)return;
+ const ok=x.ok&&!b.ok,bad=!x.ok&&(((x.tries||0)>(b.tries||0))||(x.done&&!b.done));
+ if(ok){c.classList.add('yay');if(/[fw]/.test(id[0]))burst(c);if(MOTION){const s=document.createElement('span');s.className='plus';s.textContent='+1 '+EMO[Math.floor(Math.random()*EMO.length)];c.append(s);setTimeout(()=>s.remove(),1100)}}
+ else if(bad){c.classList.add('nope');if(MOTION){const s=document.createElement('span');s.className='plus sad';s.textContent='🤔';c.append(s);setTimeout(()=>s.remove(),1100)}}
+ setTimeout(()=>c.classList.remove('yay','nope'),700)}
+function upd(){
+ let pts=0,ans=0;
+ const per=SEC.map(([name,list])=>{let p=0,d=0;for(const t of list){const x=st[t.id]||{};if(x.done)d++;if(x.ok)p++}pts+=p;ans+=d;return{name,p,n:list.length}});
+ $('#score').textContent=`${pts} / ${TOTAL}`;
+ $('#total').innerHTML=`${pts}<span style="font-size:.4em;color:var(--mut)"> из ${TOTAL}</span>`;
+ const pct=pts/TOTAL;
+ $('#verdict').textContent=ans<TOTAL?`Выполнено ${ans} из ${TOTAL} заданий. Заверши все, чтобы увидеть отметку.`:`Отметка за практикум: ${pct>=.85?'10–9, отлично 🏆':pct>=.65?'8–7, хорошо 👍':pct>=.45?'6–5, повтори памятку 🙂':'4 и ниже: разбери ошибки в отладчике и пройди урок заново 💪'}.`;
+ const mt=$('#meter'),first=!mt.children.length;
+ if(first)mt.innerHTML=per.map(s=>`<span>${s.name}</span><div class="tr"><span style="width:0"></span></div><b></b>`).join('');
+ const apply=()=>{const bs=mt.querySelectorAll('.tr span'),ns=mt.querySelectorAll('b');per.forEach((s,k)=>{bs[k].style.width=s.p/s.n*100+'%';ns[k].textContent=`${s.p} / ${s.n}`})};
+ first?setTimeout(apply,80):apply();
+ const sc=$('#score');if(lastPts!==null&&pts>lastPts){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
+ if(lastAns!==null&&lastAns<TOTAL&&ans===TOTAL)burst($('#total'),60);
+ lastPts=pts;lastAns=ans;
+}
+const renderAll=()=>{rT();rK();rQ();rF();rW();rR();upd()};
+$('#wipe').onclick=()=>{st={};save();renderAll();$('#memo').scrollIntoView()};
+renderAll();
+trLoad(SAMPLES[0].code,SAMPLES[0].inp,SAMPLES[0].f,SAMPLES[0].note,0);
+
+/* ---------- Lesson timer (shared: the teacher controls it) ---------- */
+const PLAN=[['memo','Памятка',4],['trace','Трассировка',7],['kinds','Вид ошибки',5],['tests','Тесты',4],['fix','Исправь',10],['write','Напиши',12],['finish','Итог',3]];
+const DUR=PLAN.reduce((a,p)=>a+p[2],0)*60000;
+let TM={run:false,start:0,acc:0},tmShared=false;
+try{const v=JSON.parse(pageStore.getItem('pascal-debug-timer'));if(v)TM=v}catch(e){}
+const el=()=>TM.acc+(TM.run?Date.now()-TM.start:0);
+const mmss=ms=>{const t=Math.floor(Math.abs(ms)/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function tick(){
+ const e=Math.max(0,el()),left=DUR-e,box=$('#tm');
+ $('#tmTxt').textContent=(left<0?'+':'')+mmss(left);
+ $('#tmBar').style.width=Math.min(100,e/DUR*100)+'%';
+ let acc=0,cur=null;for(const p of PLAN){if(e<(acc+p[2])*60000){cur=p;break}acc+=p[2]}
+ const started=TM.run||TM.acc>0;
+ $('#tmStage').textContent=!started?'урок не начат':left<0?'время вышло':`${cur[1]} · ещё ${mmss((acc+cur[2])*60000-e)}`;
+ document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('now',started&&left>=0&&a.getAttribute('href')==='#'+cur[0]));
+ box.classList.toggle('late',left>=0&&left<5*60000&&TM.run);box.classList.toggle('over',left<0);
+ $('#tmGo').textContent=TM.run?'❚❚':'▶';$('#tmGo').setAttribute('aria-label',TM.run?'Пауза':'Запустить таймер');
+}
+async function setTM(v){TM=v;tick();try{pageStore.setItem('pascal-debug-timer',JSON.stringify(TM))}catch(e){}
+ if(tmShared&&DB){try{await DB.doc('lesson/timer').set(TM)}catch(e){}}}
+$('#tmGo').onclick=()=>setTM(TM.run?{run:false,start:0,acc:el()}:{run:true,start:Date.now(),acc:TM.acc});
+$('#tmReset').onclick=()=>setTM({run:false,start:0,acc:0});
+setInterval(tick,1000);tick();
+
+/* ---------- QR + live class ---------- */
+const LESSON_URL=location.href.split(/[?#]/)[0];
+function drawQR(el,text){
+ if(!text){el.textContent='Ссылка на урок появится здесь после публикации.';return}
+ if(typeof qrcode!=='function'){el.textContent='QR-код не загрузился. Используй ссылку рядом.';return}
+ const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;
+ el.innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="QR-код ссылки на урок"><rect width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+drawQR($('#qr'),LESSON_URL);
+$('#urlTxt').textContent=LESSON_URL||'—';
+$('#copyUrl').onclick=async e=>{try{await navigator.clipboard.writeText(LESSON_URL);e.target.textContent='Скопировано'}catch(err){e.target.textContent='Выдели ссылку и скопируй'}};
+$('#bigQr').onclick=()=>{drawQR($('#qr2'),LESSON_URL);$('#full').classList.add('on');$('#closeFull').focus()};
+$('#closeFull').onclick=()=>$('#full').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#full').classList.remove('on')});
+
+const RX=[['ok','👍','Понятно'],['fire','🔥','Интересно'],['q','🤔','Есть вопрос'],['hard','😵','Сложно'],['help','🆘','Нужна помощь']];
+const RXM=Object.fromEntries(RX.map(r=>[r[0],r]));
+let DB=null,US=null,UID=null,OWN=false,canW=true,mine={r:'',m:'',pts:0,ans:0},busy=false,again=false,rows=[];
+function rxBtns(){$('#rxBtns').innerHTML=RX.map(([k,e,l])=>`<button class="em${mine.r===k?' on':''}" data-rx="${k}" aria-pressed="${mine.r===k}"><span aria-hidden="true">${e}</span><small>${l}</small></button>`).join('')}
+rxBtns();
+const note=t=>{$('#rxNote').textContent=t};
+async function push(){
+ if(!DB||!UID){note('');return}
+ if(!canW){note('Учитель пока не дал доступ «Участник»: реакции не отправляются, задания работают.');return}
+ if(busy){again=true;return}
+ busy=true;
+ try{await DB.doc('class/'+UID).set({r:mine.r,m:mine.m,pts:mine.pts,ans:mine.ans,at:Date.now()});note('Отправлено учителю.')}
+ catch(e){if(e&&e.code==='invalid_argument'){canW=false;note('Учитель пока не дал доступ «Участник»: реакции не отправляются, задания работают.')}else note('Не удалось отправить, попробуй ещё раз.')}
+ busy=false;if(again){again=false;push()}
+}
+$('#rxBtns').onclick=e=>{const b=e.target.closest('[data-rx]');if(!b)return;const k=b.dataset.rx;mine.r=mine.r===k?'':k;rxBtns();push();
+ if(mine.r&&MOTION){const nb=document.querySelector(`[data-rx="${k}"]`);nb.classList.add('hop');const r=nb.getBoundingClientRect();const f=document.createElement('span');f.className='fly';f.textContent=RXM[k][1];f.style.left=r.left+12+'px';f.style.top=r.top-10+'px';document.body.append(f);setTimeout(()=>f.remove(),1100)}};
+$('#askF').onsubmit=e=>{e.preventDefault();mine.m=$('#ask').value.trim().slice(0,80);push();if(mine.m)note('Вопрос отправлен.')};
+function progress(){let p=0,a=0;for(const[,list]of SEC)for(const t of list){const x=st[t.id]||{};if(x.done)a++;if(x.ok)p++}return{p,a}}
+let lastSent='';
+function syncProgress(){const{p,a}=progress();const k=p+'/'+a;if(k===lastSent)return;lastSent=k;mine.pts=p;mine.ans=a;if(DB&&UID&&canW)push()}
+document.addEventListener('click',()=>setTimeout(syncProgress,50));
+
+let PA=null;
+async function drawClass(){
+ const live=rows.filter(r=>r.at);
+ const n=live.length;
+ $('#clsState').textContent=n?`${n} ${plural(n,'ученик','ученика','учеников')} на связи`:'пока никого';
+ const cnt=RX.map(([k,e,l])=>[k,e,l,live.filter(r=>r.r===k).length]);
+ const mx=Math.max(1,...cnt.map(c=>c[3]));
+ $('#cnt').innerHTML=cnt.map(([k,e,l,c])=>`<span aria-hidden="true">${e}</span><div><div style="font-size:14px">${l}</div><div class="tr ${k}"><span style="width:${c/mx*100}%"></span></div></div><b>${c}</b>`).join('');
+ if(!n){$('#who').innerHTML='<p class="empty">Пока никто не подключился. Покажи классу QR-код.</p>';return}
+ let names={};try{if(US)names=await US.profiles(live.map(r=>r.id))||{}}catch(e){}
+ const sorted=[...live].sort((a,b)=>(b.r==='help')-(a.r==='help')||b.at-a.at);
+ $('#who').innerHTML=`<table class="who stack"><thead><tr><th>Ученик</th><th>Реакция</th><th>Прогресс</th><th>Вопрос</th><th>Когда</th></tr></thead><tbody>${sorted.map(r=>{const pts=Math.max(0,Math.min(TOTAL,Number(r.pts)||0)),ans=Math.max(0,Math.min(TOTAL,Number(r.ans)||0));const m=Math.max(0,Math.round((Date.now()-Number(r.at))/60000));const rx=RXM[r.r];
+  return`<tr class="${PA&&PA[r.id]!==r.at?'fresh':''}"><td>${esc((names[r.id]&&names[r.id].name)||'Ученик')}${r.id===UID?' (ты)':''}</td><td>${rx?`<span title="${rx[2]}">${rx[1]}</span>`:''}</td><td><span class="pg"><i><s style="width:${ans/TOTAL*100}%"></s></i>${pts} б · ${ans}/${TOTAL}</span></td><td class="msg">${esc(String(r.m||'').slice(0,80))}</td><td class="ago">${m?m+' мин назад':'сейчас'}</td></tr>`}).join('')}</tbody></table>`;
+ PA=Object.fromEntries(live.map(r=>[r.id,r.at]));
+}
+$('#clearRx').onclick=async()=>{if(!DB||!OWN)return;for(const r of rows){if(!r.r&&!r.m)continue;try{await DB.doc('class/'+r.id).update({r:'',m:''})}catch(e){}}};
+setInterval(()=>{if(rows.length)drawClass()},60000);
+
+(async()=>{
+ const cl=window.kit;
+ if(!cl||!cl.use){$('#clsState').textContent='';drawClass();return}
+ [US,DB]=await Promise.all([cl.use('user'),cl.use('db')]);
+ if(US){try{OWN=!!(await US.isOwner())}catch(e){}try{UID=await US.id()}catch(e){}try{if(await US.can('data.write')===false&&!OWN)canW=false}catch(e){}}
+ if(US&&!OWN){$('#connect').hidden=true;$('#navConn').hidden=true}
+ if(DB){tmShared=OWN;if(!OWN){$('#tmGo').hidden=true;$('#tmReset').hidden=true}
+  DB.doc('lesson/timer').onSnapshot(d=>{if(d.exists){const v=d.data();TM={run:!!v.run,start:Number(v.start)||0,acc:Number(v.acc)||0};tick()}},()=>{});}
+ $('#clearRx').hidden=!OWN;
+ if(!DB){$('#clsState').textContent='';drawClass();return}
+ if(UID){try{const d=await DB.doc('class/'+UID).get();if(d.exists){const v=d.data();mine.r=String(v.r||'');mine.m=String(v.m||'');$('#ask').value=mine.m;rxBtns()}}catch(e){}}
+ if(!OWN)syncProgress();
+ const tm=setTimeout(()=>{$('#clsState').textContent='реакции пока не загрузились'},10000);
+ DB.collection('class').onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);rows=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));drawClass()},()=>{clearTimeout(tm);$('#clsState').textContent='реакции недоступны'});
+})();
+}
+</script>
+</body>
+</html>

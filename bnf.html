@@ -1,0 +1,812 @@
+<!doctype html><html lang="ru"><head><meta charset=utf8><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='bnf:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>БНФ и синтаксические диаграммы</title><style>html{overflow-x:clip}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: урок для 10 класса, дружелюбно и понятно
+   IDEA синтаксическая диаграмма как схема железной дороги: строка верна, если поезд проезжает от входа до выхода
+   PICTURE живая диаграмма с поездом, который собирает символы строки на станциях
+   COLOUR белый фон, чёрные рельсы, жёлтые станции-терминалы, синие станции-понятия, зелёный/красный сигнал
+   TYPE Unbounded для заголовков, Golos Text для текста, JetBrains Mono для формул
+   LAYOUT ноутбук: заголовок сверху, под ним широкая панель (диаграмма слева, управление справа); телефон: заголовок, диаграмма, управление */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#555c6b,#a2a9b6);--paper:light-dark(#f1f3f6,#1a1d24);--edge:light-dark(#d5dae2,#323844);--track:light-dark(#15171c,#dfe3ea);--yel:#ffd23f;--blue:#1f5fd1;--red:light-dark(#c8261a,#ff6b5c);--grn:light-dark(#08844a,#3fd18a);--grnbg:light-dark(#dcf5e7,#123524);--redbg:light-dark(#fde3df,#3d1714);--band:light-dark(#ffd23f,#2a2410)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 'Golos Text',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--paper)}
+h1,h2,h3{font-family:Unbounded,'Golos Text',sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);font-weight:700}
+h2{font-size:clamp(24px,3vw,36px);font-weight:700;margin-bottom:12px}
+h3{font-size:19px;font-weight:500;margin-bottom:8px}
+p{margin:0 0 12px}
+.lead{font-size:18px;max-width:62ch;color:var(--mute)}
+code,.mono{font-family:'JetBrains Mono',monospace;font-size:.92em}
+/* шапка */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:2px solid var(--track);display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px))}
+.top nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.top nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;padding:6px 10px;border-radius:99px;white-space:nowrap}
+.top nav a:hover{background:var(--paper)}
+.ticket{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;color:var(--mute)}
+.ticket i{width:11px;height:11px;border-radius:50%;border:2px solid var(--track);display:inline-block}
+.ticket i.on{background:var(--grn);border-color:var(--grn)}
+/* первый экран */
+.hero{padding-top:clamp(24px,3vw,44px)}
+.hhead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:24px}
+.station{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border:2px solid var(--track);border-radius:18px;overflow:hidden;background:var(--bg)}
+.station .view{padding:18px;border-right:2px solid var(--track);display:flex;flex-direction:column;gap:14px;justify-content:center;background:repeating-linear-gradient(90deg,transparent 0 23px,color-mix(in srgb,var(--edge) 45%,transparent) 23px 24px),var(--bg)}
+.station .ctl{padding:20px;display:flex;flex-direction:column;gap:14px;background:var(--paper)}
+.dg{overflow-x:auto;padding-bottom:4px}
+.dg svg{margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 14px 'Golos Text',sans-serif;border:2px solid var(--track);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 13px;cursor:pointer;min-height:38px}
+.chip:hover{background:var(--yel);color:#231c00}
+.chip[aria-pressed=true]{background:var(--track);color:var(--bg)}
+.chip.s{font-family:'JetBrains Mono',monospace}
+.chip.s.good{border-color:var(--grn);background:var(--grnbg)}
+.chip.s.bad{border-color:var(--red);background:var(--redbg)}
+.btn{font:700 15px 'Golos Text',sans-serif;border:2px solid var(--track);background:var(--track);color:var(--bg);border-radius:12px;padding:11px 18px;cursor:pointer;min-height:46px}
+.btn:hover{filter:brightness(1.25)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn.ghost:hover{background:var(--yel);color:#231c00;filter:none}
+.btn.yes{background:var(--grn);border-color:var(--grn);color:#fff}
+.btn.no{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.txt,textarea{font:500 17px 'JetBrains Mono',monospace;border:2px solid var(--track);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+textarea{font-size:15px;line-height:1.6;resize:vertical}
+.formula{font:500 16px/1.7 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.formula .ln{display:block}
+.nt{color:var(--blue);font-weight:700}
+:root[data-theme=dark] .nt{color:#7fa8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nt{color:#7fa8ff}}
+.mt{color:var(--red);font-weight:700}
+.tm{background:var(--yel);color:#231c00;border-radius:5px;padding:0 4px}
+.small{font-size:14px;color:var(--mute)}
+.tape{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:42px}
+.tape .c{display:inline-grid;place-items:center;min-width:32px;height:40px;padding:0 6px;border:2px solid var(--edge);border-radius:8px;font:700 18px 'JetBrains Mono',monospace;transition:background .25s,border-color .25s}
+.tape .c.ok{background:var(--grnbg);border-color:var(--grn)}
+.tape .c.err{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.tape .c.ghost{color:var(--mute);font-size:14px;font-weight:500}
+.msg{font-weight:500;padding:10px 14px;border-radius:12px;background:var(--paper);margin:0;min-height:46px}
+.msg.good{background:var(--grnbg);color:var(--ink);border-left:5px solid var(--grn)}
+.msg.bad{background:var(--redbg);color:var(--ink);border-left:5px solid var(--red)}
+/* диаграммы */
+.rr{display:block;font:500 14px 'JetBrains Mono',monospace;overflow:visible}
+.rr .trk{fill:none;stroke:var(--track);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rr .ah{fill:var(--track)}
+.rr text{text-anchor:middle}
+.rr .nm{text-anchor:start;fill:var(--mute);font:700 13px 'Golos Text',sans-serif}
+.rr .bx rect{stroke:var(--track);stroke-width:2;transition:stroke .2s;transform-box:fill-box;transform-origin:center}
+.rr .bx.T rect{fill:var(--yel)}
+.rr .bx.T text{fill:#231c00}
+.rr .bx.N rect{fill:var(--blue)}
+.rr .bx.N text{fill:#fff}
+.rr .bx.on rect{stroke:var(--grn);stroke-width:4}
+.rr .bx.hit rect{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.1)}}
+.train{transition:transform .4s cubic-bezier(.3,.8,.3,1),opacity .2s}
+.train.idle{opacity:0}
+.train circle{fill:var(--ink)}
+.train text{fill:var(--bg);font-weight:700;font-size:13px}
+.train.ok circle{fill:var(--grn)}
+.train.bad circle{fill:var(--red)}
+.train.bad{animation:shake .4s}
+@keyframes shake{25%{translate:-4px 0}75%{translate:4px 0}}
+/* сетки и карточки */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{border:2px solid var(--edge);border-radius:16px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.card.dark{border-color:var(--track)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--track);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+.big{font:700 clamp(22px,3vw,30px)/1.2 'JetBrains Mono',monospace}
+.fx{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:700 clamp(20px,3vw,30px) 'JetBrains Mono',monospace;padding:18px;border:2px solid var(--track);border-radius:16px;background:var(--bg)}
+.fx button{font:inherit;border:0;border-bottom:4px solid transparent;background:none;cursor:pointer;padding:2px 4px;color:inherit;border-radius:4px}
+.fx button:hover,.fx button[aria-pressed=true]{background:var(--yel);color:#231c00}
+.fx .nt,.fx .mt{font:inherit}
+.explain{min-height:120px;padding:16px 18px;border-radius:16px;background:var(--band);color:light-dark(#231c00,#f5eccc);font-size:17px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.legend div{display:flex;gap:12px;align-items:center}
+.legend svg{flex:none}
+.steps{counter-reset:s;padding:0;margin:0;list-style:none;display:grid;gap:10px}
+.steps li{counter-increment:s;padding-left:44px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--yel);color:#231c00;display:grid;place-items:center;font-weight:700}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-weight:500}
+.score b{font:700 26px Unbounded,sans-serif}
+.pairs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pbtn{border:2px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;cursor:pointer;text-align:left;font:500 15px 'JetBrains Mono',monospace;position:relative;min-height:46px}
+.pbtn:hover{border-color:var(--track)}
+.pbtn.sel{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}
+.pbtn.done{border-color:var(--grn);background:var(--grnbg);cursor:default}
+.pbtn.wrong{animation:shake .4s;border-color:var(--red)}
+.pbtn .no{position:absolute;top:6px;right:8px;font:700 13px 'Golos Text';color:var(--grn)}
+.pbtn .dg{pointer-events:none}
+.ans{min-height:56px;border:2px dashed var(--track);border-radius:12px;padding:10px 12px;font:700 17px 'JetBrains Mono',monospace;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg)}
+.ans .ph{color:var(--mute);font:500 15px 'Golos Text'}
+.tok{font:700 15px 'JetBrains Mono',monospace;border:2px solid var(--track);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:40px;background:var(--bg);color:var(--ink)}
+.tok.n{background:var(--blue);color:#fff}
+.tok.t{background:var(--yel);color:#231c00}
+.tok.m{color:var(--red)}
+.task{border:2px solid var(--edge);border-radius:16px;padding:18px;display:grid;gap:12px;background:var(--bg)}
+.task.good{border-color:var(--grn)}
+.task.bad{border-color:var(--red)}
+.task .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.task .pts{font-size:14px;color:var(--mute);white-space:nowrap}
+.task .res{font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;gap:8px;align-items:center;border:2px solid var(--edge);border-radius:10px;padding:8px 12px;cursor:pointer;font:600 16px 'JetBrains Mono',monospace}
+.opts input{width:18px;height:18px;accent-color:var(--blue)}
+.dopts{display:grid;gap:10px}
+.dopts label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;border:2px solid var(--edge);border-radius:12px;padding:8px 12px;cursor:pointer}
+.pre{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pre .txt{flex:1 1 220px}
+.result{padding:22px;border-radius:18px;background:var(--track);color:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.result .mark{font:700 64px/1 Unbounded,sans-serif;color:var(--yel)}
+.cheat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+details{border:2px solid var(--edge);border-radius:12px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.hhead,.station,.two,.pairs{grid-template-columns:minmax(0,1fr)}.station .view{border-right:0;border-bottom:2px solid var(--track)}.cheat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.grid2,.legend{grid-template-columns:minmax(0,1fr)}.ticket span{display:none}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--edge)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-family:'Golos Text'}.result{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.train,.rr .bx rect,.tape .c{transition:none}.rr .bx.hit rect,.train.bad,.pbtn.wrong{animation:none}}
+</style>
+
+<header class="top">
+  <nav aria-label="Разделы урока">
+    <a href="#start">Поезд</a><a href="#why">Зачем</a><a href="#bnf">БНФ</a><a href="#ops">Операции</a><a href="#diag">Диаграммы</a><a href="#games">Игры</a><a href="#lab">Конструктор</a><a href="#test">Самостоятельная</a><a href="#sum">Итоги</a>
+  </nav>
+  <div class="ticket" id="ticket" title="Штампы за пройденные задания"></div>
+</header>
+
+<section class="band hero" id="start">
+  <div class="wrap">
+    <div class="hhead">
+      <h1>БНФ и синтаксические диаграммы</h1>
+      <p class="lead">Информатика, 10 класс, уроки 1–2. Синтаксическая диаграмма похожа на схему железной дороги: строка записана правильно, если поезд может проехать от входа до выхода и собрать на станциях все её символы по порядку. Выбери правило, впиши строку и запусти поезд.</p>
+    </div>
+    <div class="station">
+      <div class="view">
+        <div class="dg" id="hDiag"></div>
+        <div class="tape" id="hTape" aria-live="polite"></div>
+      </div>
+      <div class="ctl">
+        <div class="chips" id="hPre" role="group" aria-label="Выбор правила"></div>
+        <div class="formula" id="hFormula"></div>
+        <form class="row" id="hForm" autocomplete="off">
+          <label class="small" for="hIn" style="width:100%">Строка для проверки</label>
+          <input class="txt" id="hIn" style="flex:1 1 160px" spellcheck="false">
+          <button class="btn" type="submit">Поехали</button>
+        </form>
+        <div class="row">
+          <button class="btn ghost" type="button" id="hGood">Случайная верная</button>
+          <button class="btn ghost" type="button" id="hBad">Случайная с ошибкой</button>
+        </div>
+        <p class="msg" id="hMsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="why">
+  <div class="wrap two">
+    <div>
+      <h2>Зачем языку точные правила</h2>
+      <p>Человек поймёт фразу «число — это цифры, иногда со знаком». Компьютеру этого мало: можно ли два знака подряд? Можно ли пустое число? Знак ставится в начале или в конце? Язык программирования — <b>формальный язык</b>, и каждое его правило должно быть записано так, чтобы двух толкований не было.</p>
+      <p>Для этого используют <b>метаязык</b> — язык, на котором описывают другой язык. В этом уроке их два:</p>
+      <ul>
+        <li><b>БНФ — форма Бэкуса–Наура.</b> Правила записываются формулами. Джон Бэкус и Петер Наур придумали её в 1959–1960 годах для описания языка ALGOL 60. Такие формулы называют <b>металингвистическими</b>.</li>
+        <li><b>Синтаксические диаграммы.</b> Те же правила, но нарисованные как схема дорог. Никлаус Вирт использовал их, чтобы описать свой язык Pascal (1970-е).</li>
+      </ul>
+      <p>Формула и диаграмма говорят одно и то же: это два способа записать одно правило.</p>
+    </div>
+    <div class="card dark">
+      <span class="tag">Одно правило — три записи</span>
+      <h3>Словами</h3>
+      <p>Целое число начинается с необязательного знака «+» или «−», за ним идёт хотя бы одна цифра.</p>
+      <h3>Формулой БНФ</h3>
+      <div class="formula" id="wF"></div>
+      <h3>Диаграммой</h3>
+      <div class="dg" id="wD"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="bnf">
+  <div class="wrap">
+    <h2>Метаязык БНФ: из чего состоит формула</h2>
+    <p class="lead">Нажимай на части формулы, чтобы узнать, что каждая из них значит.</p>
+    <div class="two">
+      <div style="display:grid;gap:14px;align-content:start">
+        <div class="fx" id="fx" role="group" aria-label="Части формулы">
+          <button data-k="lhs"><span class="nt">&lt;Целое&gt;</span></button>
+          <button data-k="def"><span class="mt">::=</span></button>
+          <button data-k="opt"><span class="mt">[</span></button>
+          <button data-k="sign"><span class="nt">&lt;Знак&gt;</span></button>
+          <button data-k="opt"><span class="mt">]</span></button>
+          <button data-k="dig"><span class="nt">&lt;Цифра&gt;</span></button>
+          <button data-k="rep"><span class="mt">{</span></button>
+          <button data-k="dig2"><span class="nt">&lt;Цифра&gt;</span></button>
+          <button data-k="rep"><span class="mt">}</span></button>
+        </div>
+        <button class="btn ghost" id="fxAll" type="button" style="justify-self:start">Прочитать формулу целиком</button>
+        <div class="explain" id="fxEx" aria-live="polite"></div>
+      </div>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Символ</th><th>Что значит</th><th>Пример</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Символ"><code class="nt">&lt; &gt;</code></td><td data-l="Что значит">Имя понятия (метапеременная, нетерминал). В готовом тексте её нет — вместо неё стоят символы.</td><td data-l="Пример"><code class="nt">&lt;Цифра&gt;</code></td></tr>
+            <tr><td data-l="Символ"><code class="mt">::=</code></td><td data-l="Что значит">«По определению есть». Слева — что определяем, справа — из чего состоит.</td><td data-l="Пример"><code>&lt;A&gt; ::= …</code></td></tr>
+            <tr><td data-l="Символ"><code class="mt">|</code></td><td data-l="Что значит">«Или»: выбрать ровно один вариант. Это <b>чередование</b>.</td><td data-l="Пример"><code>+ | -</code></td></tr>
+            <tr><td data-l="Символ"><code class="mt">{ }</code></td><td data-l="Что значит">Повторить 0, 1, 2 или больше раз. Это <b>повторение</b>.</td><td data-l="Пример"><code>{&lt;Цифра&gt;}</code></td></tr>
+            <tr><td data-l="Символ"><code class="mt">[ ]</code></td><td data-l="Что значит">Может быть, а может не быть. Это <b>необязательное включение</b>.</td><td data-l="Пример"><code>[&lt;Знак&gt;]</code></td></tr>
+            <tr><td data-l="Символ">запись подряд</td><td data-l="Что значит">Сначала одно, потом другое. Это <b>конкатенация</b> (сцепление).</td><td data-l="Пример"><code>&lt;Буква&gt; &lt;Цифра&gt;</code></td></tr>
+            <tr><td data-l="Символ"><code class="tm">a</code></td><td data-l="Что значит">Терминальный символ: пишется в тексте как есть.</td><td data-l="Пример"><code>+ . : ,</code></td></tr>
+            <tr><td data-l="Символ"><code>0..9</code></td><td data-l="Что значит">Сокращение этого урока: любой символ из диапазона, то же что <code>0|1|…|9</code>.</td><td data-l="Пример"><code>a..z</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="ops">
+  <div class="wrap">
+    <h2>Четыре операции, из которых строится любое правило</h2>
+    <p class="lead">Каждая карточка — формула и её диаграмма. Нажимай на строки-примеры: поезд проверит их, а ты угадай результат заранее.</p>
+    <div class="grid2" id="opsGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="diag">
+  <div class="wrap">
+    <h2>Синтаксические диаграммы: как их читать</h2>
+    <div class="two">
+      <div style="display:grid;gap:18px;align-content:start">
+        <div class="legend" id="legend"></div>
+        <ol class="steps">
+          <li>Входим слева, выходим справа.</li>
+          <li>Едем только по стрелкам. На развилке выбираем любую дорогу.</li>
+          <li>Проезжая жёлтый овал, записываем его символ. Проезжая синий прямоугольник, «заезжаем» в диаграмму этого понятия.</li>
+          <li>Строка верна, если есть путь, который собирает ровно её символы — ни больше, ни меньше.</li>
+        </ol>
+      </div>
+      <div class="card dark">
+        <span class="tag">Пример: идентификатор в Pascal</span>
+        <div class="formula" id="idF"></div>
+        <div class="dg" id="idD"></div>
+        <div class="tape" id="idT"></div>
+        <div class="row" id="idEx"></div>
+        <p class="msg" id="idM">Нажми на любую строку.</p>
+        <p class="small">Вспомогательная диаграмма <code>&lt;Знак&gt; ::= + | -</code> показывает развилку: из двух дорог выбираем одну. Диаграмма <code>&lt;Цифра&gt;</code> устроена так же, только дорог десять.</p>
+        <div class="dg" id="signD"></div>
+      </div>
+    </div>
+    <h3 style="margin-top:32px">Формула ↔ диаграмма: словарик перевода</h3>
+    <div class="scroll">
+      <table class="stack" id="corr">
+        <thead><tr><th>Операция</th><th>В БНФ</th><th>На диаграмме</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="games">
+  <div class="wrap" style="display:grid;gap:28px">
+    <div>
+      <h2>Игры и тренажёры</h2>
+      <p class="lead">За каждую пройденную игру ты получаешь штамп в билет (наверху страницы).</p>
+    </div>
+
+    <div class="card dark" id="sorter">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Игра 1. Верно или нет?</h3><div class="score"><span>Раунд <b id="sR">1</b>/10</span><span>Очки <b id="sS">0</b></span><span>Серия <b id="sK">0</b></span></div></div>
+      <p class="small">Посмотри на правило и реши, подходит ли строка. 10 раундов, 7 верных ответов дают штамп.</p>
+      <div class="two" style="gap:18px">
+        <div style="display:grid;gap:10px;align-content:start"><div class="formula" id="sF"></div><div class="small" id="sH"></div></div>
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="big" id="sStr" style="text-align:center;padding:14px;border:2px solid var(--edge);border-radius:12px;overflow-wrap:anywhere"></div>
+          <div class="row" style="justify-content:center"><button class="btn yes" id="sYes" type="button">Верно ✓</button><button class="btn no" id="sNo" type="button">Неверно ✗</button><button class="btn ghost" id="sNext" type="button" hidden>Дальше</button></div>
+        </div>
+      </div>
+      <p class="msg" id="sMsg" aria-live="polite">Начинаем! Первый вопрос уже ждёт.</p>
+    </div>
+
+    <div class="card dark" id="pairs">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Игра 2. Найди пару</h3><div class="score"><span>Ошибок <b id="pE">0</b></span></div></div>
+      <p class="small">Выбери формулу слева, затем диаграмму справа, которая ей соответствует.</p>
+      <div class="pairs"><div class="col" id="pL"></div><div class="col" id="pR"></div></div>
+      <div class="row"><p class="msg" id="pMsg" style="flex:1" aria-live="polite">Найди все 4 пары.</p><button class="btn ghost" id="pNew" type="button">Другой набор</button></div>
+    </div>
+
+    <div class="card dark" id="build">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Тренажёр 3. Собери формулу по диаграмме</h3><div class="score"><span>Уровень <b id="bL">1</b>/5</span></div></div>
+      <p class="small">Нажимай на кусочки внизу, чтобы собрать правую часть формулы. «⌫» убирает последний кусочек.</p>
+      <div class="dg" id="bD"></div>
+      <div class="ans" id="bA" aria-live="polite"></div>
+      <div class="row" id="bBank"></div>
+      <div class="row"><button class="btn" id="bCheck" type="button">Проверить</button><button class="btn ghost" id="bBack" type="button">⌫</button><button class="btn ghost" id="bClr" type="button">Очистить</button><button class="btn ghost" id="bNext" type="button" hidden>Следующий уровень</button></div>
+      <p class="msg" id="bMsg" aria-live="polite">Подсказка: овал на диаграмме — символ как есть, прямоугольник — понятие в угловых скобках.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lab">
+  <div class="wrap">
+    <h2>Конструктор: пиши формулу — получай диаграмму</h2>
+    <p class="lead">Пиши свои правила БНФ, каждое с новой строки. Диаграммы рисуются сами. Можно использовать готовые понятия <code class="nt">&lt;Цифра&gt;</code>, <code class="nt">&lt;Буква&gt;</code>, <code class="nt">&lt;Знак&gt;</code>.</p>
+    <div class="two">
+      <div style="display:grid;gap:12px;align-content:start">
+        <label class="small" for="lSrc">Правила (первое — главное)</label>
+        <textarea id="lSrc" rows="5" spellcheck="false"></textarea>
+        <p class="msg" id="lErr" aria-live="polite"></p>
+        <form class="row" id="lForm" autocomplete="off"><input class="txt" id="lIn" style="flex:1 1 160px" spellcheck="false" aria-label="Строка для проверки"><button class="btn" type="submit">Проверить строку</button></form>
+        <div class="row"><button class="btn ghost" id="lGen" type="button">Придумай примеры</button></div>
+        <div class="chips" id="lEx"></div>
+        <p class="msg" id="lMsg" aria-live="polite"></p>
+      </div>
+      <div class="card" style="gap:16px">
+        <div class="dg" id="lMain"></div>
+        <div class="tape" id="lTape"></div>
+        <div id="lRest" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="test">
+  <div class="wrap" style="display:grid;gap:18px">
+    <div>
+      <h2>Самостоятельная работа</h2>
+      <p class="lead">7 заданий, всего 10 баллов. Ответь на всё, затем нажми «Проверить работу». Ответы можно исправлять и проверять снова.</p>
+    </div>
+    <div id="tasks" style="display:grid;gap:16px"></div>
+    <div class="row"><button class="btn" id="tCheck" type="button">Проверить работу</button><button class="btn ghost" id="tReset" type="button">Начать заново</button></div>
+    <div class="result" id="tRes" hidden></div>
+  </div>
+</section>
+
+<section class="band" id="sum">
+  <div class="wrap" style="display:grid;gap:22px">
+    <h2>Итоги урока</h2>
+    <div class="cheat">
+      <div class="card"><h3>Запомни</h3><ul style="margin:0;padding-left:20px"><li>Метаязык — язык для описания другого языка.</li><li>БНФ записывает правила формулами, диаграммы — рисунками. Смысл одинаковый.</li><li>Четыре операции: конкатенация, чередование <code>|</code>, повторение <code>{ }</code>, необязательное включение <code>[ ]</code>.</li><li>Овал — символ как есть, прямоугольник — другое понятие.</li></ul></div>
+      <div class="card"><h3>Проверь себя</h3>
+        <details><summary>Чем отличаются {X} и [X]?</summary><p>{X} — X можно повторить сколько угодно раз (и ни разу). [X] — X может быть не больше одного раза.</p></details>
+        <details><summary>Как записать «одна или больше цифр»?</summary><p><code>&lt;Цифра&gt; {&lt;Цифра&gt;}</code> — первая цифра обязательна, остальные повторяются.</p></details>
+        <details><summary>Почему «1abc» — не идентификатор?</summary><p>Диаграмма идентификатора начинается с <code>&lt;Буква&gt;</code>; цифра на первом месте не проходит.</p></details>
+      </div>
+      <div class="card"><h3>Домашнее задание</h3><p>Опиши формулой БНФ и нарисуй диаграмму для:</p><ol style="margin:0;padding-left:20px"><li>даты в виде <code>01.09.2026</code>;</li><li>номера телефона вида <code>069-123-456</code>;</li><li>логина: буква, затем буквы, цифры или точки, не длиннее — по желанию.</li></ol><p class="small">Проверь свои формулы в конструкторе выше.</p></div>
+    </div>
+    <footer>Урок составлен по теме «Способы описания грамматических конструкций: метаязык БНФ, синтаксические диаграммы» дидактического планирования по информатике, 10 класс. Штампы билета хранятся только в этом браузере.</footer>
+  </div>
+</section>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+/* ---------- разбор БНФ ---------- */
+let NID=0;
+const NTRE=/^<([A-Za-zА-Яа-яЁё_][^<>]*)>/;
+function tokenize(src){
+  const out=[];let i=0;
+  while(i<src.length){
+    const c=src[i];
+    if(/\s/.test(c)){i++;continue}
+    if('|{}[]'.includes(c)){out.push({k:c});i++;continue}
+    if(c==='<'){const m=src.slice(i).match(NTRE);if(m){out.push({k:'N',v:m[1].trim()});i+=m[0].length;continue}}
+    let j=i;
+    while(j<src.length&&!/\s/.test(src[j])&&!'|{}[]'.includes(src[j])&&!(j>i&&src[j]==='<'&&NTRE.test(src.slice(j))))j++;
+    out.push({k:'T',v:src.slice(i,j)});i=j;
+  }
+  return out;
+}
+function parseExpr(src){
+  const tk=tokenize(src);let p=0;
+  const fail=m=>{throw new Error(m)};
+  function alt(){const xs=[seq()];while(tk[p]&&tk[p].k==='|'){p++;xs.push(seq())}return xs.length>1?{t:'A',xs,id:++NID}:xs[0]}
+  function seq(){const xs=[];while(tk[p]&&!'|}]'.includes(tk[p].k))xs.push(fac());if(!xs.length)fail('Пустое место в формуле: после «|», «{» или «[» (и перед «}», «]») должно что-то стоять.');return xs.length>1?{t:'S',xs,id:++NID}:xs[0]}
+  function fac(){
+    const k=tk[p++];
+    if(k.k==='N')return{t:'N',v:k.v,id:++NID};
+    if(k.k==='T'){const r=k.v.match(/^(.)\.\.(.)$/);return r?{t:'C',a:r[1],b:r[2],id:++NID}:{t:'T',v:k.v,id:++NID}}
+    const close=k.k==='{'?'}':']';
+    const x=alt();
+    if(!tk[p]||tk[p].k!==close)fail('Не хватает закрывающей скобки «'+close+'».');
+    p++;return{t:k.k==='{'?'R':'O',x,id:++NID};
+  }
+  if(!tk.length)fail('Правая часть формулы пустая.');
+  const r=alt();
+  if(p<tk.length)fail('Лишняя закрывающая скобка «'+tk[p].k+'».');
+  return r;
+}
+function parseG(src){
+  const rules={},order=[];
+  src.split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
+    const m=l.match(/^<([^<>]+)>\s*::=\s*(.*)$/);
+    if(!m)throw new Error('Строка '+(i+1)+': правило должно выглядеть так: <Имя> ::= …');
+    rules[m[1].trim()]=parseExpr(m[2]);order.push(m[1].trim());
+  });
+  if(!order.length)throw new Error('Напиши хотя бы одно правило.');
+  return{rules,start:order[0],order};
+}
+const LIB=parseG('<Цифра> ::= 0..9\n<Буква> ::= a..z | A..Z | _\n<Знак> ::= + | -').rules;
+const LIBTXT={'Цифра':'<Цифра> ::= 0 | 1 | 2 | … | 9','Буква':'<Буква> ::= a | … | z | A | … | Z | _','Знак':'<Знак> ::= + | -'};
+function G(src){const g=parseG(src);g.rules={...LIB,...g.rules};return g}
+
+/* ---------- проверка строки ---------- */
+function checkStr(g,s){
+  let far=-1,exp=new Set(),depth=0;
+  const fail=(pos,lab)=>{if(pos>far){far=pos;exp=new Set()}if(pos===far)exp.add(lab)};
+  const uniq=a=>{const seen=new Set();return a.filter(r=>!seen.has(r.p)&&seen.add(r.p))};
+  function m(n,pos,own){
+    switch(n.t){
+      case 'T':if(s.startsWith(n.v,pos))return[{p:pos+n.v.length,tr:[{id:own??n.id,a:pos,b:pos+n.v.length}]}];fail(pos,'«'+n.v+'»');return[];
+      case 'C':{const c=s[pos];if(c!==undefined&&c>=n.a&&c<=n.b)return[{p:pos+1,tr:[{id:own??n.id,a:pos,b:pos+1}]}];fail(pos,n.a+'…'+n.b);return[]}
+      case 'N':{const d=g.rules[n.v];if(!d)throw new Error('Понятие <'+n.v+'> нигде не описано.');if(depth>40)return[];depth++;const r=m(d,pos,own??n.id);depth--;return r}
+      case 'S':{let st=[{p:pos,tr:[]}];for(const x of n.xs){const nx=[];for(const a of st)for(const r of m(x,a.p,own))nx.push({p:r.p,tr:a.tr.concat(r.tr)});st=uniq(nx);if(!st.length)break}return st}
+      case 'A':return uniq(n.xs.flatMap(x=>m(x,pos,own)));
+      case 'O':return uniq([{p:pos,tr:[]},...m(n.x,pos,own)]);
+      case 'R':{const all=[{p:pos,tr:[]}],seen=new Set([pos]);let fr=all.slice(),guard=0;while(fr.length&&guard++<200){const nf=[];for(const a of fr)for(const r of m(n.x,a.p,own))if(!seen.has(r.p)){seen.add(r.p);const o={p:r.p,tr:a.tr.concat(r.tr)};nf.push(o);all.push(o)}fr=nf}return all}
+    }
+    return[];
+  }
+  const res=m(g.rules[g.start],0,null);
+  const ok=res.find(r=>r.p===s.length);
+  if(ok)return{ok:true,tr:ok.tr};
+  const best=res.reduce((b,r)=>r.p>b.p?r:b,{p:-1,tr:[]});
+  const err=Math.max(far,best.p);
+  const need=[...(err===far?exp:[])];
+  if(err<s.length&&res.some(r=>r.p===err))need.push('конец строки');
+  return{ok:false,tr:best.tr,err,need};
+}
+function why(s,r){
+  if(r.ok)return'Строка корректна: поезд доехал до выхода и собрал все символы.';
+  const need=r.need.length?' Здесь можно: '+r.need.join(', ')+'.':'';
+  if(r.err>=s.length)return(s.length?'Строка оборвалась раньше времени.':'Пустая строка не подходит.')+need;
+  return'Символ №'+(r.err+1)+' «'+s[r.err]+'» не подходит.'+need;
+}
+
+/* ---------- генерация примеров ---------- */
+function gen(g,n,d=0){
+  switch(n.t){
+    case 'T':return n.v;
+    case 'C':{const a=n.a.charCodeAt(0),b=n.b.charCodeAt(0);return String.fromCharCode(a+rnd(b-a+1))}
+    case 'N':{const r=g.rules[n.v];if(!r)throw new Error('Понятие <'+n.v+'> нигде не описано.');return d>12?'':gen(g,r,d+1)}
+    case 'S':return n.xs.map(x=>gen(g,x,d)).join('');
+    case 'A':return gen(g,pick(n.xs),d);
+    case 'O':return Math.random()<.5?gen(g,n.x,d):'';
+    case 'R':{let k=pick([0,1,1,2,2,3,4,6]),s='';while(k--)s+=gen(g,n.x,d);return s}
+  }
+  return'';
+}
+function genValid(g,max=12){let s='';for(let i=0;i<30;i++){s=gen(g,g.rules[g.start]);if(s.length&&s.length<=max&&checkStr(g,s).ok)return s}return s}
+function genInvalid(g){
+  for(let t=0;t<60;t++){
+    const b=genValid(g);const al=[...new Set((b+'0123456789aZ_+-.:,()%#х').split(''))];
+    let a=[...b];const op=rnd(3),i=rnd(a.length+1);
+    if(op===0&&a.length>1)a.splice(Math.min(i,a.length-1),1);else if(op===1)a.splice(i,0,pick(al));else a[Math.min(i,a.length-1)]=pick(al);
+    const s=a.join('');if(s.length&&s!==b&&!checkStr(g,s).ok)return s;
+  }
+  return null;
+}
+function equiv(rhs,target){
+  let gs,gt=G(target);
+  try{gs=G('<Ответ> ::= '+rhs);gen(gs,gs.rules[gs.start]);checkStr(gs,'')}catch(e){return{ok:false,msg:'Формулу не получается прочитать: '+e.message}}
+  for(let i=0;i<160;i++){
+    const a=gen(gt,gt.rules[gt.start]);if(!checkStr(gs,a).ok)return{ok:false,msg:'Не совпадает: по правильному правилу строка «'+a+'» верна, а твоя формула её не принимает.'};
+    const b=gen(gs,gs.rules[gs.start]);if(!checkStr(gt,b).ok)return{ok:false,msg:'Не совпадает: твоя формула разрешает «'+(b||'пустую строку')+'», а по диаграмме так нельзя.'};
+  }
+  return{ok:true,msg:'Верно! Формула описывает ровно то же, что и диаграмма.'};
+}
+
+/* ---------- раскраска формул ---------- */
+function fmtLine(line){
+  const i=line.indexOf('::=');if(i<0)return esc(line);
+  const l=line.slice(0,i).trim(),r=line.slice(i+3);
+  return'<span class="nt">'+esc(l)+'</span> <span class="mt">::=</span> '+tokenize(r).map(t=>t.k==='N'?'<span class="nt">&lt;'+esc(t.v)+'&gt;</span>':t.k==='T'?'<span class="tm">'+esc(t.v)+'</span>':'<span class="mt">'+esc(t.k)+'</span>').join(' ');
+}
+const fmt=src=>src.split('\n').filter(l=>l.trim()).map(l=>'<span class="ln">'+fmtLine(l)+'</span>').join('');
+function helpers(src){const used=[...new Set(tokenize(src.split('::=').slice(1).join('::=')).filter(t=>t.k==='N'&&LIBTXT[t.v]).map(t=>t.v))];return used.map(k=>LIBTXT[k])}
+
+/* ---------- рисование диаграмм ---------- */
+const CW=8.6,R=10,GAP=18;
+const tri=(cx,cy,dir)=>`<path class="ah" d="M${cx-5*dir} ${cy-5}L${cx+5*dir} ${cy}L${cx-5*dir} ${cy+5}z"/>`;
+const ln=(x1,y1,x2,y2,a)=>`<line class="trk" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(a&&x2-x1>12?tri(x2-6,y2,1):'');
+function lay(n){
+  switch(n.t){
+    case 'T':case 'C':case 'N':{
+      const lab=n.t==='T'?n.v:n.t==='C'?n.a+'…'+n.b:n.v;const w=Math.max(34,Math.round(lab.length*CW+24));
+      return{w,up:16,dn:16,d:(x,y,o)=>{o.bx[n.id]={x,y,w};return`<g class="bx ${n.t==='N'?'N':'T'}" data-id="${n.id}"><rect x="${x}" y="${y-15}" width="${w}" height="30" rx="${n.t==='N'?4:15}"/><text x="${x+w/2}" y="${y+5}">${esc(lab)}</text></g>`}};
+    }
+    case 'S':{
+      const it=n.xs.map(lay);const w=it.reduce((a,b)=>a+b.w,0)+GAP*(it.length-1);
+      return{w,up:Math.max(...it.map(i=>i.up)),dn:Math.max(...it.map(i=>i.dn)),d:(x,y,o)=>{let s='',cx=x;it.forEach((i,k)=>{s+=i.d(cx,y,o);cx+=i.w;if(k<it.length-1){s+=ln(cx,y,cx+GAP,y,1);cx+=GAP}});return s}};
+    }
+    case 'A':{
+      const it=n.xs.map(lay);const W=Math.max(...it.map(i=>i.w));const off=[0];
+      for(let k=1;k<it.length;k++)off.push(off[k-1]+it[k-1].dn+14+it[k].up);
+      return{w:W+4*R,up:it[0].up,dn:off[off.length-1]+it[it.length-1].dn,d:(x,y,o)=>{
+        let s='';it.forEach((i,k)=>{const yy=y+off[k],bx=x+2*R,ex=x+2*R+W;
+          if(k===0)s+=ln(x,y,bx,y)+ln(ex,y,ex+2*R,y);
+          else s+=`<path class="trk" d="M${x} ${y}Q${x+R} ${y} ${x+R} ${y+R}L${x+R} ${yy-R}Q${x+R} ${yy} ${bx} ${yy}"/><path class="trk" d="M${ex} ${yy}Q${ex+R} ${yy} ${ex+R} ${yy-R}L${ex+R} ${y+R}Q${ex+R} ${y} ${ex+2*R} ${y}"/>`;
+          s+=i.d(bx,yy,o)+ln(bx+i.w,yy,ex,yy);});return s}};
+    }
+    case 'O':case 'R':{
+      const i=lay(n.x),W=i.w,h=i.up+12,h2=i.dn+12;
+      return{w:W+4*R,up:h+2,dn:n.t==='R'?h2+2:i.dn,d:(x,y,o)=>{
+        const ex=x+2*R+W;
+        let s=ln(x,y,x+2*R,y)+i.d(x+2*R,y,o)+ln(ex,y,ex+2*R,y);
+        s+=`<path class="trk" d="M${x} ${y}Q${x+R} ${y} ${x+R} ${y-R}L${x+R} ${y-h+R}Q${x+R} ${y-h} ${x+2*R} ${y-h}L${ex} ${y-h}Q${ex+R} ${y-h} ${ex+R} ${y-h+R}L${ex+R} ${y-R}Q${ex+R} ${y} ${ex+2*R} ${y}"/>`+tri(x+2*R+W/2,y-h,1);
+        if(n.t==='R')s+=`<path class="trk" d="M${ex} ${y}Q${ex+R} ${y} ${ex+R} ${y+R}L${ex+R} ${y+h2-R}Q${ex+R} ${y+h2} ${ex} ${y+h2}L${x+2*R} ${y+h2}Q${x+R} ${y+h2} ${x+R} ${y+h2-R}L${x+R} ${y+R}Q${x+R} ${y} ${x+2*R} ${y}"/>`+tri(x+2*R+W/2,y+h2,-1);
+        return s}};
+    }
+  }
+}
+function mount(el,g,name,maxS=1){
+  name=name||g.start;
+  const L=lay(g.rules[name]),o={bx:{}},P=16,TOP=36,IN=26;
+  const W=Math.round(L.w+IN*2+P*2),H=Math.round(TOP+L.up+L.dn+16),y=TOP+L.up,x0=P,xe=x0+IN*2+L.w;
+  const body=L.d(x0+IN,y,o);
+  el.innerHTML=`<svg class="rr" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Синтаксическая диаграмма ${esc(name)}"><text class="nm" x="${P}" y="18">${esc(name)}</text><line class="trk" x1="${x0}" y1="${y-10}" x2="${x0}" y2="${y+10}"/>${ln(x0,y,x0+IN,y,1)}${body}${ln(xe-IN,y,xe,y,1)}<line class="trk" x1="${xe}" y1="${y-10}" x2="${xe}" y2="${y+10}"/><line class="trk" x1="${xe+5}" y1="${y-10}" x2="${xe+5}" y2="${y+10}"/><g class="train"><circle r="13"/><text y="5"></text></g></svg>`;
+  const svg=el.firstElementChild,tr=svg.querySelector('.train'),tt=tr.querySelector('text');
+  const fit=()=>{const av=el.clientWidth||W;const k=Math.min(maxS,Math.max(.72,av/W));svg.setAttribute('width',Math.round(W*k));svg.setAttribute('height',Math.round(H*k))};
+  fit();if(el._ro)el._ro.disconnect();el._ro=new ResizeObserver(fit);el._ro.observe(el);
+  let T=[];
+  const place=(x,yy)=>{tr.style.transform=`translate(${x}px,${yy}px)`};
+  function home(){T.forEach(clearTimeout);T=[];tr.classList.remove('ok','bad');tr.classList.add('idle');tr.style.transition='none';place(x0+IN/2,y-24);tr.getBoundingClientRect();tr.style.transition='';tt.textContent='';svg.querySelectorAll('.bx').forEach(b=>b.classList.remove('on','hit'))}
+  function run(s,tape,msg,cb){
+    home();let r;
+    try{r=checkStr(g,s)}catch(e){if(msg){msg.textContent=e.message;msg.className='msg bad'}return null}
+    if(tape)tape.innerHTML=s.length?[...s].map(c=>`<span class="c">${esc(c===' '?'␣':c)}</span>`).join(''):'<span class="c ghost">пустая строка</span>';
+    const cs=tape?tape.querySelectorAll('.c'):[];
+    tr.classList.remove('idle');
+    if(msg){msg.className='msg';msg.textContent='Поезд в пути…'}
+    const sp=RM?80:520;let t=150;
+    r.tr.forEach(st=>{T.push(setTimeout(()=>{const b=o.bx[st.id];if(!b)return;const ge=svg.querySelector(`.bx[data-id="${st.id}"]`);ge.classList.remove('hit');void ge.getBBox();ge.classList.add('on','hit');place(b.x+b.w/2,b.y-26);tt.textContent=s.slice(st.a,st.b).slice(0,2);for(let i=st.a;i<st.b;i++)cs[i]&&cs[i].classList.add('ok')},t));t+=sp});
+    T.push(setTimeout(()=>{
+      if(r.ok){tr.classList.add('ok');place(xe,y-24);tt.textContent='✓'}
+      else{tr.classList.add('bad');tt.textContent='!';if(tape){if(r.err<s.length&&cs[r.err])cs[r.err].classList.add('err');else tape.insertAdjacentHTML('beforeend','<span class="c err">?</span>')}}
+      if(msg){msg.textContent=why(s,r);msg.className='msg '+(r.ok?'good':'bad')}
+      cb&&cb(r);
+    },t));
+    return r;
+  }
+  home();
+  return{run,home};
+}
+const drawOnly=(el,src)=>mount(el,G(src));
+
+/* ---------- билет ---------- */
+const STAMPS=[['hero','Запустить поезд'],['ops','Проверить примеры операций'],['sort','Игра «Верно или нет?»'],['pairs','Игра «Найди пару»'],['build','Собрать 3 формулы'],['lab','Конструктор'],['test','Самостоятельная работа']];
+let ST={};try{ST=JSON.parse(pageStore.getItem('bnf-stamps')||'{}')||{}}catch(e){}
+function drawStamps(){const n=STAMPS.filter(s=>ST[s[0]]).length;$('#ticket').innerHTML='<span>Билет '+n+'/'+STAMPS.length+'</span>'+STAMPS.map(s=>`<i class="${ST[s[0]]?'on':''}" title="${esc(s[1])}"></i>`).join('')}
+function stamp(k){if(ST[k])return;ST[k]=1;try{pageStore.setItem('bnf-stamps',JSON.stringify(ST))}catch(e){}drawStamps()}
+drawStamps();
+
+/* ---------- первый экран ---------- */
+const PRE=[
+  {name:'Целое число',src:'<Целое> ::= [<Знак>] <Цифра> {<Цифра>}',ex:'-2026'},
+  {name:'Идентификатор',src:'<Идентификатор> ::= <Буква> {<Буква> | <Цифра>}',ex:'Summa1'},
+  {name:'Десятичная дробь',src:'<Дробь> ::= [<Знак>] <Цифра> {<Цифра>} . <Цифра> {<Цифра>}',ex:'3.14'},
+  {name:'Время',src:'<Время> ::= <Цифра> [<Цифра>] : <Цифра> <Цифра>',ex:'8:30'},
+  {name:'Список цифр',src:'<Список> ::= ( <Цифра> { , <Цифра> } )',ex:'(1,5,7)'},
+  {name:'Оценка',src:'<Оценка> ::= 1..9 | 10',ex:'10'}
+];
+let hero,heroG,heroI=0;
+function heroSet(i){
+  heroI=i;const p=PRE[i];heroG=G(p.src);
+  $('#hPre').innerHTML=PRE.map((q,k)=>`<button type="button" class="chip" aria-pressed="${k===i}" data-i="${k}">${esc(q.name)}</button>`).join('');
+  const hl=helpers(p.src);
+  $('#hFormula').innerHTML=fmt(p.src)+(hl.length?'<div class="small" style="margin-top:6px">'+hl.map(fmtLine).join('<br>')+'</div>':'');
+  hero=mount($('#hDiag'),heroG,null,1.6);$('#hIn').value=p.ex;$('#hTape').innerHTML='';$('#hMsg').className='msg';$('#hMsg').textContent='Нажми «Поехали», чтобы проверить строку.';
+}
+$('#hPre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){heroSet(+b.dataset.i);heroRun()}});
+const heroRun=()=>hero.run($('#hIn').value.trim(),$('#hTape'),$('#hMsg'));
+$('#hForm').addEventListener('submit',e=>{e.preventDefault();heroRun();stamp('hero')});
+$('#hGood').addEventListener('click',()=>{$('#hIn').value=genValid(heroG);heroRun();stamp('hero')});
+$('#hBad').addEventListener('click',()=>{$('#hIn').value=genInvalid(heroG)||'?';heroRun();stamp('hero')});
+heroSet(0);setTimeout(heroRun,700);
+
+/* ---------- зачем ---------- */
+$('#wF').innerHTML=fmt(PRE[0].src);drawOnly($('#wD'),PRE[0].src);
+
+/* ---------- разбор формулы ---------- */
+const FX={
+  lhs:'<b>&lt;Целое&gt;</b> — метапеременная (нетерминал): имя понятия, которое мы определяем. Пишется в угловых скобках. В готовом числе её нет — вместо неё стоят настоящие символы.',
+  def:'<b>::=</b> читается «по определению есть». Слева — что определяем, справа — из чего это состоит.',
+  opt:'<b>[ … ]</b> — необязательное включение. То, что в квадратных скобках, может быть один раз или не быть совсем. Поэтому верны и <code>25</code>, и <code>+25</code>, и <code>-25</code>.',
+  sign:'<b>&lt;Знак&gt;</b> — ссылка на другое правило: <code>&lt;Знак&gt; ::= + | -</code>. Значит, здесь стоит плюс или минус.',
+  dig:'<b>&lt;Цифра&gt;</b> — ссылка на правило <code>&lt;Цифра&gt; ::= 0 | 1 | … | 9</code>. Эта цифра обязательна: без неё числа нет.',
+  rep:'<b>{ … }</b> — повторение. Содержимое можно повторить сколько угодно раз: 0, 1, 2, 100… Поэтому после первой цифры можно дописать сколько угодно ещё.',
+  dig2:'Вторая <b>&lt;Цифра&gt;</b> стоит внутри фигурных скобок, поэтому таких цифр может быть сколько угодно — или ни одной.'
+};
+const fxSay=k=>{$('#fxEx').innerHTML=FX[k];document.querySelectorAll('#fx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+$('#fx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fxSay(b.dataset.k)});
+$('#fxAll').addEventListener('click',()=>{document.querySelectorAll('#fx button').forEach(b=>b.setAttribute('aria-pressed','false'));$('#fxEx').innerHTML='«Целое число <b>по определению есть</b>: <b>может быть</b> знак, <b>затем</b> цифра, <b>затем</b> сколько угодно цифр». Части, записанные подряд, идут друг за другом — это <b>конкатенация</b>. Примеры: <code>7</code>, <code>-15</code>, <code>+2026</code>. Не подходят: <code>--5</code>, <code>+</code>, <code>12-</code>.'});
+fxSay('lhs');
+
+/* ---------- четыре операции ---------- */
+const OPS=[
+  {n:'Конкатенация (сцепление)',t:'Части пишутся одна за другой, строго по порядку. Ничего нельзя пропустить или переставить. Как номер кабинета: сначала решётка, потом две цифры.',src:'<Код> ::= # <Цифра> <Цифра>',ex:['#42','#4','42#','#07']},
+  {n:'Чередование (выбор)',t:'Из нескольких вариантов выбираем ровно один. В БНФ варианты разделяет вертикальная черта <code>|</code>, на диаграмме дорога разветвляется.',src:'<Ответ> ::= да | нет | может',ex:['да','нет','ага','данет']},
+  {n:'Повторение',t:'Часть в фигурных скобках <code>{ }</code> можно повторить сколько угодно раз, даже ни разу. На диаграмме это петля, по которой можно вернуться назад.',src:'<Смех> ::= ха {ха}',ex:['ха','хахаха','хохо','хах']},
+  {n:'Необязательное включение',t:'Часть в квадратных скобках <code>[ ]</code> может быть, а может не быть, но не больше одного раза. На диаграмме есть дорога в обход.',src:'<Скидка> ::= <Цифра> <Цифра> [%]',ex:['50%','50','5%','50%%']}
+];
+const opsDone=new Set();
+$('#opsGrid').innerHTML=OPS.map((o,i)=>`<div class="card"><h3>${i+1}. ${o.n}</h3><p>${o.t}</p><div class="formula">${fmt(o.src)}</div><div class="dg" id="opD${i}"></div><div class="tape" id="opT${i}"></div><div class="row">${o.ex.map(s=>`<button class="chip s" type="button" data-o="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div><p class="msg" id="opM${i}">Как думаешь, какие строки подходят?</p></div>`).join('');
+const opsM=OPS.map((o,i)=>mount($('#opD'+i),G(o.src)));
+$('#opsGrid').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const i=+b.dataset.o;opsM[i].run(b.dataset.s,$('#opT'+i),$('#opM'+i),r=>{b.classList.add(r.ok?'good':'bad');opsDone.add(i);if(opsDone.size===4)stamp('ops')})});
+
+/* ---------- как читать диаграммы ---------- */
+const ico=(inner,w=60)=>`<svg class="rr" width="${w}" height="40" viewBox="0 0 ${w} 40" aria-hidden="true">${inner}</svg>`;
+$('#legend').innerHTML=[
+  [ico('<g class="bx T"><rect x="6" y="6" width="48" height="28" rx="14"/><text x="30" y="25">+</text></g>'),'<b>Овал — терминал.</b> Символ, который пишется в тексте как есть.'],
+  [ico('<g class="bx N"><rect x="4" y="6" width="52" height="28" rx="4"/><text x="30" y="25">Ц</text></g>'),'<b>Прямоугольник — нетерминал.</b> Смотри диаграмму этого понятия.'],
+  [ico('<line class="trk" x1="4" y1="20" x2="56" y2="20"/>'+tri(50,20,1)),'<b>Стрелка</b> показывает, куда ехать. Назад против стрелки нельзя.'],
+  [ico('<path class="trk" d="M4 20H56M8 20Q18 20 18 30Q18 36 28 36H56"/>'),'<b>Развилка</b> — чередование: выбираем одну дорогу.'],
+  [ico('<path class="trk" d="M4 20H56M44 20Q52 20 52 28Q52 36 44 36H16Q8 36 8 28Q8 20 16 20"/>'+tri(30,36,-1)),'<b>Петля назад</b> — повторение: можно проехать ещё раз.'],
+  [ico('<path class="trk" d="M4 28H56M8 28Q16 28 16 18Q16 8 26 8H34Q44 8 44 18Q44 28 52 28"/>'+tri(30,8,1)),'<b>Объезд</b> — необязательная часть: её можно пропустить.']
+].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
+const idSrc=PRE[1].src,idG=G(idSrc);
+$('#idF').innerHTML=fmt(idSrc)+'<div class="small" style="margin-top:4px">'+[LIBTXT['Буква'],LIBTXT['Цифра']].map(fmtLine).join('<br>')+'</div>';
+const idM=mount($('#idD'),idG);
+$('#idEx').innerHTML=['Summa1','x','my_var2','1abc','a-b'].map(s=>`<button class="chip s" type="button" data-s="${s}">${s}</button>`).join('');
+$('#idEx').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)idM.run(b.dataset.s,$('#idT'),$('#idM'),r=>b.classList.add(r.ok?'good':'bad'))});
+drawOnly($('#signD'),'<Знак> ::= + | -');
+const CORR=[['Конкатенация','<П> ::= <X> <Y>','сначала X, потом Y'],['Чередование','<П> ::= <X> | <Y>','X или Y'],['Повторение','<П> ::= {<X>}','X ноль или больше раз'],['Необязательное включение','<П> ::= [<X>]','X один раз или ни разу']];
+$('#corr tbody').innerHTML=CORR.map((c,i)=>`<tr><td data-l="Операция"><b>${c[0]}</b><br><span class="small">${c[2]}</span></td><td data-l="В БНФ"><span class="formula">${fmtLine(c[1])}</span></td><td data-l="На диаграмме"><div class="dg" id="cr${i}"></div></td></tr>`).join('');
+CORR.forEach((c,i)=>drawOnly($('#cr'+i),c[1]));
+
+/* ---------- игра 1: верно или нет ---------- */
+const POOL=PRE.concat(OPS.map(o=>({src:o.src})));
+const S={i:0,score:0,streak:0,cur:null};
+function sortNext(){
+  if(S.i>=10){$('#sStr').textContent=S.score+' из 10';$('#sMsg').className='msg '+(S.score>=7?'good':'bad');$('#sMsg').textContent=S.score>=7?'Отлично! Штамп получен. Нажми «Дальше», чтобы сыграть ещё раз.':'Нужно хотя бы 7 верных ответов. Нажми «Дальше», чтобы попробовать снова.';if(S.score>=7)stamp('sort');$('#sYes').hidden=$('#sNo').hidden=true;$('#sNext').hidden=false;S.i=11;return}
+  const p=pick(POOL),g=G(p.src);let valid=Math.random()<.5,s=valid?genValid(g):genInvalid(g);
+  if(s===null){s=genValid(g);valid=true}
+  S.cur={g,s,valid};
+  $('#sR').textContent=S.i+1;$('#sF').innerHTML=fmt(p.src);
+  const hl=helpers(p.src);$('#sH').innerHTML=hl.map(fmtLine).join('<br>');
+  $('#sStr').textContent=s;$('#sYes').hidden=$('#sNo').hidden=false;$('#sNext').hidden=true;
+}
+function sortAns(v){
+  const c=S.cur,r=checkStr(c.g,c.s),right=v===r.ok;
+  S.score+=right;S.streak=right?S.streak+1:0;S.i++;
+  $('#sS').textContent=S.score;$('#sK').textContent=S.streak;
+  $('#sMsg').className='msg '+(right?'good':'bad');
+  $('#sMsg').textContent=(right?'Правильно! ':'Ошибка. ')+why(c.s,r);
+  $('#sYes').hidden=$('#sNo').hidden=true;$('#sNext').hidden=false;$('#sNext').focus();
+}
+$('#sYes').addEventListener('click',()=>sortAns(true));
+$('#sNo').addEventListener('click',()=>sortAns(false));
+$('#sNext').addEventListener('click',()=>{if(S.i>10){S.i=0;S.score=0;S.streak=0;$('#sS').textContent=0;$('#sK').textContent=0;$('#sMsg').className='msg';$('#sMsg').textContent='Новая игра!'}sortNext()});
+sortNext();
+
+/* ---------- игра 2: найди пару ---------- */
+const PSETS=[['<W> ::= a b {c}','<W> ::= a {b c}','<W> ::= [a] b c','<W> ::= a b | c'],['<W> ::= <Цифра> {<Цифра>}','<W> ::= {<Цифра>}','<W> ::= <Цифра> [<Цифра>]','<W> ::= <Буква> | <Цифра>']];
+const P={set:0,sel:null,done:0,err:0};
+function pairsNew(){
+  const set=PSETS[P.set];P.sel=null;P.done=0;P.err=0;$('#pE').textContent=0;
+  $('#pL').innerHTML=shuffle(set.map((s,i)=>i)).map(i=>`<button class="pbtn" type="button" data-f="${i}">${fmtLine(set[i])}</button>`).join('');
+  const ord=shuffle(set.map((s,i)=>i));
+  $('#pR').innerHTML=ord.map(i=>`<button class="pbtn" type="button" data-d="${i}" aria-label="Диаграмма"><div class="dg" id="pd${i}"></div></button>`).join('');
+  ord.forEach(i=>drawOnly($('#pd'+i),set[i]));
+  $('#pMsg').className='msg';$('#pMsg').textContent='Найди все 4 пары.';
+}
+$('#pairs').addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'),d=e.target.closest('[data-d]');
+  if(f&&!f.classList.contains('done')){document.querySelectorAll('#pL .pbtn').forEach(b=>b.classList.remove('sel'));f.classList.add('sel');P.sel=+f.dataset.f;$('#pMsg').className='msg';$('#pMsg').textContent='Теперь выбери диаграмму.'}
+  if(d&&!d.classList.contains('done')){
+    if(P.sel===null){$('#pMsg').textContent='Сначала выбери формулу слева.';return}
+    const fb=$(`#pL [data-f="${P.sel}"]`);
+    if(+d.dataset.d===P.sel){P.done++;fb.classList.remove('sel');fb.classList.add('done');d.classList.add('done');const tag=`<span class="no">пара ${P.done}</span>`;fb.insertAdjacentHTML('beforeend',tag);d.insertAdjacentHTML('beforeend',tag);P.sel=null;
+      if(P.done===4){$('#pMsg').className='msg good';$('#pMsg').textContent='Все пары найдены! Ошибок: '+P.err+'.';stamp('pairs')}else{$('#pMsg').className='msg good';$('#pMsg').textContent='Есть пара! Осталось '+(4-P.done)+'.'}}
+    else{P.err++;$('#pE').textContent=P.err;d.classList.remove('wrong');void d.offsetWidth;d.classList.add('wrong');$('#pMsg').className='msg bad';$('#pMsg').textContent='Не та диаграмма. Сравни: где стоят скобки { } и [ ]? Есть ли развилка?'}
+  }
+});
+$('#pNew').addEventListener('click',()=>{P.set=(P.set+1)%PSETS.length;pairsNew()});
+pairsNew();
+
+/* ---------- тренажёр 3: собери формулу ---------- */
+const LV=['<Код> ::= <Буква> <Цифра> <Цифра>','<Число> ::= <Цифра> {<Цифра>}','<Ответ> ::= да | нет','<Целое> ::= [<Знак>] <Цифра> {<Цифра>}','<Идентификатор> ::= <Буква> {<Буква> | <Цифра>}'];
+const BANK=[['<Буква>','n'],['<Цифра>','n'],['<Знак>','n'],['да','t'],['нет','t'],['|','m'],['{','m'],['}','m'],['[','m'],[']','m']];
+const B={lv:0,ans:[],solved:0};
+function bDraw(){$('#bA').innerHTML=B.ans.length?B.ans.map(t=>`<span class="${t.startsWith('<')?'nt':'|{}[]'.includes(t)?'mt':'tm'}">${esc(t)}</span>`).join(' '):'<span class="ph">'+esc(LV[B.lv].split('::=')[0].trim())+' ::= … собери правую часть</span>'}
+function bLevel(i){B.lv=i;B.ans=[];$('#bL').textContent=i+1;drawOnly($('#bD'),LV[i]);bDraw();$('#bNext').hidden=true;$('#bMsg').className='msg';$('#bMsg').textContent='Собери формулу, которая соответствует диаграмме.'}
+$('#bBank').innerHTML=BANK.map(([t,k])=>`<button class="tok ${k}" type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+$('#bBank').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){B.ans.push(b.dataset.t);bDraw()}});
+$('#bBack').addEventListener('click',()=>{B.ans.pop();bDraw()});
+$('#bClr').addEventListener('click',()=>{B.ans=[];bDraw()});
+$('#bCheck').addEventListener('click',()=>{
+  if(!B.ans.length){$('#bMsg').className='msg bad';$('#bMsg').textContent='Сначала собери формулу из кусочков.';return}
+  const r=equiv(B.ans.join(' '),LV[B.lv]);$('#bMsg').className='msg '+(r.ok?'good':'bad');$('#bMsg').textContent=r.msg;
+  if(r.ok){B.solved++;if(B.solved>=3)stamp('build');if(B.lv<LV.length-1)$('#bNext').hidden=false;else $('#bMsg').textContent='Все 5 уровней пройдены. Ты умеешь переводить диаграммы в БНФ!'}
+});
+$('#bNext').addEventListener('click',()=>bLevel(B.lv+1));
+bLevel(0);
+
+/* ---------- конструктор ---------- */
+const lSrc=$('#lSrc');lSrc.value='<Время> ::= <Час> : <Мин>\n<Час> ::= [0..1] <Цифра> | 2 0..3\n<Мин> ::= 0..5 <Цифра>';
+$('#lIn').value='23:59';
+let lab=null,labG=null,lT=null,labEdits=0;
+function labDraw(){
+  try{
+    labG=G(lSrc.value);const ord=labG.order;
+    lab=mount($('#lMain'),labG,labG.start);
+    $('#lRest').innerHTML=ord.slice(1).map((n,i)=>`<div class="dg" id="lr${i}"></div>`).join('');
+    ord.slice(1).forEach((n,i)=>mount($('#lr'+i),labG,n));
+    gen(labG,labG.rules[labG.start]);
+    $('#lErr').className='msg good';$('#lErr').textContent='Формулы прочитаны. Правил: '+ord.length+'.';
+    $('#lTape').innerHTML='';
+  }catch(e){$('#lErr').className='msg bad';$('#lErr').textContent=e.message;labG=null}
+}
+lSrc.addEventListener('input',()=>{clearTimeout(lT);lT=setTimeout(()=>{labDraw();if(++labEdits>=1)stamp('lab')},350)});
+$('#lForm').addEventListener('submit',e=>{e.preventDefault();if(labG&&lab)lab.run($('#lIn').value.trim(),$('#lTape'),$('#lMsg'))});
+$('#lGen').addEventListener('click',()=>{if(!labG)return;const set=new Set();for(let i=0;i<40&&set.size<6;i++){const s=genValid(labG,16);if(s)set.add(s)}$('#lEx').innerHTML=[...set].map(s=>`<button class="chip s" type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')||'<span class="small">Не удалось придумать примеры.</span>'});
+$('#lEx').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('#lIn').value=b.dataset.s;lab.run(b.dataset.s,$('#lTape'),$('#lMsg'))}});
+labDraw();$('#lMsg').textContent='Измени формулы или проверь строку.';
+
+/* ---------- самостоятельная работа ---------- */
+const DROB='<Дробь> ::= [<Знak>] <Цифра> {<Цифра>} . <Цифра> {<Цифра>}'.replace('Знak','Знак');
+const PASS='<Пароль> ::= <Буква> <Буква> {<Цифра>} [!]';
+const T4='<Счёт> ::= <Цифра> {<Цифра>} : <Цифра> {<Цифра>}';
+const T5=['<Код> ::= [<Буква>] <Цифра>','<Код> ::= {<Буква>} <Цифра>','<Код> ::= <Буква> {<Цифра>}'];
+const T7='<Кабинет> ::= <Буква> <Цифра> [<Цифра>] [<Цифра>]';
+const T1=['x1','1x','Summa','my_var','a-b','Z'];
+const TASKS=[
+  {pts:2,h:'Отметь все строки, которые являются идентификаторами по правилу:',body:`<div class="formula">${fmt(idSrc)}</div><div class="opts">${T1.map((s,i)=>`<label><input type="checkbox" id="t1_${i}">${s}</label>`).join('')}</div>`,
+   check(){const g=G(idSrc);let bad=0;T1.forEach((s,i)=>{if($('#t1_'+i).checked!==checkStr(g,s).ok)bad++});const p=bad===0?2:bad===1?1:0;return[p,bad?'Ошибок в отметках: '+bad+'. Верные: x1, Summa, my_var, Z (знак «_» считается буквой).':'Все отметки верны.']}},
+  {pts:1,h:'Напиши любую строку, корректную по правилу:',body:`<div class="formula">${fmt(DROB)}</div><input class="txt" id="t2" spellcheck="false" aria-label="Ответ к заданию 2">`,
+   check(){const s=$('#t2').value.trim(),r=checkStr(G(DROB),s);return[r.ok?1:0,r.ok?'Строка «'+s+'» корректна.':why(s,r)+' Пример верной строки: -0.5']}},
+  {pts:1,h:'Напиши две разные строки, корректные по правилу:',body:`<div class="formula">${fmt(PASS)}</div><div class="row"><input class="txt" id="t3a" style="flex:1 1 140px" spellcheck="false" aria-label="Первая строка"><input class="txt" id="t3b" style="flex:1 1 140px" spellcheck="false" aria-label="Вторая строка"></div>`,
+   check(){const g=G(PASS),a=$('#t3a').value.trim(),b=$('#t3b').value.trim(),ra=checkStr(g,a),rb=checkStr(g,b);if(!ra.ok)return[0,'Первая строка: '+why(a,ra)];if(!rb.ok)return[0,'Вторая строка: '+why(b,rb)];if(a===b)return[0,'Строки одинаковые, а нужны разные.'];return[1,'Обе строки корректны.']}},
+  {pts:2,h:'Запиши формулу БНФ, которая соответствует диаграмме:',body:`<div class="dg" id="t4d"></div><div class="pre"><span class="formula"><span class="nt">&lt;Счёт&gt;</span> <span class="mt">::=</span></span><input class="txt" id="t4" spellcheck="false" aria-label="Правая часть формулы"></div>`,
+   check(){const v=$('#t4').value.trim();if(!v)return[0,'Ответ пустой.'];const r=equiv(v,T4);return[r.ok?2:0,r.ok?r.msg:r.msg+' Правильно: <Цифра> {<Цифра>} : <Цифра> {<Цифра>}']}},
+  {pts:1,h:'Какая диаграмма соответствует формуле <Код> ::= {<Буква>} <Цифра> ?',body:`<div class="formula">${fmt(T5[1])}</div><div class="dopts">${T5.map((s,i)=>`<label><input type="radio" name="t5" value="${i}"><div class="dg" id="t5d${i}"></div></label>`).join('')}</div>`,
+   check(){const c=document.querySelector('input[name=t5]:checked');const ok=c&&c.value==='1';return[ok?1:0,ok?'Верно: петля с буквой, которую можно пропустить, затем цифра.':'Неверно. Нужна диаграмма, где буква на петле с объездом (повторение), а цифра — после неё.']}},
+  {pts:1,h:'Проверь строку «+12.5.3» по правилу для десятичной дроби. На каком по счёту символе ошибка?',body:`<div class="formula">${fmt(DROB)}</div><div class="pre"><span>Номер символа:</span><input class="txt" id="t6" inputmode="numeric" style="max-width:120px" aria-label="Номер символа"></div>`,
+   check(){const ok=$('#t6').value.trim()==='6';return[ok?1:0,ok?'Верно: после «5» может быть только цифра или конец строки, а стоит вторая точка.':'Неверно. Подсказка: проведи поезд по диаграмме дроби символ за символом. Ответ: 6.']}},
+  {pts:2,h:'Номер кабинета: одна буква, затем от одной до трёх цифр (например, A7, b12, K305). Запиши формулу БНФ.',body:`<div class="pre"><span class="formula"><span class="nt">&lt;Кабинет&gt;</span> <span class="mt">::=</span></span><input class="txt" id="t7" spellcheck="false" aria-label="Правая часть формулы"></div><p class="small">Можно использовать &lt;Буква&gt;, &lt;Цифра&gt;, скобки { } [ ] и знак |.</p>`,
+   check(){const v=$('#t7').value.trim();if(!v)return[0,'Ответ пустой.'];const r=equiv(v,T7);return[r.ok?2:0,r.ok?r.msg:r.msg+' Один из верных ответов: <Буква> <Цифра> [<Цифра>] [<Цифра>]']}}
+];
+$('#tasks').innerHTML=TASKS.map((t,i)=>`<div class="task" id="task${i}"><div class="hd"><h3 style="margin:0">Задание ${i+1}</h3><span class="pts">${t.pts} ${t.pts===1?'балл':'балла'}</span></div><p style="margin:0">${esc(t.h)}</p>${t.body}<p class="res" id="tr${i}" aria-live="polite"></p></div>`).join('');
+drawOnly($('#t4d'),T4);T5.forEach((s,i)=>drawOnly($('#t5d'+i),s));
+$('#tCheck').addEventListener('click',()=>{
+  let sum=0;
+  TASKS.forEach((t,i)=>{let r;try{r=t.check()}catch(e){r=[0,e.message]}sum+=r[0];const el=$('#task'+i);el.className='task '+(r[0]===t.pts?'good':'bad');$('#tr'+i).textContent=(r[0]===t.pts?'✓ ':'✗ ')+r[0]+' из '+t.pts+'. '+r[1]});
+  const words=sum>=9?'Отлично! Ты уверенно владеешь БНФ и диаграммами.':sum>=7?'Хорошо! Посмотри на задания с красной рамкой.':sum>=5?'Неплохо. Повтори раздел «Четыре операции» и перепройди тренажёр «Собери формулу».':'Вернись к разделам «Метаязык БНФ» и «Как читать диаграммы», затем попробуй ещё раз.';
+  $('#tRes').hidden=false;$('#tRes').innerHTML=`<div class="mark">${sum}</div><div><b style="font-size:19px">Баллы: ${sum} из 10</b><p style="margin:6px 0 0">${words}</p></div>`;
+  stamp('test');$('#tRes').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
+});
+$('#tReset').addEventListener('click',()=>{document.querySelectorAll('#tasks input').forEach(i=>{if(i.type==='checkbox'||i.type==='radio')i.checked=false;else i.value=''});TASKS.forEach((t,i)=>{$('#task'+i).className='task';$('#tr'+i).textContent=''});$('#tRes').hidden=true});
+}
+</script>
+
+</body></html>

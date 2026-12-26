@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='osn:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Основы языка Pascal</title>
+<style>
+:root{
+  --blue:#0000AA; --blue-dark:#000078; --panel:#0000CC;
+  --ink:#C0C0C0; --white:#FFFFFF; --yellow:#FFFF55;
+  --cyan:#55FFFF; --green:#55FF55; --red:#FF5555; --grey:#AAAAAA;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--blue); color:var(--ink);
+  font-family:"Consolas","Courier New",monospace; font-size:15px;
+  min-height:100%; display:flex; flex-direction:column;
+}
+::selection{background:var(--yellow);color:var(--blue-dark);}
+.titlebar{
+  background:var(--grey); color:var(--blue-dark); text-align:center;
+  padding:6px 10px; font-weight:bold; letter-spacing:.5px;
+  border-bottom:2px solid var(--white);
+}
+.menubar{
+  display:flex; flex-wrap:wrap; background:var(--grey); padding:4px 6px; gap:2px;
+  position:sticky; top:0; z-index:5; padding-top:calc(4px + env(safe-area-inset-top,0px));
+}
+.menubar button{
+  font-family:inherit; font-size:13px; background:var(--grey); color:var(--blue-dark);
+  border:none; padding:6px 10px; cursor:pointer; font-weight:bold;
+}
+.menubar button.active{background:var(--blue); color:var(--white);}
+.menubar button:hover{background:var(--white);}
+main{flex:1; padding:16px; max-width:820px; margin:0 auto; width:100%;}
+.window{
+  border:3px double var(--white); background:var(--panel);
+  padding:18px 20px; min-height:320px;
+}
+.window h2{
+  margin:0 0 12px; color:var(--yellow); font-size:19px; border-bottom:1px solid var(--cyan);
+  padding-bottom:8px;
+}
+.window p{line-height:1.6; margin:0 0 10px; color:var(--white);}
+.window ul{margin:0 0 12px; padding-left:22px; line-height:1.7; color:var(--white);}
+code, .code{
+  display:block; background:var(--blue-dark); color:var(--yellow);
+  border:1px solid var(--cyan); padding:10px 14px; margin:10px 0;
+  overflow-x:auto; white-space:pre; font-size:14px; line-height:1.55;
+}
+.kw{color:var(--cyan);} .tp{color:var(--green);} .cm{color:var(--grey);}
+.hint{color:var(--grey); font-size:13px; margin-top:14px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:560px){.grid2{grid-template-columns:1fr;}}
+.card{border:1px solid var(--cyan); padding:10px 12px;}
+.card b{color:var(--yellow);}
+table{width:100%; border-collapse:collapse; margin:10px 0; color:var(--white);}
+td,th{border:1px solid var(--cyan); padding:6px 10px; text-align:left; font-size:13.5px;}
+th{color:var(--yellow);}
+.quizq{margin-bottom:20px;}
+.quizq p{color:var(--white); margin-bottom:8px;}
+.opts{display:flex; flex-direction:column; gap:6px;}
+.opts button{
+  font-family:inherit; text-align:left; background:var(--blue-dark); color:var(--white);
+  border:1px solid var(--cyan); padding:8px 10px; cursor:pointer; font-size:14px;
+}
+.opts button:hover{background:var(--blue);}
+.opts button.correct{background:var(--green); color:var(--blue-dark); border-color:var(--green);}
+.opts button.wrong{background:var(--red); color:var(--white); border-color:var(--red);}
+details{border:1px solid var(--cyan); margin:0 0 10px; background:var(--blue-dark);}
+details summary{padding:9px 12px; cursor:pointer; color:var(--white); list-style:none; font-size:14px;}
+details summary::-webkit-details-marker{display:none;}
+details summary::before{content:"▶ "; color:var(--yellow);}
+details[open] summary::before{content:"▼ ";}
+details .answer{padding:0 12px 12px; color:var(--green); border-top:1px dashed var(--cyan); margin-top:2px; padding-top:8px;}
+.task{border:1px solid var(--cyan); padding:10px 12px; margin:0 0 12px;}
+.task .num{color:var(--yellow); font-weight:bold;}
+.task .lvl{float:right; font-size:11px; color:var(--grey);}
+.statusbar{
+  background:var(--grey); color:var(--blue-dark); font-size:12px; padding:5px 10px;
+  display:flex; flex-wrap:wrap; gap:14px; justify-content:center;
+  padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
+}
+.statusbar b{color:var(--red);}
+</style>
+</head>
+<body>
+
+<div class="titlebar">TURBO PASCAL 7.0 — Основы изучения языка Паскаль · 10 класс</div>
+<div class="menubar" id="menu"></div>
+<main><div class="window" id="content"></div></main>
+<div class="statusbar">
+  <span><b>Совет:</b> нажимайте пункты меню выше, чтобы открыть тему</span>
+  <span>Всего тем: <span id="cnt"></span></span>
+</div>
+
+<script>
+const topics = [
+{t:"Введение", h:"Что такое Pascal", body:`
+<p>Pascal — язык программирования, созданный <b style="color:var(--yellow)">Никлаусом Виртом</b> в 1970 году специально для обучения структурному программированию.</p>
+<ul>
+<li>Требует чёткого описания всех данных до их использования</li>
+<li>Программа читается почти как обычный текст с ключевыми словами</li>
+<li>В школе чаще всего используется среда <b style="color:var(--yellow)">PascalABC.NET</b> или Turbo Pascal</li>
+</ul>
+<p class="hint">Регистр букв в Pascal не важен: BEGIN и begin — одно и то же.</p>`},
+
+{t:"Структура", h:"Структура программы", body:`
+<p>Любая программа на Pascal состоит из заголовка, раздела описаний и раздела операторов.</p>
+<div class="code"><span class="kw">program</span> Primer;         <span class="cm">{ заголовок, необязателен }</span>
+<span class="kw">var</span>                       <span class="cm">{ раздел описания переменных }</span>
+  a, b: <span class="tp">integer</span>;
+<span class="kw">begin</span>                     <span class="cm">{ начало основной программы }</span>
+  a := 5;
+  b := a + 10;
+  writeln(b);
+<span class="kw">end</span>.                      <span class="cm">{ конец, точка обязательна! }</span></div>
+<p>Каждый оператор внутри begin...end отделяется <b style="color:var(--yellow)">точкой с запятой ;</b></p>`},
+
+{t:"Типы", h:"Основные типы данных", body:`
+<table><tr><th>Тип</th><th>Что хранит</th><th>Пример</th></tr>
+<tr><td>integer</td><td>целое число</td><td>17, -3, 0</td></tr>
+<tr><td>real</td><td>вещественное число</td><td>3.14, -0.5</td></tr>
+<tr><td>char</td><td>один символ</td><td>'A', '7'</td></tr>
+<tr><td>string</td><td>строка символов</td><td>'привет'</td></tr>
+<tr><td>boolean</td><td>логическое значение</td><td>true, false</td></tr>
+</table>
+<p class="hint">Символы и строки записываются в одинарных кавычках: 'слово'.</p>`},
+
+{t:"Переменные", h:"Переменные", body:`
+<p>Переменная — именованная область памяти для хранения данных. Перед использованием её нужно объявить в разделе <span style="color:var(--cyan)">var</span>.</p>
+<div class="code"><span class="kw">var</span>
+  x: <span class="tp">integer</span>;
+  s: <span class="tp">string</span>;
+  ok: <span class="tp">boolean</span>;
+<span class="kw">begin</span>
+  x := 10;          <span class="cm">{ присваивание }</span>
+  s := 'школа';
+  ok := true;
+<span class="kw">end</span>.</div>
+<div class="grid2">
+<div class="card"><b>Имя переменной</b><br>буквы, цифры, _ ; не начинается с цифры</div>
+<div class="card"><b>:=</b><br>оператор присваивания (не равно!)</div>
+</div>`},
+
+{t:"Операторы", h:"Операции и выражения", body:`
+<div class="grid2">
+<div class="card"><b>Арифметические</b><br>+ − * / <br>div — целое деление<br>mod — остаток</div>
+<div class="card"><b>Сравнения</b><br>= &lt;&gt; &lt; &gt; &lt;= &gt;=</div>
+<div class="card"><b>Логические</b><br>and, or, not</div>
+<div class="card"><b>Пример</b><br>17 div 5 = 3<br>17 mod 5 = 2</div>
+</div>
+<p class="hint">"/" всегда даёт результат типа real, даже 10/2 = 5.0</p>`},
+
+{t:"Ввод-Вывод", h:"Ввод и вывод данных", body:`
+<div class="code"><span class="kw">write</span>('Введите число: ');
+<span class="kw">readln</span>(n);            <span class="cm">{ считать значение }</span>
+<span class="kw">writeln</span>('Квадрат: ', n*n);</div>
+<div class="grid2">
+<div class="card"><b>write</b><br>вывод без перехода на новую строку</div>
+<div class="card"><b>writeln</b><br>вывод с переходом на новую строку</div>
+<div class="card"><b>read</b><br>ввод значения с клавиатуры</div>
+<div class="card"><b>readln</b><br>ввод + переход к новой строке ввода</div>
+</div>`},
+
+{t:"Условия", h:"Условный оператор if", body:`
+<div class="code"><span class="kw">if</span> a &gt; b <span class="kw">then</span>
+  writeln('a больше')
+<span class="kw">else</span>
+  writeln('b больше или равно');</div>
+<p>Если нужно выполнить несколько операторов — их объединяют в блок <span style="color:var(--cyan)">begin...end</span>:</p>
+<div class="code"><span class="kw">if</span> ocenka &gt;= 4 <span class="kw">then</span> <span class="kw">begin</span>
+  writeln('Хорошо!');
+  uspeh := uspeh + 1;
+<span class="kw">end</span>;</div>`},
+
+{t:"Циклы", h:"Циклические операторы", body:`
+<p><b style="color:var(--yellow)">for</b> — когда число повторений известно заранее:</p>
+<div class="code"><span class="kw">for</span> i := 1 <span class="kw">to</span> 5 <span class="kw">do</span>
+  writeln(i);</div>
+<p><b style="color:var(--yellow)">while</b> — проверка условия перед каждым шагом:</p>
+<div class="code"><span class="kw">while</span> x &lt; 100 <span class="kw">do</span>
+  x := x * 2;</div>
+<p><b style="color:var(--yellow)">repeat</b> — тело выполняется хотя бы один раз:</p>
+<div class="code"><span class="kw">repeat</span>
+  x := x - 1;
+<span class="kw">until</span> x = 0;</div>`},
+
+{t:"Пример", h:"Полная программа", body:`
+<p>Программа находит сумму чисел от 1 до введённого пользователем N:</p>
+<div class="code"><span class="kw">program</span> Summa;
+<span class="kw">var</span>
+  n, i, s: <span class="tp">integer</span>;
+<span class="kw">begin</span>
+  write('Введите N: ');
+  readln(n);
+  s := 0;
+  <span class="kw">for</span> i := 1 <span class="kw">to</span> n <span class="kw">do</span>
+    s := s + i;
+  writeln('Сумма = ', s);
+<span class="kw">end</span>.</div>
+<p class="hint">Разбор: сначала считываем n, затем в цикле накапливаем сумму в переменной s, в конце выводим результат.</p>`},
+
+{t:"Задания", h:"Задания на знание и понимание", body:`
+<p>Ответьте на вопрос сами, затем нажмите на него, чтобы проверить себя.</p>
+<details><summary>1. Почему в разделе var нужно указывать тип каждой переменной?</summary>
+<div class="answer">Pascal — язык со строгой типизацией: компилятор заранее выделяет под переменную память нужного размера и не позволяет присвоить ей данные несовместимого типа.</div></details>
+<details><summary>2. Чем отличается write от writeln?</summary>
+<div class="answer">write выводит данные и оставляет курсор на той же строке, writeln — выводит и переводит курсор на новую строку.</div></details>
+<details><summary>3. В каком случае стоит использовать repeat...until, а не while?</summary>
+<div class="answer">Когда тело цикла обязательно должно выполниться хотя бы один раз, ещё до первой проверки условия — например, при запросе корректного ввода у пользователя.</div></details>
+<details><summary>4. Чему будет равно значение переменной x типа integer после x := 7 div 2?</summary>
+<div class="answer">x = 3 — div отбрасывает дробную часть результата целочисленного деления.</div></details>
+<details><summary>5. Можно ли переменной типа integer присвоить значение 5.5? Почему?</summary>
+<div class="answer">Нет: 5.5 — вещественное число (real), а integer хранит только целые значения, типы несовместимы напрямую.</div></details>
+<details><summary>6. Что произойдёт, если забыть точку с запятой между двумя операторами?</summary>
+<div class="answer">Компилятор выдаст ошибку синтаксиса — Pascal использует ; как разделитель операторов, без него границы операторов не определены.</div></details>`},
+
+{t:"Практика", h:"Практическая работа за компьютером", body:`
+<p>Откройте PascalABC.NET (или другую среду) и выполните задания по порядку — от простого к сложному.</p>
+<div class="task"><span class="num">Задание 1</span><span class="lvl">ознакомительный</span><br>
+Наберите программу из раздела «Структура», запустите её и убедитесь, что на экране появилось число 15. Измените значения a и b и запустите повторно.</div>
+<div class="task"><span class="num">Задание 2</span><span class="lvl">ввод-вывод</span><br>
+Напишите программу, которая запрашивает у пользователя имя (string) и возраст (integer), а затем выводит фразу вида: «Привет, Анна! Через 5 лет тебе будет 21».</div>
+<div class="task"><span class="num">Задание 3</span><span class="lvl">операторы</span><br>
+Считайте с клавиатуры два целых числа и выведите их сумму, разность, произведение, частное (real) и остаток от деления (mod).</div>
+<div class="task"><span class="num">Задание 4</span><span class="lvl">ветвление</span><br>
+Считайте одно целое число и определите с помощью if, является ли оно чётным. Выведите «чётное» или «нечётное».</div>
+<div class="task"><span class="num">Задание 5</span><span class="lvl">ветвление+</span><br>
+Считайте три числа и выведите наибольшее из них, используя if...then...else.</div>
+<div class="task"><span class="num">Задание 6</span><span class="lvl">цикл for</span><br>
+Выведите на экран таблицу умножения на 7 (от 7×1 до 7×10), каждая строка — новая строка вывода.</div>
+<div class="task"><span class="num">Задание 7</span><span class="lvl">цикл for</span><br>
+Считайте число N и найдите сумму и произведение всех чисел от 1 до N.</div>
+<div class="task"><span class="num">Задание 8</span><span class="lvl">цикл while / repeat</span><br>
+Считайте число N и подсчитайте, сколько раз его можно разделить на 2 нацело, пока оно не станет нечётным.</div>
+<div class="task"><span class="num">Задание 9 ★</span><span class="lvl">дополнительно</span><br>
+Считайте целое число и определите, является ли оно простым (делится только на 1 и на само себя). Используйте цикл и переменную-флаг типа boolean.</div>
+<p class="hint">Сохраняйте каждую программу отдельным файлом .pas и проверяйте работу на разных входных данных, включая граничные случаи (0, отрицательные числа).</p>`},
+
+{t:"Тест", h:"Проверь себя", body:`QUIZ`}
+];
+
+const quiz = [
+{q:"Каким символом заканчивается программа на Pascal?", opts:["begin","; ","точка . после end","end без точки"], correct:2},
+{q:"Что делает оператор :=", opts:["сравнивает значения","присваивает значение переменной","выводит текст","объявляет тип"], correct:1},
+{q:"Какой тип подходит для хранения слова 'привет'?", opts:["integer","boolean","string","real"], correct:2},
+{q:"Чем div отличается от /", opts:["div — деление с остатком без дробной части","div работает только с real","это одно и то же","div используется в циклах"], correct:0},
+{q:"Какой цикл гарантированно выполнится хотя бы один раз?", opts:["for","while","repeat...until","if"], correct:2}
+];
+
+const menu = document.getElementById('menu');
+const content = document.getElementById('content');
+document.getElementById('cnt').textContent = topics.length;
+
+topics.forEach((tp,idx)=>{
+  const b = document.createElement('button');
+  b.textContent = tp.t;
+  b.onclick = ()=>show(idx);
+  b.id = 'm'+idx;
+  menu.appendChild(b);
+});
+
+function show(idx){
+  document.querySelectorAll('.menubar button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('m'+idx).classList.add('active');
+  const tp = topics[idx];
+  if(tp.body === 'QUIZ'){
+    let html = `<h2>${tp.h}</h2>`;
+    quiz.forEach((qq,qi)=>{
+      html += `<div class="quizq"><p>${qi+1}. ${qq.q}</p><div class="opts">`;
+      qq.opts.forEach((o,oi)=>{
+        html += `<button onclick="answer(${qi},${oi},this)">${o}</button>`;
+      });
+      html += `</div></div>`;
+    });
+    content.innerHTML = html;
+  } else {
+    content.innerHTML = `<h2>${tp.h}</h2>${tp.body}`;
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function answer(qi, oi, btn){
+  const group = btn.parentElement;
+  const correct = quiz[qi].correct;
+  [...group.children].forEach((b,i)=>{
+    b.disabled = true;
+    if(i===correct) b.classList.add('correct');
+  });
+  if(oi!==correct) btn.classList.add('wrong');
+}
+
+show(0);
+</script>
+</body>
+</html>

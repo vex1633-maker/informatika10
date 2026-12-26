@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='osn-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bazele limbajului Pascal</title>
+<style>
+:root{
+  --blue:#0000AA; --blue-dark:#000078; --panel:#0000CC;
+  --ink:#C0C0C0; --white:#FFFFFF; --yellow:#FFFF55;
+  --cyan:#55FFFF; --green:#55FF55; --red:#FF5555; --grey:#AAAAAA;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--blue); color:var(--ink);
+  font-family:"Consolas","Courier New",monospace; font-size:15px;
+  min-height:100%; display:flex; flex-direction:column;
+}
+::selection{background:var(--yellow);color:var(--blue-dark);}
+.titlebar{
+  background:var(--grey); color:var(--blue-dark); text-align:center;
+  padding:6px 10px; font-weight:bold; letter-spacing:.5px;
+  border-bottom:2px solid var(--white);
+}
+.menubar{
+  display:flex; flex-wrap:wrap; background:var(--grey); padding:4px 6px; gap:2px;
+  position:sticky; top:0; z-index:5; padding-top:calc(4px + env(safe-area-inset-top,0px));
+}
+.menubar button{
+  font-family:inherit; font-size:13px; background:var(--grey); color:var(--blue-dark);
+  border:none; padding:6px 10px; cursor:pointer; font-weight:bold;
+}
+.menubar button.active{background:var(--blue); color:var(--white);}
+.menubar button:hover{background:var(--white);}
+main{flex:1; padding:16px; max-width:820px; margin:0 auto; width:100%;}
+.window{
+  border:3px double var(--white); background:var(--panel);
+  padding:18px 20px; min-height:320px;
+}
+.window h2{
+  margin:0 0 12px; color:var(--yellow); font-size:19px; border-bottom:1px solid var(--cyan);
+  padding-bottom:8px;
+}
+.window p{line-height:1.6; margin:0 0 10px; color:var(--white);}
+.window ul{margin:0 0 12px; padding-left:22px; line-height:1.7; color:var(--white);}
+code, .code{
+  display:block; background:var(--blue-dark); color:var(--yellow);
+  border:1px solid var(--cyan); padding:10px 14px; margin:10px 0;
+  overflow-x:auto; white-space:pre; font-size:14px; line-height:1.55;
+}
+.kw{color:var(--cyan);} .tp{color:var(--green);} .cm{color:var(--grey);}
+.hint{color:var(--grey); font-size:13px; margin-top:14px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:560px){.grid2{grid-template-columns:1fr;}}
+.card{border:1px solid var(--cyan); padding:10px 12px;}
+.card b{color:var(--yellow);}
+table{width:100%; border-collapse:collapse; margin:10px 0; color:var(--white);}
+td,th{border:1px solid var(--cyan); padding:6px 10px; text-align:left; font-size:13.5px;}
+th{color:var(--yellow);}
+.quizq{margin-bottom:20px;}
+.quizq p{color:var(--white); margin-bottom:8px;}
+.opts{display:flex; flex-direction:column; gap:6px;}
+.opts button{
+  font-family:inherit; text-align:left; background:var(--blue-dark); color:var(--white);
+  border:1px solid var(--cyan); padding:8px 10px; cursor:pointer; font-size:14px;
+}
+.opts button:hover{background:var(--blue);}
+.opts button.correct{background:var(--green); color:var(--blue-dark); border-color:var(--green);}
+.opts button.wrong{background:var(--red); color:var(--white); border-color:var(--red);}
+details{border:1px solid var(--cyan); margin:0 0 10px; background:var(--blue-dark);}
+details summary{padding:9px 12px; cursor:pointer; color:var(--white); list-style:none; font-size:14px;}
+details summary::-webkit-details-marker{display:none;}
+details summary::before{content:"▶ "; color:var(--yellow);}
+details[open] summary::before{content:"▼ ";}
+details .answer{padding:0 12px 12px; color:var(--green); border-top:1px dashed var(--cyan); margin-top:2px; padding-top:8px;}
+.task{border:1px solid var(--cyan); padding:10px 12px; margin:0 0 12px;}
+.task .num{color:var(--yellow); font-weight:bold;}
+.task .lvl{float:right; font-size:11px; color:var(--grey);}
+.statusbar{
+  background:var(--grey); color:var(--blue-dark); font-size:12px; padding:5px 10px;
+  display:flex; flex-wrap:wrap; gap:14px; justify-content:center;
+  padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
+}
+.statusbar b{color:var(--red);}
+</style>
+</head>
+<body>
+
+<div class="titlebar">TURBO PASCAL 7.0 – Bazele limbajului Pascal · clasa a X-a</div>
+<div class="menubar" id="menu"></div>
+<main><div class="window" id="content"></div></main>
+<div class="statusbar">
+  <span><b>Sfat:</b> apăsați punctele din meniul de sus ca să deschideți o temă</span>
+  <span>Teme în total: <span id="cnt"></span></span>
+</div>
+
+<script>
+const topics = [
+{t:"Introducere", h:"Ce este Pascal", body:`
+<p>Pascal este un limbaj de programare creat de <b style="color:var(--yellow)">Niklaus Wirth</b> în anul 1970 special pentru învățarea programării structurate.</p>
+<ul>
+<li>Cere descrierea exactă a tuturor datelor înainte de folosirea lor</li>
+<li>Programul se citește aproape ca un text obișnuit cu cuvinte-cheie</li>
+<li>În școală se folosește cel mai des mediul <b style="color:var(--yellow)">PascalABC.NET</b> sau Turbo Pascal</li>
+</ul>
+<p class="hint">În Pascal literele mari și mici nu se deosebesc: BEGIN și begin înseamnă același lucru.</p>`},
+
+{t:"Structura", h:"Structura programului", body:`
+<p>Orice program în Pascal este alcătuit din antet, partea de declarații și partea de instrucțiuni.</p>
+<div class="code"><span class="kw">program</span> Primer;         <span class="cm">{ antetul, opțional }</span>
+<span class="kw">var</span>                       <span class="cm">{ secțiunea de declarare a variabilelor }</span>
+  a, b: <span class="tp">integer</span>;
+<span class="kw">begin</span>                     <span class="cm">{ începutul programului principal }</span>
+  a := 5;
+  b := a + 10;
+  writeln(b);
+<span class="kw">end</span>.                      <span class="cm">{ sfârșitul, punctul este obligatoriu! }</span></div>
+<p>Instrucțiunile din interiorul begin...end se despart prin <b style="color:var(--yellow)">punct și virgulă ;</b></p>`},
+
+{t:"Tipuri", h:"Tipuri de date de bază", body:`
+<table><tr><th>Tipul</th><th>Ce păstrează</th><th>Exemplu</th></tr>
+<tr><td>integer</td><td>număr întreg</td><td>17, -3, 0</td></tr>
+<tr><td>real</td><td>număr real</td><td>3.14, -0.5</td></tr>
+<tr><td>char</td><td>un singur caracter</td><td>'A', '7'</td></tr>
+<tr><td>string</td><td>șir de caractere</td><td>'salut'</td></tr>
+<tr><td>boolean</td><td>valoare logică</td><td>true, false</td></tr>
+</table>
+<p class="hint">Caracterele și șirurile se scriu între apostrofuri: 'cuvânt'.</p>`},
+
+{t:"Variabile", h:"Variabile", body:`
+<p>Variabila este o zonă de memorie cu nume, destinată păstrării datelor. Înainte de folosire ea trebuie declarată în secțiunea <span style="color:var(--cyan)">var</span>.</p>
+<div class="code"><span class="kw">var</span>
+  x: <span class="tp">integer</span>;
+  s: <span class="tp">string</span>;
+  ok: <span class="tp">boolean</span>;
+<span class="kw">begin</span>
+  x := 10;          <span class="cm">{ atribuire }</span>
+  s := 'liceu';
+  ok := true;
+<span class="kw">end</span>.</div>
+<div class="grid2">
+<div class="card"><b>Numele variabilei</b><br>litere, cifre, _ ; nu începe cu o cifră</div>
+<div class="card"><b>:=</b><br>semnul atribuirii (nu este „egal”!)</div>
+</div>`},
+
+{t:"Operații", h:"Operații și expresii", body:`
+<div class="grid2">
+<div class="card"><b>Aritmetice</b><br>+ − * / <br>div – împărțire întreagă<br>mod – restul</div>
+<div class="card"><b>De comparare</b><br>= &lt;&gt; &lt; &gt; &lt;= &gt;=</div>
+<div class="card"><b>Logice</b><br>and, or, not</div>
+<div class="card"><b>Exemplu</b><br>17 div 5 = 3<br>17 mod 5 = 2</div>
+</div>
+<p class="hint">"/" dă întotdeauna un rezultat de tipul real, chiar și 10/2 = 5.0</p>`},
+
+{t:"Citire-Afișare", h:"Citirea și afișarea datelor", body:`
+<div class="code"><span class="kw">write</span>('Introduceți numărul: ');
+<span class="kw">readln</span>(n);            <span class="cm">{ citește valoarea }</span>
+<span class="kw">writeln</span>('Pătratul: ', n*n);</div>
+<div class="grid2">
+<div class="card"><b>write</b><br>afișare fără trecere la rând nou</div>
+<div class="card"><b>writeln</b><br>afișare cu trecere la rând nou</div>
+<div class="card"><b>read</b><br>citirea valorii de la tastatură</div>
+<div class="card"><b>readln</b><br>citire + trecere la rândul nou de intrare</div>
+</div>`},
+
+{t:"Condiții", h:"Instrucțiunea condițională if", body:`
+<div class="code"><span class="kw">if</span> a &gt; b <span class="kw">then</span>
+  writeln('a este mai mare')
+<span class="kw">else</span>
+  writeln('b este mai mare sau egal');</div>
+<p>Dacă trebuie executate mai multe instrucțiuni, ele se unesc într-un bloc <span style="color:var(--cyan)">begin...end</span>:</p>
+<div class="code"><span class="kw">if</span> ocenka &gt;= 4 <span class="kw">then</span> <span class="kw">begin</span>
+  writeln('Bine!');
+  uspeh := uspeh + 1;
+<span class="kw">end</span>;</div>`},
+
+{t:"Cicluri", h:"Instrucțiuni ciclice", body:`
+<p><b style="color:var(--yellow)">for</b> – când numărul de repetări este cunoscut dinainte:</p>
+<div class="code"><span class="kw">for</span> i := 1 <span class="kw">to</span> 5 <span class="kw">do</span>
+  writeln(i);</div>
+<p><b style="color:var(--yellow)">while</b> – condiția se verifică înaintea fiecărui pas:</p>
+<div class="code"><span class="kw">while</span> x &lt; 100 <span class="kw">do</span>
+  x := x * 2;</div>
+<p><b style="color:var(--yellow)">repeat</b> – corpul ciclului se execută cel puțin o dată:</p>
+<div class="code"><span class="kw">repeat</span>
+  x := x - 1;
+<span class="kw">until</span> x = 0;</div>`},
+
+{t:"Exemplu", h:"Program complet", body:`
+<p>Programul calculează suma numerelor de la 1 până la N, introdus de utilizator:</p>
+<div class="code"><span class="kw">program</span> Summa;
+<span class="kw">var</span>
+  n, i, s: <span class="tp">integer</span>;
+<span class="kw">begin</span>
+  write('Introduceți N: ');
+  readln(n);
+  s := 0;
+  <span class="kw">for</span> i := 1 <span class="kw">to</span> n <span class="kw">do</span>
+    s := s + i;
+  writeln('Suma = ', s);
+<span class="kw">end</span>.</div>
+<p class="hint">Explicație: mai întâi citim n, apoi în ciclu acumulăm suma în variabila s, iar la sfârșit afișăm rezultatul.</p>`},
+
+{t:"Întrebări", h:"Întrebări de cunoaștere și înțelegere", body:`
+<p>Răspundeți singuri la întrebare, apoi apăsați pe ea ca să vă verificați.</p>
+<details><summary>1. De ce în secțiunea var trebuie indicat tipul fiecărei variabile?</summary>
+<div class="answer">Pascal este un limbaj cu tipizare strictă: compilatorul rezervă din timp pentru variabilă memoria necesară și nu permite să i se atribuie date de un tip incompatibil.</div></details>
+<details><summary>2. Prin ce se deosebește write de writeln?</summary>
+<div class="answer">write afișează datele și lasă cursorul pe același rând, iar writeln le afișează și trece cursorul pe un rând nou.</div></details>
+<details><summary>3. În ce caz este mai potrivit repeat...until decât while?</summary>
+<div class="answer">Când corpul ciclului trebuie executat cel puțin o dată, înainte de prima verificare a condiției, de exemplu când cerem utilizatorului o valoare corectă.</div></details>
+<details><summary>4. Ce valoare va avea variabila x de tipul integer după x := 7 div 2?</summary>
+<div class="answer">x = 3: div elimină partea fracționară a rezultatului împărțirii.</div></details>
+<details><summary>5. I se poate atribui unei variabile de tipul integer valoarea 5.5? De ce?</summary>
+<div class="answer">Nu: 5.5 este un număr real, iar integer păstrează doar valori întregi, deci tipurile nu sunt compatibile direct.</div></details>
+<details><summary>6. Ce se întâmplă dacă uităm punctul și virgula dintre două instrucțiuni?</summary>
+<div class="answer">Compilatorul semnalează o eroare de sintaxă: în Pascal ; desparte instrucțiunile, iar fără el nu se știe unde se termină una și începe alta.</div></details>`},
+
+{t:"Practică", h:"Lucrare practică la calculator", body:`
+<p>Deschideți PascalABC.NET (sau alt mediu) și rezolvați sarcinile în ordine, de la simplu la complex.</p>
+<div class="task"><span class="num">Sarcina 1</span><span class="lvl">introductiv</span><br>
+Scrieți programul din tema „Structura”, executați-l și asigurați-vă că pe ecran apare numărul 15. Schimbați valorile lui a și b și executați-l din nou.</div>
+<div class="task"><span class="num">Sarcina 2</span><span class="lvl">citire și afișare</span><br>
+Scrieți un program care cere utilizatorului numele (string) și vârsta (integer), apoi afișează o frază de forma: „Salut, Ana! Peste 5 ani vei avea 21 de ani”.</div>
+<div class="task"><span class="num">Sarcina 3</span><span class="lvl">operații</span><br>
+Citiți de la tastatură două numere întregi și afișați suma, diferența, produsul, câtul (real) și restul împărțirii (mod).</div>
+<div class="task"><span class="num">Sarcina 4</span><span class="lvl">ramificare</span><br>
+Citiți un număr întreg și stabiliți cu ajutorul lui if dacă este par. Afișați „par” sau „impar”.</div>
+<div class="task"><span class="num">Sarcina 5</span><span class="lvl">ramificare+</span><br>
+Citiți trei numere și afișați-l pe cel mai mare, folosind if...then...else.</div>
+<div class="task"><span class="num">Sarcina 6</span><span class="lvl">ciclul for</span><br>
+Afișați pe ecran tabla înmulțirii cu 7 (de la 7×1 la 7×10), fiecare rezultat pe rând nou.</div>
+<div class="task"><span class="num">Sarcina 7</span><span class="lvl">ciclul for</span><br>
+Citiți numărul N și aflați suma și produsul tuturor numerelor de la 1 la N.</div>
+<div class="task"><span class="num">Sarcina 8</span><span class="lvl">ciclul while / repeat</span><br>
+Citiți numărul N și numărați de câte ori se poate împărți exact la 2, până când devine impar.</div>
+<div class="task"><span class="num">Sarcina 9 ★</span><span class="lvl">suplimentar</span><br>
+Citiți un număr întreg și stabiliți dacă este prim (se împarte exact doar la 1 și la el însuși). Folosiți un ciclu și o variabilă-indicator de tipul boolean.</div>
+<p class="hint">Salvați fiecare program într-un fișier .pas separat și verificați-l cu diferite date de intrare, inclusiv cu cazuri-limită (0, numere negative).</p>`},
+
+{t:"Test", h:"Verificați-vă", body:`QUIZ`}
+];
+
+const quiz = [
+{q:"Cu ce simbol se încheie un program în Pascal?", opts:["begin","; ","punct după end","end fără punct"], correct:2},
+{q:"Ce face semnul :=", opts:["compară valori","atribuie variabilei o valoare","afișează un text","declară un tip"], correct:1},
+{q:"Ce tip se potrivește pentru păstrarea cuvântului 'salut'?", opts:["integer","boolean","string","real"], correct:2},
+{q:"Prin ce se deosebește div de /", opts:["div dă câtul întreg, fără partea fracționară","div lucrează doar cu real","sunt același lucru","div se folosește în cicluri"], correct:0},
+{q:"Care ciclu se execută cu siguranță cel puțin o dată?", opts:["for","while","repeat...until","if"], correct:2}
+];
+
+const menu = document.getElementById('menu');
+const content = document.getElementById('content');
+document.getElementById('cnt').textContent = topics.length;
+
+topics.forEach((tp,idx)=>{
+  const b = document.createElement('button');
+  b.textContent = tp.t;
+  b.onclick = ()=>show(idx);
+  b.id = 'm'+idx;
+  menu.appendChild(b);
+});
+
+function show(idx){
+  document.querySelectorAll('.menubar button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('m'+idx).classList.add('active');
+  const tp = topics[idx];
+  if(tp.body === 'QUIZ'){
+    let html = `<h2>${tp.h}</h2>`;
+    quiz.forEach((qq,qi)=>{
+      html += `<div class="quizq"><p>${qi+1}. ${qq.q}</p><div class="opts">`;
+      qq.opts.forEach((o,oi)=>{
+        html += `<button onclick="answer(${qi},${oi},this)">${o}</button>`;
+      });
+      html += `</div></div>`;
+    });
+    content.innerHTML = html;
+  } else {
+    content.innerHTML = `<h2>${tp.h}</h2>${tp.body}`;
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function answer(qi, oi, btn){
+  const group = btn.parentElement;
+  const correct = quiz[qi].correct;
+  [...group.children].forEach((b,i)=>{
+    b.disabled = true;
+    if(i===correct) b.classList.add('correct');
+  });
+  if(oi!==correct) btn.classList.add('wrong');
+}
+
+show(0);
+</script>
+</body>
+</html>

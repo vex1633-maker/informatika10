@@ -1,0 +1,970 @@
+<!doctype html><html lang="ro"><head><meta charset=utf8><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='dan-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(min-width:1300px){body{zoom:1.2}}@media(min-width:1700px){body{zoom:1.45}}</style></head><body>
+<title>Conceptul de date</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&family=JetBrains+Mono:wght@400;500;600&display=swap&subset=cyrillic">
+<style>
+/* Layout: sticky step bar over single-column lesson panels; one panel visible at a time. Type colours encode integer/real/boolean/char everywhere. */
+:root{
+  --bg:#F6F8FC; --grid:#DCE4F1; --shadow:0 1px 2px rgba(15,26,48,.06),0 14px 28px -20px rgba(15,26,48,.35); --surface:#FFFFFF; --surface2:#E8EDF4; --ink:#0F1A30; --muted:#566178; --line:#D3DAE6;
+  --accent:#2349C8; --accent-ink:#FFFFFF;
+  --ok:#0E7A4F; --ok-bg:#DDF3E8; --bad:#B42318; --bad-bg:#FCE4E1;
+  --c-int:#1D5FD6; --c-real:#7A35D4; --c-bool:#B8500F; --c-char:#0B7A6E; --c-str:#5B6578;
+  --f-display:'Unbounded',system-ui,sans-serif; --f-body:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B111E; --grid:#16203A; --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 28px -20px rgba(0,0,0,.8); --surface:#151D30; --surface2:#1D2740; --ink:#E7ECF6; --muted:#9AA5BC; --line:#2B3652;
+  --accent:#7C9BFF; --accent-ink:#0C1220; --ok:#5FD39B; --ok-bg:#12301F; --bad:#FF8A7C; --bad-bg:#3A1815;
+  --c-int:#7FB0FF; --c-real:#C4A1FF; --c-bool:#FFA862; --c-char:#4FD6C4; --c-str:#A4AEC3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B111E; --grid:#16203A; --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 28px -20px rgba(0,0,0,.8); --surface:#151D30; --surface2:#1D2740; --ink:#E7ECF6; --muted:#9AA5BC; --line:#2B3652;
+  --accent:#7C9BFF; --accent-ink:#0C1220; --ok:#5FD39B; --ok-bg:#12301F; --bad:#FF8A7C; --bad-bg:#3A1815;
+  --c-int:#7FB0FF; --c-real:#C4A1FF; --c-bool:#FFA862; --c-char:#4FD6C4; --c-str:#A4AEC3; color-scheme:dark}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;padding-inline:16px}
+.wrap{max-width:920px;margin-inline:auto;padding-block:24px 64px}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,5vw,2.6rem)}
+header{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 22px;box-shadow:var(--shadow)}
+.hl{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--accent) 28%,transparent) 62%);padding-inline:.1em;margin-inline:-.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.binstrip{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.14em;color:var(--muted);margin-bottom:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.binstrip b{color:var(--accent);font-weight:600}
+h2{font-size:1.35rem;margin-bottom:12px}
+h3{font-size:1rem;margin-bottom:8px}
+p{margin:0 0 12px}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+code{background:var(--surface2);padding:1px 6px;border-radius:4px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.lede{color:var(--muted);max-width:62ch;margin-top:10px}
+.plan{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.plan span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px;font-size:.85rem;color:var(--muted)}
+.plan b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+nav.steps{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-block:20px 24px;padding-block:8px;display:flex;gap:6px;align-items:center;overflow-x:auto}
+nav.steps button{flex:0 0 auto;font:inherit;font-size:.9rem;font-weight:500;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:6px 12px;cursor:pointer}
+nav.steps button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+nav.steps .score{margin-left:auto;flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:.88rem;color:var(--muted);padding-left:12px;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel>*+*{margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card.flat{background:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid2>*{min-width:0}
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--ink)}
+.callout.formula{font-family:var(--f-display);font-size:1.02rem;border-left-width:4px}
+.muted{color:var(--muted)}
+pre.code,.codeblock{font-family:var(--f-mono);font-size:.9rem;background:var(--surface2);border-radius:8px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre;line-height:1.6}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.82rem;font-weight:500;border-radius:5px;padding:1px 8px;border:1px solid currentColor}
+.t-integer{color:var(--c-int)}.t-real{color:var(--c-real)}.t-boolean{color:var(--c-bool)}.t-char{color:var(--c-char)}.t-string{color:var(--c-str)}.t-error{color:var(--bad)}
+.tag.t-integer,.chip.t-integer{background:color-mix(in srgb,var(--c-int) 12%,var(--surface))}
+.tag.t-real,.chip.t-real{background:color-mix(in srgb,var(--c-real) 12%,var(--surface))}
+.tag.t-boolean,.chip.t-boolean{background:color-mix(in srgb,var(--c-bool) 12%,var(--surface))}
+.tag.t-char,.chip.t-char{background:color-mix(in srgb,var(--c-char) 12%,var(--surface))}
+.tag.t-string{background:var(--surface2)}
+.tag.t-error{background:var(--bad-bg)}
+.btn{font:inherit;font-weight:500;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:.88rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.chip:hover:not(:disabled){border-color:var(--accent)}
+.chip.ok{background:var(--ok-bg)!important;border-color:var(--ok);color:var(--ok)}
+.chip.bad{background:var(--bad-bg)!important;border-color:var(--bad);color:var(--bad)}
+.chip.reveal{border-style:dashed}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qrow{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding-block:14px;border-top:1px solid var(--line)}
+.qrow:first-of-type{border-top:0}
+.qnum{font-family:var(--f-mono);color:var(--muted);padding-top:2px}
+.qprompt{margin-bottom:8px}
+.qprompt code{font-size:.95rem}
+.qfb{margin-top:8px;font-size:.92rem;padding:8px 12px;border-radius:8px}
+.qfb.ok{background:var(--ok-bg);color:var(--ok)}
+.qfb.bad{background:var(--bad-bg);color:var(--bad)}
+.qfb{color:var(--ink)}
+.qfb.ok b,.qfb.bad b{font-weight:600}
+input[type=text],input[type=number],select,textarea{font:inherit;font-family:var(--f-mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+textarea{font-family:var(--f-body);width:100%;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.taskhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.pill{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bonus{font-size:.78rem;color:var(--c-bool);border:1px solid currentColor;border-radius:999px;padding:1px 8px;margin-left:6px;font-family:var(--f-body)}
+/* byte */
+.bits{display:flex;gap:6px;flex-wrap:wrap}
+.bit{width:44px;height:56px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--f-mono);font-size:1.3rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.bit small{font-size:.62rem;color:var(--muted)}
+.bit[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.bit[aria-pressed="true"] small{color:var(--bg)}
+.reading{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);min-width:0}
+.reading .big{font-family:var(--f-mono);font-size:1.8rem;font-weight:500;line-height:1.2}
+/* memory cell */
+.cellview{display:inline-flex;flex-direction:column;align-items:stretch;min-width:150px}
+.cellview .nm{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.cellview .box{border:2px solid var(--ink);border-radius:6px;font-family:var(--f-mono);font-size:1.4rem;padding:10px 14px;text-align:center;min-height:56px;background:var(--surface)}
+.cellview.bad .box{border-color:var(--bad);color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.cellview.bad .box{animation:shake .3s}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.syntax{overflow-x:auto}
+.syntax svg{display:block;min-width:620px;width:100%;height:auto}
+.syntax text{font-family:var(--f-mono);font-size:14px;fill:var(--ink)}
+.syntax .t{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.syntax .p{fill:none;stroke:var(--ink);stroke-width:1.5}
+.syntax .a{fill:var(--ink)}
+/* type tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{font-family:var(--f-mono);font-size:.88rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0}
+dl.facts dt{color:var(--muted);font-size:.88rem}
+dl.facts dd{margin:0}
+@media (max-width:520px){dl.facts{grid-template-columns:1fr}dl.facts dt{margin-top:6px}}
+.ords{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--f-mono);font-size:.9rem}
+.ords i{font-style:normal;color:var(--muted)}
+.ords span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--surface)}
+/* lab */
+.labout{border-radius:10px;padding:12px 14px;min-height:56px;background:var(--surface2);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.labout.err{background:var(--bad-bg);color:var(--bad)}
+.envtable{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-mono);font-size:.86rem}
+.envtable span{white-space:nowrap}
+/* matrix */
+.tablewrap{overflow-x:auto}
+table.matrix{border-collapse:collapse;min-width:520px;width:100%}
+table.matrix th,table.matrix td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+table.matrix th:first-child,table.matrix td:first-child{text-align:left}
+table.matrix td.good{background:var(--ok-bg)}
+table.matrix td.miss{background:var(--bad-bg)}
+.mx{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1rem}
+.mx[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.mxnote{font-size:.85rem;color:var(--muted);text-align:left}
+/* tokens */
+.slot{min-height:48px;border:1.5px dashed var(--line);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.hw li{margin-bottom:10px}
+.hw label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.hw input{margin-top:5px;width:18px;height:18px;flex:0 0 auto}
+.hw ul{list-style:none;padding:0;margin:0}
+.footnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:8px}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.res td,table.res th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.res td:last-child,table.res th:last-child{text-align:right}
+.grade{font-family:var(--f-display);font-size:2rem}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="binstrip" aria-hidden="true"><span>0<b>1</b>000<b>1</b>00</span><span>0<b>1</b>00000<b>1</b></span><span>0<b>1</b>0<b>1</b>0<b>1</b>00</span><span>0<b>1</b>00000<b>1</b></span></div>
+  <div class="eyebrow">Informatica · clasa a X-a · profil umanist · modulul 3, lecția 7</div>
+  <h1><span class="hl">Conceptul de date</span></h1>
+  <p class="lede">Ce este un tip de date, care sunt tipurile simple și ce se poate face cu ele. Limbajul exemplelor este Pascal. La sfârșit urmează o lucrare practică cu verificare automată și tema pentru acasă.</p>
+  <div class="plan" aria-label="Planul lecției pentru 45 de minute">
+    <span><b>5′</b> Evocare</span><span><b>15′</b> Date și tipuri</span><span><b>20′</b> Practică</span><span><b>5′</b> Concluzii și temă</span>
+  </div>
+</header>
+
+<nav class="steps" id="steps" aria-label="Secțiunile lecției"></nav>
+
+<main>
+<!-- 1 DATE -->
+<section class="panel" id="p-data">
+  <div class="card">
+    <h2>Evocare: un octet, două citiri</h2>
+    <p>În memoria calculatorului nu există nici numere, nici litere, ci doar biți. Apăsați pe biți și observați cum același octet se citește diferit.</p>
+    <div class="chips" style="margin-bottom:12px" id="bitPresets"></div>
+    <div class="bits" id="bits" role="group" aria-label="Opt biți"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="reading"><span class="muted">Citit ca număr</span><span class="big t-integer" id="bitNum">65</span></div>
+      <div class="reading"><span class="muted">Citit ca simbol</span><span class="big t-char" id="bitChr">'A'</span></div>
+    </div>
+    <p class="muted" style="margin-top:12px" id="bitNote"></p>
+  </div>
+
+  <div class="card">
+    <h2>Ce este un tip de date</h2>
+    <p class="callout formula">Tip de date = mulțime de valori + operații admise</p>
+    <p>Tipul îi spune calculatorului cum să citească octeții și ce este permis să facă. Din tip rezultă câtă memorie este necesară și ce operații sunt admise. De aceea <code>5 div 2</code> funcționează, iar <code>'a' div 2</code> nu.</p>
+    <div class="grid2">
+      <div><h3>Constantă</h3><p>Valoarea este dată în textul programului și nu se schimbă.</p>
+<pre class="code">const
+  pi = 3.14159;
+  maxN = 100;</pre></div>
+      <div><h3>Variabilă</h3><p>O celulă de memorie cu nume: are nume, tip și o valoare curentă care poate fi schimbată.</p>
+<pre class="code">var
+  n: integer;
+  area: real;</pre></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Celula de memorie</h2>
+    <p>Declarați o variabilă și înscrieți în ea o valoare. Celula acceptă doar valori de tipul ei.</p>
+    <div class="chips" style="margin-bottom:12px" id="cellEx"></div>
+    <div class="row">
+      <label class="f">Numele<input type="text" id="cName" value="n" size="10" autocomplete="off"></label>
+      <label class="f">Tipul<select id="cType"><option>integer</option><option>real</option><option>boolean</option><option>char</option></select></label>
+      <label class="f">Valoarea<input type="text" id="cVal" value="17" size="10" autocomplete="off"></label>
+      <button class="btn" id="cGo" type="button">Înscrie</button>
+    </div>
+    <div class="row" style="margin-top:16px;align-items:center">
+      <div class="cellview" id="cellView"><div class="nm"><span id="cvN">n</span><span id="cvT">integer</span></div><div class="box" id="cvB">17</div></div>
+      <div id="cellMsg" style="flex:1;min-width:200px" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cum se declară variabilele</h2>
+    <p>Regula în metalimbajul BNF și aceeași scriere ca diagramă sintactică. Ovalele arată ce se scrie întocmai, dreptunghiurile – ce trebuie înlocuit.</p>
+<pre class="code">&lt;declararea variabilelor&gt; ::= var &lt;nume&gt; {, &lt;nume&gt;} : &lt;tip&gt; ;
+                         { &lt;nume&gt; {, &lt;nume&gt;} : &lt;tip&gt; ; }</pre>
+    <div class="syntax" style="margin-top:14px">
+      <svg viewBox="0 0 650 130" role="img" aria-label="Diagrama sintactică a declarării variabilelor">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="a" d="M0 0L10 5L0 10z"/></marker></defs>
+        <path class="p" d="M10 60H40" marker-end="url(#ar)"/>
+        <rect class="t" x="42" y="44" width="58" height="32" rx="16"/><text x="71" y="65" text-anchor="middle">var</text>
+        <path class="p" d="M100 60H138"/>
+        <rect class="t" x="140" y="44" width="90" height="32" rx="3" style="rx:3px"/><text x="185" y="65" text-anchor="middle">nume</text>
+        <path class="p" d="M230 60H300"/>
+        <rect class="t" x="300" y="44" width="34" height="32" rx="16"/><text x="317" y="65" text-anchor="middle">:</text>
+        <path class="p" d="M334 60H364"/>
+        <rect class="t" x="366" y="44" width="80" height="32" rx="3"/><text x="406" y="65" text-anchor="middle">tip</text>
+        <path class="p" d="M446 60H490"/>
+        <rect class="t" x="490" y="44" width="34" height="32" rx="16"/><text x="507" y="65" text-anchor="middle">;</text>
+        <path class="p" d="M524 60H640" marker-end="url(#ar)"/>
+        <!-- virgula: revenire la nume -->
+        <path class="p" d="M258 60V22H202"/>
+        <rect class="t" x="172" y="8" width="30" height="28" rx="14"/><text x="187" y="27" text-anchor="middle">,</text>
+        <path class="p" d="M172 22H122V58" marker-end="url(#ar)"/>
+        <!-- următoarea declarare -->
+        <path class="p" d="M560 60V108H122V62" marker-end="url(#ar)"/>
+        <text x="340" y="124" text-anchor="middle" style="font-size:12px;fill:var(--muted)">următoarea declarare</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Mini-verificare: constantă sau variabilă?</h2>
+    <div id="q-cv"></div>
+  </div>
+  <div class="footnav"><span></span><button class="btn" data-go="types" type="button">Mai departe: tipuri simple →</button></div>
+</section>
+
+<!-- 2 TIPURI -->
+<section class="panel" id="p-types" hidden>
+  <div class="card">
+    <h2>Tipuri simple</h2>
+    <div class="tabs" role="tablist" id="typeTabs"></div>
+    <div id="typeBody"></div>
+  </div>
+
+  <div class="card">
+    <h2>Laboratorul de expresii</h2>
+    <p>Introduceți o expresie în Pascal. Laboratorul va stabili tipul rezultatului sau va explica de ce compilatorul nu acceptă scrierea.</p>
+    <div class="chips" style="margin-bottom:12px" id="labEx"></div>
+    <div class="row" style="margin-bottom:12px">
+      <label class="f" style="flex:1;min-width:220px">Expresia<input type="text" id="labIn" value="n div m" autocomplete="off" spellcheck="false" style="width:100%"></label>
+      <button class="btn" id="labGo" type="button">Calculează</button>
+    </div>
+    <div class="labout" id="labOut" aria-live="polite"></div>
+    <p class="muted" style="margin:14px 0 6px;font-size:.88rem">Variabilele laboratorului:</p>
+    <div class="envtable" id="envT"></div>
+  </div>
+
+  <div class="callout"><b>Compatibilitate.</b> O valoare întreagă poate fi înscrisă într-o variabilă reală (<code>x := 5</code> dă <code>5.0</code>). Invers nu se poate: <code>n := 3.7</code> pierde partea fracționară, iar compilatorul interzice acest lucru. Trebuie scris explicit <code>trunc(3.7)</code> sau <code>round(3.7)</code>.</div>
+  <div class="footnav"><button class="btn ghost" data-go="data" type="button">← Înapoi</button><button class="btn" data-go="classes" type="button">Mai departe: clasificarea →</button></div>
+</section>
+
+<!-- 3 CLASIFICARE -->
+<section class="panel" id="p-classes" hidden>
+  <div class="card">
+    <h2>Cum sunt organizate tipurile simple</h2>
+    <div class="grid2">
+      <div>
+        <h3>Ordinale</h3>
+        <p class="muted">Fiecare valoare are un număr de ordine, o valoare precedentă și una următoare.</p>
+        <div class="chips"><span class="tag t-integer">integer</span><span class="tag t-boolean">boolean</span><span class="tag t-char">char</span><span class="tag t-string">enumerare</span><span class="tag t-string">subdomeniu</span></div>
+      </div>
+      <div>
+        <h3>Neordinale</h3>
+        <p class="muted">Valorile nu pot fi numerotate: numărul 2.5 nu are un „următor”.</p>
+        <div class="chips"><span class="tag t-real">real</span></div>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <div class="grid2">
+      <div><h3>Predefinite</h3><p class="muted">Numele sunt deja cunoscute limbajului: <code>integer</code>, <code>real</code>, <code>boolean</code>, <code>char</code>.</p></div>
+      <div><h3>Definite de utilizator</h3><p class="muted">Programatorul le descrie singur: <code>(red, green, blue)</code>, <code>1..31</code>, <code>'a'..'z'</code>. Detalii în lecțiile următoare.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Mini-verificare: clasificați</h2>
+    <p class="muted">Pentru fiecare rând alegeți ambele caracteristici, apoi apăsați „Verifică”.</p>
+    <div class="tablewrap"><table class="matrix" id="clsT"></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="clsGo" type="button">Verifică</button><span id="clsMsg" class="muted" aria-live="polite"></span></div>
+  </div>
+  <div class="footnav"><button class="btn ghost" data-go="types" type="button">← Înapoi</button><button class="btn" data-go="practice" type="button">Mai departe: lucrarea practică →</button></div>
+</section>
+
+<!-- 4 PRACTICA -->
+<section class="panel" id="p-practice" hidden>
+  <div class="card flat" style="padding:0">
+    <h2>Lucrare practică „Date și tipuri”</h2>
+    <p class="muted">Se ia în considerare primul răspuns ales. Sarcinile 1–5 sunt obligatorii, cele cu ★ sunt suplimentare: ele adaugă puncte. Laboratorul de expresii din secțiunea „Tipuri” poate fi folosit pentru verificarea presupunerilor.</p>
+  </div>
+
+  <div class="card"><div class="taskhead"><h3>1. Ce tip are valoarea?</h3><span class="pill" data-score="P1"></span></div><div id="q-p1"></div></div>
+  <div class="card"><div class="taskhead"><h3>2. Alegeți tipul variabilei</h3><span class="pill" data-score="P2"></span></div><p class="muted">Alegeți tipul pentru fiecare mărime. Secțiunea <code>var</code> se completează singură mai jos.</p><div id="q-p2"></div><pre class="code" id="p2code" style="margin-top:12px"></pre></div>
+  <div class="card"><div class="taskhead"><h3>3. Ce operații sunt admise</h3><span class="pill" data-score="P3"></span></div><p class="muted">Marcați tipurile pentru care operația este definită. Rândul se punctează dacă toate cele patru celule sunt corecte.</p><div class="tablewrap"><table class="matrix" id="mxT"></table></div><div class="row" style="margin-top:12px"><button class="btn" id="mxGo" type="button">Verifică</button><span id="mxMsg" class="muted" aria-live="polite"></span></div></div>
+  <div class="card"><div class="taskhead"><h3>4. Tipul rezultatului expresiei</h3><span class="pill" data-score="P4"></span></div><p class="muted">Variabile: <span class="envtable" id="envT2" style="display:inline-flex"></span></p><div id="q-p4"></div></div>
+  <div class="card"><div class="taskhead"><h3>5. Găsiți greșelile în atribuiri</h3><span class="pill" data-score="P5"></span></div>
+<pre class="code">var n, k: integer;
+    x, r: real;
+    f: boolean;
+    c: char;</pre><div id="q-p5"></div></div>
+  <div class="card"><div class="taskhead"><h3>6. Tipuri ordinale <span class="bonus">★ suplimentar</span></h3><span class="pill" data-score="P6"></span></div>
+    <p class="muted">Indiciu: <code>'0'…'9'</code> = 48…57, <code>'A'…'Z'</code> = 65…90, <code>'a'…'z'</code> = 97…122. Simbolurile se scriu între apostrofuri.</p><div id="q-p6"></div></div>
+  <div class="card"><div class="taskhead"><h3>7. Asamblați declararea variabilelor <span class="bonus">★ suplimentar</span></h3><span class="pill" data-score="P7"></span></div>
+    <div id="p7"></div></div>
+  <div class="footnav"><button class="btn ghost" data-go="classes" type="button">← Înapoi</button><button class="btn" data-go="result" type="button">Rezultate →</button></div>
+</section>
+
+<!-- 5 REZULTATE -->
+<section class="panel" id="p-result" hidden>
+  <div class="card">
+    <h2>Rezultatele lucrării practice</h2>
+    <table class="res" id="resT"></table>
+    <p style="margin:16px 0 0">Nota orientativă pe scara de zece puncte: <span class="grade" id="grade">—</span></p>
+    <p class="muted" style="font-size:.88rem">Nota este preliminară: decizia finală îi aparține profesorului.</p>
+  </div>
+  <div class="card">
+    <h2>Bilet de ieșire</h2>
+    <div id="refl"></div>
+    <label class="f" style="margin-top:14px">Ce a fost cel mai dificil?<textarea id="hard" rows="2"></textarea></label>
+  </div>
+  <div class="card">
+    <h2>Raport pentru profesor</h2>
+    <div class="row" style="margin-bottom:12px"><label class="f">Numele și prenumele<input type="text" id="who" size="28" autocomplete="off"></label></div>
+    <textarea id="report" rows="11" readonly style="font-family:var(--f-mono);font-size:.85rem"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" id="copy" type="button">Copiază raportul</button><button class="btn ghost" id="reset" type="button">Ia de la început</button><span id="copyMsg" class="muted" aria-live="polite"></span></div>
+  </div>
+  <div class="footnav"><button class="btn ghost" data-go="practice" type="button">← La sarcini</button><button class="btn" data-go="home" type="button">Tema pentru acasă →</button></div>
+</section>
+
+<!-- 6 TEMA -->
+<section class="panel" id="p-home" hidden>
+  <div class="card">
+    <h2>Tema pentru acasă</h2>
+    <p class="muted">Se îndeplinește în caiet. Bifați ce ați făcut: bifele vor apărea în raport.</p>
+    <ul class="hw" id="hwList"></ul>
+  </div>
+  <div class="card">
+    <h3>Model pentru sarcina 1</h3>
+<pre class="code">Mărimea                   Tipul     Declararea
+Vârsta elevului           integer   age: integer;
+Înălțimea în metri        real      height: real;
+Există abonament          boolean   hasPass: boolean;
+Prima literă a numelui    char      initial: char;</pre>
+  </div>
+  <div class="card">
+    <h3>Model pentru sarcina 4</h3>
+    <p>Cuvântul <code>DATA</code> în tabelul de coduri:</p>
+<pre class="code">'D' = 68   'A' = 65   'T' = 84   'A' = 65
+ord('D') = 68;   chr(68) = 'D'</pre>
+  </div>
+  <div class="footnav"><button class="btn ghost" data-go="result" type="button">← Rezultate</button><span></span></div>
+</section>
+</main>
+</div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const code=s=>'<code>'+esc(s)+'</code>';
+const tag=t=>'<span class="tag t-'+t+'">'+(t==='error'?'eroare':t)+'</span>';
+const TYPES=['integer','real','boolean','char'];
+
+/* ---------- evaluator (mini-Pascal expressions) ---------- */
+class PErr extends Error{}
+const fail=m=>{throw new PErr(m)};
+const MAXINT=32767;
+const ENV={
+  n:{t:'integer',v:17},m:{t:'integer',v:5},x:{t:'real',v:2.5},y:{t:'real',v:4},
+  p:{t:'boolean',v:true},q:{t:'boolean',v:false},c:{t:'char',v:'A'},maxint:{t:'integer',v:MAXINT}
+};
+const FUNCS=['abs','sqr','sqrt','sin','cos','trunc','round','odd','ord','chr','succ','pred'];
+function fmt(v){
+  if(v.t==='real'){if(Number.isInteger(v.v)&&Math.abs(v.v)<1e15)return v.v.toFixed(1);return String(+v.v.toPrecision(10))}
+  if(v.t==='char'||v.t==='string')return "'"+v.v+"'";
+  return String(v.v);
+}
+function tokenize(s){
+  const out=[];let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/\s/.test(ch)){i++;continue}
+    if(/\d/.test(ch)){
+      const m=/^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(s.slice(i));
+      const txt=m[0];i+=txt.length;
+      if(s[i]==='.'&&!/\d/.test(s[i+1]||''))fail('După punctul zecimal este nevoie de o cifră: scrieți 3.0, nu 3.');
+      out.push({k:'num',t:/[.eE]/.test(txt)?'real':'integer',v:Number(txt),raw:txt});continue;
+    }
+    if(ch==="'"){
+      let j=i+1,str='';
+      for(;;){
+        if(j>=s.length)fail("Apostroful nu este închis: simbolul se scrie între apostrofuri, de exemplu 'A'.");
+        if(s[j]==="'"){if(s[j+1]==="'"){str+="'";j+=2;continue}break}
+        str+=s[j++];
+      }
+      out.push({k:'str',v:str,raw:s.slice(i,j+1)});i=j+1;continue;
+    }
+    if(/[A-Za-z_]/.test(ch)){const m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i));out.push({k:'id',v:m[0].toLowerCase(),raw:m[0]});i+=m[0].length;continue}
+    const two=s.slice(i,i+2);
+    if(['<>','<=','>='].includes(two)){out.push({k:'op',v:two,raw:two});i+=2;continue}
+    if('+-*/()=<>,'.includes(ch)){out.push({k:'op',v:ch,raw:ch});i++;continue}
+    fail('Simbol neadmis „'+ch+'”.');
+  }
+  out.push({k:'eof',raw:'sfârșitul scrierii'});return out;
+}
+const isNum=a=>a.t==='integer'||a.t==='real';
+const chk=v=>{if(v<-32768||v>MAXINT)fail('Depășire: '+v+' nu încape în integer (−32768…32767).');return v};
+const noStr=a=>{if(a.t==='string')fail('Șirurile (string) nu se studiază în această lecție: pentru un singur simbol folosiți char.')};
+function why(op,a){
+  if(a.t==='char')return 'Cu char nu se pot face operații aritmetice. Lucrați cu codul: ord(c), chr(cod).';
+  if(a.t==='boolean')return 'Pentru boolean nu există aritmetică: are doar and, or, not și comparări.';
+  return 'Operația '+op+' nu este definită pentru tipul '+a.t+'.';
+}
+function bin(o,l,r){
+  noStr(l);noStr(r);
+  if(o==='+'||o==='-'||o==='*'){
+    if(!isNum(l))fail(why(o,l));if(!isNum(r))fail(why(o,r));
+    const v=o==='+'?l.v+r.v:o==='-'?l.v-r.v:l.v*r.v;
+    if(l.t==='integer'&&r.t==='integer')return{t:'integer',v:chk(v)};
+    return{t:'real',v};
+  }
+  if(o==='/'){
+    if(!isNum(l))fail(why(o,l));if(!isNum(r))fail(why(o,r));
+    if(r.v===0)fail('Împărțire la zero.');
+    return{t:'real',v:l.v/r.v};
+  }
+  if(o==='div'||o==='mod'){
+    for(const a of[l,r])if(a.t!=='integer')fail('Operațiile div și mod sunt definite doar pentru integer, iar aici există '+a.t+'.'+(a.t==='real'?' Pentru numere reale folosiți /.':''));
+    if(r.v===0)fail('Împărțire la zero.');
+    return{t:'integer',v:o==='div'?Math.trunc(l.v/r.v):l.v%r.v};
+  }
+  if(o==='and'||o==='or'){
+    for(const a of[l,r])if(a.t!=='boolean')fail('Operația '+o+' se aplică doar la boolean, iar aici există '+a.t+'.');
+    return{t:'boolean',v:o==='and'?l.v&&r.v:l.v||r.v};
+  }
+  fail('Operație necunoscută '+o);
+}
+function ordv(a){return a.t==='char'?a.v.charCodeAt(0):a.t==='boolean'?(a.v?1:0):a.v}
+function rel(o,l,r){
+  noStr(l);noStr(r);
+  let a,b;
+  if(isNum(l)&&isNum(r)){a=l.v;b=r.v}
+  else if(l.t===r.t&&(l.t==='char'||l.t==='boolean')){a=ordv(l);b=ordv(r)}
+  else fail('Nu se pot compara '+l.t+' și '+r.t+': tipurile sunt incompatibile.');
+  const v={'=':a===b,'<>':a!==b,'<':a<b,'>':a>b,'<=':a<=b,'>=':a>=b}[o];
+  return{t:'boolean',v};
+}
+function unary(o,a){
+  noStr(a);
+  if(o==='not'){if(a.t!=='boolean')fail('Operația not se aplică doar la boolean, iar aici este '+a.t+'.');return{t:'boolean',v:!a.v}}
+  if(!isNum(a))fail(why(o,a));
+  return a.t==='integer'?{t:'integer',v:chk(o==='-'?-a.v:a.v)}:{t:'real',v:o==='-'?-a.v:a.v};
+}
+function call(f,a){
+  noStr(a);
+  const needNum=()=>{if(!isNum(a))fail('Argumentul lui '+f+' trebuie să fie număr, iar aici este '+a.t+'.')};
+  switch(f){
+    case'abs':needNum();return a.t==='integer'?{t:'integer',v:chk(Math.abs(a.v))}:{t:'real',v:Math.abs(a.v)};
+    case'sqr':needNum();return a.t==='integer'?{t:'integer',v:chk(a.v*a.v)}:{t:'real',v:a.v*a.v};
+    case'sqrt':needNum();if(a.v<0)fail('Rădăcina dintr-un număr negativ nu este definită.');return{t:'real',v:Math.sqrt(a.v)};
+    case'sin':needNum();return{t:'real',v:Math.sin(a.v)};
+    case'cos':needNum();return{t:'real',v:Math.cos(a.v)};
+    case'trunc':needNum();return{t:'integer',v:chk(Math.trunc(a.v))};
+    case'round':needNum();return{t:'integer',v:chk(Math.sign(a.v)*Math.round(Math.abs(a.v)))};
+    case'odd':if(a.t!=='integer')fail('odd se aplică la integer, iar aici este '+a.t+'.');return{t:'boolean',v:Math.abs(a.v)%2===1};
+    case'ord':if(a.t==='real')fail('ord este definit pentru tipuri ordinale. Tipul real nu este ordinal.');return{t:'integer',v:ordv(a)};
+    case'chr':if(a.t!=='integer')fail('chr primește un număr întreg (codul), iar aici este '+a.t+'.');if(a.v<0||a.v>255)fail('Codul '+a.v+' este în afara intervalului 0…255.');return{t:'char',v:String.fromCharCode(a.v)};
+    case'succ':case'pred':{
+      const d=f==='succ'?1:-1;
+      if(a.t==='real')fail(f+' este definit pentru tipuri ordinale. Un număr real nu are valoare „următoare”.');
+      if(a.t==='integer'){return{t:'integer',v:chk(a.v+d)}}
+      if(a.t==='boolean'){const nv=(a.v?1:0)+d;if(nv<0||nv>1)fail('Valoarea '+a.v+' nu are o valoare '+(d>0?'următoare':'precedentă')+' în tipul boolean.');return{t:'boolean',v:nv===1}}
+      const code=a.v.charCodeAt(0)+d;if(code<0||code>255)fail('În afara tabelului de simboluri.');return{t:'char',v:String.fromCharCode(code)};
+    }
+  }
+}
+function evaluate(src){
+  const toks=tokenize(src);let i=0;
+  const peek=()=>toks[i],next=()=>toks[i++];
+  const isOp=v=>peek().k==='op'&&peek().v===v;
+  const isKw=v=>peek().k==='id'&&peek().v===v;
+  function expr(){
+    const l=simple();const t=peek();
+    if(t.k==='op'&&['=','<>','<','>','<=','>='].includes(t.v)){next();return rel(t.v,l,simple())}
+    return l;
+  }
+  function simple(){
+    let sign=null;if(isOp('+')||isOp('-'))sign=next().v;
+    let l=term();if(sign)l=unary(sign,l);
+    while(isOp('+')||isOp('-')||isKw('or')){const o=next().v;l=bin(o,l,term())}
+    return l;
+  }
+  function term(){
+    let l=factor();
+    while(isOp('*')||isOp('/')||isKw('div')||isKw('mod')||isKw('and')){const o=next().v;l=bin(o,l,factor())}
+    return l;
+  }
+  function factor(){
+    const t=next();
+    if(t.k==='num'){if(t.t==='integer'&&t.v>MAXINT)fail('Numărul '+t.raw+' este în afara intervalului integer (−32768…32767). Pentru astfel de numere este nevoie de tipul longint.');return{t:t.t,v:t.v}}
+    if(t.k==='str')return t.v.length===1?{t:'char',v:t.v}:{t:'string',v:t.v};
+    if(t.k==='op'&&t.v==='('){const e=expr();if(!isOp(')'))fail('Lipsește paranteza de închidere.');next();return e}
+    if(t.k==='id'){
+      if(t.v==='not')return unary('not',factor());
+      if(t.v==='true')return{t:'boolean',v:true};
+      if(t.v==='false')return{t:'boolean',v:false};
+      if(FUNCS.includes(t.v)){
+        if(!isOp('('))fail('După '+t.v+' sunt necesare paranteze cu argument: '+t.v+'(…).');
+        next();const a=expr();if(!isOp(')'))fail('Lipsește paranteza de închidere.');next();return call(t.v,a);
+      }
+      if(t.v in ENV)return ENV[t.v];
+      fail('Nume necunoscut „'+t.raw+'”. În laborator există: n, m, x, y, p, q, c, maxint.');
+    }
+    fail('Se aștepta o valoare, dar s-a găsit „'+t.raw+'”.');
+  }
+  if(!src.trim())fail('Introduceți expresia.');
+  const r=expr();
+  if(peek().k!=='eof')fail('Fragment în plus „'+peek().raw+'”.'+(peek().raw===','?' Pentru numere reale se folosește punctul: 3.5.':''));
+  return r;
+}
+function run(src){try{return{val:evaluate(src)}}catch(e){if(e instanceof PErr)return{err:e.message};throw e}}
+
+/* ---------- scoring ---------- */
+const TASKS=[
+  {k:'P1',n:8,core:true,title:'Tipul valorii'},
+  {k:'P2',n:8,core:true,title:'Tipul variabilei'},
+  {k:'P3',n:8,core:true,title:'Operații și tipuri'},
+  {k:'P4',n:8,core:true,title:'Tipul rezultatului'},
+  {k:'P5',n:8,core:true,title:'Greșeli în atribuiri'},
+  {k:'P6',n:8,core:false,title:'Tipuri ordinale ★'},
+  {k:'P7',n:3,core:false,title:'Declararea variabilelor ★'}
+];
+const S={res:{},refl:{},hw:{}};
+const sc=k=>Object.values(S.res[k]||{}).reduce((a,b)=>a+b,0);
+function record(k,i,ok){(S.res[k]=S.res[k]||{})[i]=ok?1:0;updateScores()}
+function totals(){
+  const core=TASKS.filter(t=>t.core),bon=TASKS.filter(t=>!t.core);
+  const cm=core.reduce((a,t)=>a+t.n,0),bm=bon.reduce((a,t)=>a+t.n,0);
+  const cs=core.reduce((a,t)=>a+sc(t.k),0),bs=bon.reduce((a,t)=>a+sc(t.k),0);
+  const answered=Object.values(S.res).reduce((a,r)=>a+Object.keys(r).length,0);
+  const grade=answered?Math.min(10,Math.max(1,Math.round(10*(cs+bs)/cm))):null;
+  return{cm,bm,cs,bs,grade};
+}
+function updateScores(){
+  TASKS.forEach(t=>{const e=$('[data-score="'+t.k+'"]');if(e)e.textContent=sc(t.k)+' / '+t.n});
+  const T=totals();$('#navScore').textContent='Puncte: '+(T.cs+T.bs);
+  renderResult();
+}
+
+/* ---------- generic chip quiz ---------- */
+function chipQuiz(root,key,items,chips,onAnswer){
+  items.forEach((it,idx)=>{
+    const row=el('div','qrow');
+    row.innerHTML='<div class="qnum">'+(idx+1)+'</div><div class="qbody"><div class="qprompt">'+it.prompt+'</div><div class="chips" role="group"></div><div class="qfb" hidden></div></div>';
+    const g=$('.chips',row),fb=$('.qfb',row);
+    const answers=[].concat(it.answer);
+    chips.forEach(c=>{
+      const b=el('button','chip'+(c.cls?' '+c.cls:''));b.type='button';b.textContent=c.label;b.dataset.id=c.id;
+      b.onclick=()=>{
+        if(row.dataset.done)return;row.dataset.done='1';
+        const ok=answers.includes(c.id);b.classList.add(ok?'ok':'bad');
+        if(!ok)[...g.children].forEach(x=>{if(answers.includes(x.dataset.id))x.classList.add('ok','reveal')});
+        const ex=typeof it.explain==='function'?it.explain():it.explain;
+        fb.hidden=false;fb.className='qfb '+(ok?'ok':'bad');
+        fb.innerHTML='<b>'+(ok?'Corect.':'Nu chiar.')+'</b> '+ex;
+        if(key)record(key,idx,ok);
+        if(onAnswer)onAnswer(idx,c.id,ok);
+      };
+      g.append(b);
+    });
+    root.append(row);
+  });
+}
+const typeChips=TYPES.map(t=>({id:t,label:t,cls:'t-'+t}));
+
+/* ---------- navigation ---------- */
+const STEPS=[['data','1 Date'],['types','2 Tipuri'],['classes','3 Clasificare'],['practice','4 Practică'],['result','5 Rezultate'],['home','6 Temă']];
+const nav=$('#steps');
+STEPS.forEach(([id,label])=>{const b=el('button');b.type='button';b.textContent=label;b.dataset.step=id;b.onclick=()=>go(id);nav.append(b)});
+const sp=el('span','score');sp.id='navScore';sp.textContent='Puncte: 0';nav.append(sp);
+function go(id,noScroll){
+  STEPS.forEach(([s])=>{$('#p-'+s).hidden=s!==id});
+  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.step===id?'true':'false'));
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(!noScroll)window.scrollTo({top:0});
+  if(id==='result')renderResult();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* ---------- 1. byte ---------- */
+(function(){
+  let bits=[0,1,0,0,0,0,0,1];
+  const host=$('#bits');
+  function paint(){
+    host.innerHTML='';
+    bits.forEach((v,i)=>{
+      const b=el('button','bit');b.type='button';b.setAttribute('aria-pressed',v?'true':'false');
+      b.innerHTML=v+'<small>'+(128>>i)+'</small>';b.onclick=()=>{bits[i]=bits[i]?0:1;paint()};host.append(b);
+    });
+    const num=bits.reduce((a,v)=>a*2+v,0);
+    $('#bitNum').textContent=num;
+    const printable=num>=32&&num<=126;
+    $('#bitChr').textContent=printable?"'"+String.fromCharCode(num)+"'":'—';
+    let note='Octetul păstrează '+bits.join('')+'. Tipul hotărăște dacă îl citim ca număr sau ca simbol.';
+    if(num>=48&&num<=57)note="Simbolul '"+String.fromCharCode(num)+"' și numărul "+(num-48)+' sunt date diferite: codul simbolului este '+num+'.';
+    else if(!printable)note='Pentru această valoare nu există simbol tipăribil: codurile 0–31 sunt de control.';
+    $('#bitNote').textContent=note;
+  }
+  [['01000001','A'],['00110001',"'1' și numărul 1"],['01100001','a'],['00000001','1']].forEach(([s,l])=>{
+    const b=el('button','chip');b.type='button';b.textContent=s;b.title=l;b.onclick=()=>{bits=s.split('').map(Number);paint()};$('#bitPresets').append(b);
+  });
+  paint();
+})();
+
+/* ---------- 1. cell ---------- */
+(function(){
+  const RES=['var','const','begin','end','div','mod','and','or','not','if','then','else','while','do','for','to','program','type','array','of','repeat','until','case','procedure','function'];
+  function put(){
+    const name=$('#cName').value.trim(),type=$('#cType').value;let val=$('#cVal').value.trim();
+    const msg=$('#cellMsg'),view=$('#cellView');
+    $('#cvN').textContent=name||'?';$('#cvT').textContent=type;
+    let err=null,shown=val,note='';
+    if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)){
+      err=/^\d/.test(name)?'Numele „'+name+'” începe cu o cifră. Identificatorul începe cu o literă sau cu _.':'Numele „'+name+'” conține simboluri neadmise. Se admit litere latine, cifre și _.';
+    }else if(RES.includes(name.toLowerCase())){err='„'+name+'” este cuvânt-cheie și nu poate fi folosit ca nume.'}
+    else if(type==='integer'){
+      if(/^[+-]?\d+$/.test(val)){const v=Number(val);if(v<-32768||v>MAXINT)err='Valoarea '+val+' este în afara intervalului integer (−32768…32767).';else shown=String(v)}
+      else if(/^[+-]?\d+[.,]\d+$/.test(val))err='Valoarea '+val+' are parte fracționară. Este real și nu încape în integer.';
+      else err='„'+val+'” nu este un număr întreg.';
+    }else if(type==='real'){
+      if(/^[+-]?\d+,\d+$/.test(val))err='În Pascal separatorul zecimal este punctul: '+val.replace(',','.')+'.';
+      else if(/^[+-]?\d+$/.test(val)){shown=Number(val).toFixed(1);note='Valoarea întreagă este compatibilă cu real și a fost păstrată ca '+shown+'.'}
+      else if(/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(val))shown=String(Number(val));
+      else err='„'+val+'” nu este un număr real.';
+    }else if(type==='boolean'){
+      if(/^(true|false)$/i.test(val))shown=val.toLowerCase();
+      else err='boolean are doar două valori: true și false.';
+    }else{
+      const m=/^'(.*)'$/.exec(val);
+      if(!m)err=val.length===1?"Simbolul se scrie între apostrofuri: '"+val+"'.":"char păstrează un singur simbol între apostrofuri, de exemplu 'A'.";
+      else if(m[1].length!==1)err='În char încape exact un simbol, iar aici sunt '+m[1].length+'.';
+    }
+    view.classList.toggle('bad',!!err);
+    if(err){$('#cvB').textContent='—';msg.innerHTML='<div class="qfb bad"><b>Eroare.</b> '+esc(err)+'</div>'}
+    else{$('#cvB').textContent=shown;msg.innerHTML='<div class="qfb ok"><b>Înscris.</b> Rândul de declarare: '+code('var '+name+': '+type+';')+(note?' '+esc(note):'')+'</div>'}
+  }
+  $('#cGo').onclick=put;[$('#cName'),$('#cVal')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')put()}));
+  [['n','integer','17'],['price','real','12.5'],['ok','boolean','true'],['letter','char',"'Z'"],['k','integer','3.5'],['c','char',"'AB'"],['x','real','3,5'],['2a','integer','4']].forEach(a=>{
+    const b=el('button','chip');b.type='button';b.textContent=a[0]+': '+a[1]+' = '+a[2];
+    b.onclick=()=>{$('#cName').value=a[0];$('#cType').value=a[1];$('#cVal').value=a[2];put()};$('#cellEx').append(b);
+  });
+  put();
+})();
+
+/* ---------- 1. const/var micro quiz ---------- */
+chipQuiz($('#q-cv'),null,[
+  {prompt:'În program: '+code('const pi = 3.14159;')+' Ce este <code>pi</code>?',answer:'const',explain:'Valoarea este dată o singură dată și nu se schimbă.'},
+  {prompt:'Contorul '+code('count')+' se mărește cu 1 în ciclu.',answer:'var',explain:'Valoarea se schimbă pe parcurs, deci este nevoie de o variabilă.'},
+  {prompt:'Dimensiunea tabloului '+code('maxN = 100')+', care nu se schimbă nicăieri.',answer:'const',explain:'O valoare constantă se declară mai bine ca o constantă: este comod să o schimbăm într-un singur loc.'},
+  {prompt:'Temperatura pe care utilizatorul o introduce de la tastatură.',answer:'var',explain:'Valoarea nu este cunoscută dinainte și este de fiecare dată alta.'}
+],[{id:'const',label:'constantă'},{id:'var',label:'variabilă'}]);
+
+/* ---------- 2. type cards ---------- */
+const TCARD={
+  integer:{name:'Întregi',vals:'Numere întregi de la −32768 la 32767 (<code>maxint = 32767</code>). Nu au parte fracționară.',ops:'<code>+ − *</code> <code>div</code> <code>mod</code>, comparări, <code>abs sqr odd succ pred ord</code>',lit:'0, 42, −7',mem:'2 octeți în Pascal-ul școlar',ord:'Ordinal: 5 are precedentul 4 și următorul 6.',ex:['n div m','n mod m','n * m','maxint + 1','odd(n)']},
+  real:{name:'Reale',vals:'Numere cu parte fracționară. Intervalul este foarte mare, precizia este limitată: 7–15 cifre semnificative.',ops:'<code>+ − * /</code>, comparări, <code>sqrt sin cos abs sqr trunc round</code>',lit:'3.14, −0.5, 2.5E3 (adică 2500.0)',mem:'4–10 octeți, în funcție de compilator',ord:'Neordinal: între 2.5 și 2.6 există o infinitate de numere, nu există „următorul”.',ex:['x * 2','n / m','sqrt(y)','round(x)','succ(x)']},
+  boolean:{name:'Logice',vals:'Două valori: <code>false</code> și <code>true</code> (false &lt; true).',ops:'<code>and</code> <code>or</code> <code>not</code>, comparări',lit:'true, false, precum și rezultatul comparării 5 &gt; 3',mem:'1 octet',ord:'Ordinal: <code>ord(false)=0</code>, <code>ord(true)=1</code>.',ex:['p and not q','n > x','p or q','ord(p)','succ(q)']},
+  char:{name:'Caracter',vals:'Un singur simbol din tabelul de coduri (ASCII): literă, cifră, semn, spațiu.',ops:'Doar comparări (după cod) și <code>ord chr succ pred</code>. Nu are aritmetică.',lit:"'A', '7', ' ' (întotdeauna între apostrofuri)",mem:'1 octet',ord:'Ordinal: fiecare simbol are un cod, <code>ord(\'A\')=65</code>.',ex:['ord(c)','succ(c)',"'A' < 'a'",'chr(ord(c)+1)','c + 1']}
+};
+(function(){
+  const tabs=$('#typeTabs');
+  [...TYPES,'ordinal'].forEach(t=>{
+    const b=el('button');b.type='button';b.setAttribute('role','tab');b.dataset.t=t;b.textContent=t==='ordinal'?'caracterul ordinal':t;b.onclick=()=>show(t);tabs.append(b);
+  });
+  function show(t){
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t?'true':'false'));
+    const body=$('#typeBody');
+    if(t==='ordinal'){
+      body.innerHTML='<p>Tipul <b>ordinal</b>dacă valorile lui pot fi așezate în șir: fiecare are un număr de ordine, o valoare precedentă și una următoare (în afară de prima și ultima). Pentru ele funcționează <code>ord</code>, <code>succ</code>, <code>pred</code>.</p>'+
+      '<div class="ords" style="margin-bottom:8px"><span>false</span><i>&lt;</i><span>true</span></div>'+
+      '<div class="ords" style="margin-bottom:8px"><i>…</i><span>−1</span><i>&lt;</i><span>0</span><i>&lt;</i><span>1</span><i>&lt;</i><span>2</span><i>…</i></div>'+
+      '<div class="ords" style="margin-bottom:16px"><span>\'A\'</span><i>&lt;</i><span>\'B\'</span><i>&lt;</i><span>\'C\'</span><i>…</i><span>\'Z\'</span></div>'+
+      '<h3>Tabelul de coduri</h3><div class="row" style="margin-bottom:8px"><label class="f">Simbolul<input type="text" id="ascCh" maxlength="1" value="A" size="4"></label><label class="f">Codul<input type="number" id="ascCode" value="65" min="32" max="126" style="width:90px"></label></div>'+
+      '<div class="muted" id="ascMsg" aria-live="polite"></div>'+
+      '<p class="muted" style="margin-top:12px">Cifre: <code>\'0\'…\'9\'</code> = 48…57 · Majuscule: <code>\'A\'…\'Z\'</code> = 65…90 · Minuscule: <code>\'a\'…\'z\'</code> = 97…122</p>';
+      const ch=$('#ascCh'),cd=$('#ascCode'),msg=$('#ascMsg');
+      const upd=()=>{msg.innerHTML=ch.value?'ord(\''+esc(ch.value)+'\') = '+ch.value.charCodeAt(0)+(cd.value&&+cd.value>=32&&+cd.value<=126?' · chr('+cd.value+') = \''+esc(String.fromCharCode(+cd.value))+'\'':''):'Introduceți un simbol sau un cod 32–126.'};
+      ch.oninput=()=>{if(ch.value)cd.value=ch.value.charCodeAt(0);upd()};
+      cd.oninput=()=>{const v=+cd.value;if(v>=32&&v<=126)ch.value=String.fromCharCode(v);upd()};
+      upd();return;
+    }
+    const d=TCARD[t];
+    body.innerHTML='<h3><span class="tag t-'+t+'">'+t+'</span> '+d.name+'</h3><dl class="facts"><dt>Valori</dt><dd>'+d.vals+'</dd><dt>Operații</dt><dd>'+d.ops+'</dd><dt>Scrieri în text</dt><dd>'+d.lit+'</dd><dt>Memorie</dt><dd>'+d.mem+'</dd><dt>Ordine</dt><dd>'+d.ord+'</dd></dl>'+
+      '<p class="muted" style="margin:14px 0 6px;font-size:.88rem">Încercați în laboratorul de mai jos:</p><div class="chips" id="tryEx"></div>';
+    d.ex.forEach(x=>{const b=el('button','chip');b.type='button';b.textContent=x;b.onclick=()=>{lab(x);$('#labOut').scrollIntoView({block:'center',behavior:'smooth'})};$('#tryEx').append(b)});
+  }
+  show('integer');
+})();
+
+/* ---------- 2. lab ---------- */
+function envHTML(){return Object.entries(ENV).map(([k,v])=>'<span>'+k+' = '+esc(fmt(v))+' '+tag(v.t)+'</span>').join('')}
+$('#envT').innerHTML=envHTML();$('#envT2').innerHTML=envHTML();
+function lab(src){
+  if(src!==undefined)$('#labIn').value=src;
+  const r=run($('#labIn').value),o=$('#labOut');
+  if(r.err){o.className='labout err';o.innerHTML='<b>Eroare.</b> <span>'+esc(r.err)+'</span>'}
+  else{o.className='labout';o.innerHTML=tag(r.val.t)+' <span class="mono" style="font-size:1.2rem">'+esc(fmt(r.val))+'</span>'}
+}
+$('#labGo').onclick=()=>lab();$('#labIn').addEventListener('keydown',e=>{if(e.key==='Enter')lab()});
+['n div m','n mod m','n / m','x * 2','p and not q','ord(c)','succ(c)','maxint + 1',"'A' < 'a'",'c + 1','n div x','sqrt(y)'].forEach(x=>{
+  const b=el('button','chip');b.type='button';b.textContent=x;b.onclick=()=>lab(x);$('#labEx').append(b);
+});
+lab();
+
+/* ---------- 3. classify ---------- */
+(function(){
+  const rows=[['integer','pre','ord'],['real','pre','non'],['boolean','pre','ord'],['char','pre','ord'],['(winter, spring, summer, autumn)','usr','ord'],['1..31','usr','ord'],["'a'..'z'",'usr','ord']];
+  const sel=rows.map(()=>({a:null,b:null}));
+  const T=$('#clsT');
+  T.innerHTML='<tr><th>Tipul</th><th>Predefinit</th><th>Definit de utilizator</th><th>Ordinal</th><th>Neordinal</th></tr>';
+  const cols=[['a','pre'],['a','usr'],['b','ord'],['b','non']];
+  rows.forEach((r,i)=>{
+    const tr=el('tr');tr.innerHTML='<td><code>'+esc(r[0])+'</code></td>';
+    cols.forEach(([g,v])=>{
+      const td=el('td'),b=el('button','mx');b.type='button';b.setAttribute('aria-label',v);b.textContent='✓';b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{sel[i][g]=v;tr.querySelectorAll('button').forEach(x=>{});[...tr.querySelectorAll('td')].forEach((c,ci)=>{if(ci>0&&cols[ci-1][0]===g){c.firstChild.setAttribute('aria-pressed',cols[ci-1][1]===v?'true':'false')}})};
+      td.append(b);tr.append(td);
+    });T.append(tr);
+  });
+  $('#clsGo').onclick=()=>{
+    let good=0;
+    rows.forEach((r,i)=>{
+      const tr=T.rows[i+1];const ok=sel[i].a===r[1]&&sel[i].b===r[2];if(ok)good++;
+      tr.querySelectorAll('td').forEach((td,ci)=>{td.classList.remove('good','miss');if(ci===0)return;const [g,v]=cols[ci-1];const should=(g==='a'?r[1]:r[2])===v;if(should)td.classList.add('good');else if(sel[i][g]===v)td.classList.add('miss')});
+    });
+    $('#clsMsg').textContent='Rânduri corecte: '+good+' din '+rows.length+'. Cu verde este marcat răspunsul corect, cu roșu – alegerea în plus.';
+  };
+})();
+
+/* ---------- 4. P1 ---------- */
+chipQuiz($('#q-p1'),'P1',[
+  {prompt:code('42'),answer:'integer',explain:'Număr întreg, fără parte fracționară.'},
+  {prompt:code('3.14'),answer:'real',explain:'Există punct zecimal: număr real.'},
+  {prompt:code('-7'),answer:'integer',explain:'Semnul minus nu schimbă tipul: întreg.'},
+  {prompt:code('true'),answer:'boolean',explain:'Una dintre cele două valori ale tipului logic: false, true.'},
+  {prompt:code("'A'"),answer:'char',explain:'Un singur simbol între apostrofuri.'},
+  {prompt:code('2.5E3'),answer:'real',explain:'Scriere cu ordin: 2.5·10³ = 2500.0, număr real.'},
+  {prompt:code("'7'"),answer:'char',explain:'Între apostrofuri este un simbol, nu un număr. Codul simbolului \'7\' este 55.'},
+  {prompt:code('5.0'),answer:'real',explain:'Există punct, deci este real, chiar dacă partea fracționară este zero.'}
+],typeChips);
+
+/* ---------- 4. P2 ---------- */
+(function(){
+  const items=[
+    ['Numărul de elevi din clasă','students',['integer'],'Numărăm bucăți, deci este un număr întreg.'],
+    ['Media notelor, de exemplu 8.43','average',['real'],'Este nevoie de parte fracționară.'],
+    ['Testul este susținut (da sau nu)','passed',['boolean'],'Două valori: da sau nu.'],
+    ['Prima literă a numelui de familie','initial',['char'],'Un singur simbol.'],
+    ['Temperatura aerului cu zecimi de grad, °C','temperature',['real'],'Există parte fracționară.'],
+    ['Numărul zilei săptămânii, de la 1 la 7','weekDay',['integer'],'Număr întreg.'],
+    ['Aria camerei, m²','area',['real'],'Măsurarea dă valori fracționare.'],
+    ["Sexul persoanei: 'M' sau 'F'",'gender',['char','boolean'],'Cel mai potrivit este char: un singur simbol. Se admite și boolean, dar va trebui să ținem minte ce înseamnă true/false.']
+  ];
+  const chosen={};
+  function draw(){
+    const lines=items.map((it,i)=>chosen[i]===undefined?null:'  '+it[1]+': '+chosen[i]+';'+(it[2].includes(chosen[i])?'':'   { eroare: mai bine '+it[2][0]+' }')).filter(Boolean);
+    $('#p2code').textContent='var\n'+(lines.length?lines.join('\n'):'  { aici vor apărea declarările dumneavoastră }');
+  }
+  chipQuiz($('#q-p2'),'P2',items.map(it=>({prompt:esc(it[0])+' <span class="muted">→ <code>'+it[1]+'</code></span>',answer:it[2],explain:esc(it[3])})),typeChips,(idx,id)=>{chosen[idx]=id;draw()});
+  draw();
+})();
+
+/* ---------- 4. P3 matrix ---------- */
+(function(){
+  const rows=[
+    ['+  −  *',[1,1,0,0],'Aritmetica este definită doar pentru numere.'],
+    ['/',[1,1,0,0],'Împărțirea / lucrează cu numere și dă întotdeauna real.'],
+    ['div  mod',[1,0,0,0],'Doar numere întregi.'],
+    ['and  or  not',[0,0,1,0],'Doar valori logice.'],
+    ['=  <>  <  >',[1,1,1,1],'Se pot compara valori ale oricărui tip simplu (de același fel).'],
+    ['succ  pred',[1,0,1,1],'Doar tipuri ordinale. real nu are „următorul”.'],
+    ['odd',[1,0,0,0],'Verificarea imparității: doar pentru numere întregi.'],
+    ['sqrt',[1,1,0,0],'Rădăcina se extrage dintr-un număr, rezultatul este real.']
+  ];
+  const sel=rows.map(()=>[0,0,0,0]);const T=$('#mxT');let locked=false;
+  T.innerHTML='<tr><th>Operația</th>'+TYPES.map(t=>'<th>'+tag(t)+'</th>').join('')+'<th></th></tr>';
+  rows.forEach((r,i)=>{
+    const tr=el('tr');tr.innerHTML='<td><code>'+esc(r[0])+'</code></td>';
+    r[1].forEach((_,j)=>{const td=el('td'),b=el('button','mx');b.type='button';b.textContent='✓';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',TYPES[j]);
+      b.onclick=()=>{if(locked)return;sel[i][j]^=1;b.setAttribute('aria-pressed',sel[i][j]?'true':'false')};td.append(b);tr.append(td)});
+    const nt=el('td','mxnote');nt.style.minWidth='170px';tr.append(nt);T.append(tr);
+  });
+  $('#mxGo').onclick=()=>{
+    if(locked)return;locked=true;let good=0;
+    rows.forEach((r,i)=>{
+      const tr=T.rows[i+1];let ok=true;
+      r[1].forEach((v,j)=>{const td=tr.cells[j+1];if(sel[i][j]!==v)ok=false;if(v)td.classList.add('good');else if(sel[i][j])td.classList.add('miss')});
+      tr.cells[5].textContent=(ok?'Corect. ':'')+r[2];if(ok)good++;record('P3',i,ok);
+    });
+    $('#mxMsg').textContent='Rânduri corecte: '+good+' din '+rows.length+'. Cu verde sunt marcate tipurile admise, cu roșu – alegerea în plus.';
+  };
+})();
+
+/* ---------- 4. P4 ---------- */
+(function(){
+  const items=[
+    ['n div m','integer','div este împărțirea întreagă, ambii operanzi sunt integer.'],
+    ['n / m','real','Operația / dă întotdeauna real, chiar și pentru două numere întregi.'],
+    ['n + x','real','Amestecul de integer și real dă real.'],
+    ['p and q','boolean','and se aplică la boolean.'],
+    ['n > x','boolean','Compararea dă întotdeauna boolean.'],
+    ['c + 1','error','Nu se pot aduna char și un număr. Este nevoie de cod: ord(c) + 1.'],
+    ['odd(n)','boolean','odd verifică imparitatea unui număr întreg și returnează boolean.'],
+    ['n div x','error','div nu se aplică la real.']
+  ];
+  const chips=[...typeChips,{id:'error',label:'eroare',cls:'t-error'}];
+  chipQuiz($('#q-p4'),'P4',items.map(it=>({prompt:code(it[0]),answer:it[1],explain:()=>{const r=run(it[0]);return (r.err?'Compilatorul nu acceptă scrierea: '+esc(r.err):'Rezultat: '+code(fmt(r.val))+' ('+r.val.t+').')+' '+esc(it[2])}})),chips);
+})();
+
+/* ---------- 4. P5 ---------- */
+chipQuiz($('#q-p5'),'P5',[
+  {prompt:code('n := 3.7;'),answer:'bad',explain:'O valoare reală nu poate fi înscrisă în integer. Trebuie n := trunc(3.7) sau round(3.7).'},
+  {prompt:code('x := 5;'),answer:'ok',explain:'Întregul este compatibil cu real: x devine 5.0.'},
+  {prompt:code('k := 17 div 2;'),answer:'ok',explain:'div dă un număr întreg: k = 8.'},
+  {prompt:code('k := 17 / 2;'),answer:'bad',explain:'Operația / dă real (8.5), iar k este integer. Este nevoie de div sau de o variabilă reală.'},
+  {prompt:code("c := 'AB';"),answer:'bad',explain:'În char încape un singur simbol, iar aici sunt două.'},
+  {prompt:code('f := n > 10;'),answer:'ok',explain:'Compararea dă boolean, f este boolean.'},
+  {prompt:code('c := 65;'),answer:'bad',explain:"Un număr nu poate fi atribuit lui char. Trebuie c := chr(65) sau c := 'A'."},
+  {prompt:code("k := ord('A');"),answer:'ok',explain:'ord returnează un număr întreg: k = 65.'}
+],[{id:'ok',label:'corect'},{id:'bad',label:'eroare'}]);
+
+/* ---------- 4. P6 typed answers ---------- */
+(function(){
+  const items=[
+    ["ord('A')",'ord returnează codul simbolului.'],['chr(67)','chr este inversa lui ord: găsește simbolul după cod.'],
+    ["succ('m')",'Simbolul următor din tabelul de coduri.'],['pred(10)','Numărul întreg precedent.'],
+    ['ord(true)','Pentru boolean: false → 0, true → 1.'],["ord('a') - ord('A')",'Diferența dintre codurile literei mici și ale literei mari.'],
+    ['succ(false)','Valoarea boolean care urmează după false.'],["chr(ord('0') + 5)",'Codul cifrei 0 plus 5 dă codul simbolului \'5\'.']
+  ];
+  const root=$('#q-p6');
+  function same(exp,raw){
+    raw=raw.trim();if(!raw)return false;
+    if(exp.t==='integer')return /^[+-]?\d+$/.test(raw)&&Number(raw)===exp.v;
+    if(exp.t==='boolean')return raw.toLowerCase()===String(exp.v);
+    return raw===exp.v||raw==="'"+exp.v+"'";
+  }
+  items.forEach((it,idx)=>{
+    const row=el('div','qrow');
+    row.innerHTML='<div class="qnum">'+(idx+1)+'</div><div class="qbody"><div class="qprompt">Cu ce este egal '+code(it[0])+'?</div><div class="row" style="align-items:center"><input type="text" size="10" aria-label="Răspuns '+(idx+1)+'" autocomplete="off"><button class="btn ghost" type="button">Verifică</button></div><div class="qfb" hidden></div></div>';
+    const inp=$('input',row),btn=$('button',row),fb=$('.qfb',row);
+    const go=()=>{
+      if(row.dataset.done||!inp.value.trim())return;row.dataset.done='1';
+      const exp=evaluate(it[0]),ok=same(exp,inp.value);inp.disabled=true;btn.disabled=true;
+      fb.hidden=false;fb.className='qfb '+(ok?'ok':'bad');
+      fb.innerHTML='<b>'+(ok?'Corect.':'Nu chiar.')+'</b> Răspuns: '+code(fmt(exp))+'. '+esc(it[1]);record('P6',idx,ok);
+    };
+    btn.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});root.append(row);
+  });
+})();
+
+/* ---------- 4. P7 token builder ---------- */
+(function(){
+  const tasks=[
+    {text:'Declarați două variabile întregi a și b.',bank:['var','a','b',',',':','integer','real',';',':='],ok:[['var','a',',','b',':','integer',';'],['var','b',',','a',':','integer',';']],sample:'var a, b: integer;'},
+    {text:'Declarați variabila logică flag.',bank:['var','flag',':','boolean','bool','=',';','integer'],ok:[['var','flag',':','boolean',';']],sample:'var flag: boolean;'},
+    {text:'Declarați variabila reală x și variabila caracter c într-o singură secțiune var.',bank:['var','x','c',':',':','real','char',';',';','integer',','],ok:[['var','x',':','real',';','c',':','char',';'],['var','c',':','char',';','x',':','real',';']],sample:'var x: real; c: char;'}
+  ];
+  const root=$('#p7');
+  tasks.forEach((tk,idx)=>{
+    const box=el('div');box.style.cssText='padding-block:12px;border-top:'+(idx?'1px solid var(--line)':'0');
+    box.innerHTML='<p style="margin-bottom:6px"><b>'+(idx+1)+'.</b> '+esc(tk.text)+'</p><div class="chips bank"></div><div class="slot" aria-label="Scrierea dumneavoastră"></div><div class="row"><button class="btn ghost chk" type="button">Verifică</button><button class="btn ghost clr" type="button">Golește</button></div><div class="qfb" hidden></div>';
+    const bank=$('.bank',box),slot=$('.slot',box),fb=$('.qfb',box);let placed=[],done=false;
+    const tk_=tk.bank.map((t,i)=>({t,i,used:false}));
+    function paint(){
+      bank.innerHTML='';slot.innerHTML='';
+      tk_.forEach(o=>{const b=el('button','chip');b.type='button';b.textContent=o.t;b.disabled=o.used;if(o.used)b.style.opacity='.35';b.onclick=()=>{if(done)return;o.used=true;placed.push(o);paint()};bank.append(b)});
+      placed.forEach(o=>{const b=el('button','chip');b.type='button';b.textContent=o.t;b.onclick=()=>{if(done)return;o.used=false;placed=placed.filter(x=>x!==o);paint()};slot.append(b)});
+    }
+    $('.clr',box).onclick=()=>{if(done)return;tk_.forEach(o=>o.used=false);placed=[];paint()};
+    $('.chk',box).onclick=()=>{
+      if(done)return;const seq=placed.map(o=>o.t);const ok=tk.ok.some(a=>a.length===seq.length&&a.every((v,i)=>v===seq[i]));
+      done=true;fb.hidden=false;fb.className='qfb '+(ok?'ok':'bad');
+      fb.innerHTML='<b>'+(ok?'Corect.':'Nu chiar.')+'</b> Model: '+code(tk.sample);record('P7',idx,ok);
+    };
+    paint();root.append(box);
+  });
+})();
+
+/* ---------- 5. results ---------- */
+const REFL=['Pot explica ce este un tip de date','Deosebesc o constantă de o variabilă','Știu ce operații sunt admise pentru fiecare tip'];
+const HW=[
+  ['hw1','Sarcina 1. Scrieți 6 mărimi din viață (vârsta, înălțimea, nota, răspunsul „da/nu”, prima literă a numelui etc.). Pentru fiecare alegeți tipul și scrieți secțiunea <code>var</code> cu nume sugestive.'],
+  ['hw2','Sarcina 2. Determinați tipul rezultatului și valoarea: <code>17 mod 5</code>, <code>17 / 5</code>, <code>7 &gt; 3</code>, <code>succ(\'x\')</code>, <code>round(2.5)</code>, <code>ord(\'0\')</code>. Verificați-vă în laboratorul de expresii.'],
+  ['hw3','Sarcina 3. Găsiți greșelile și corectați-le: <code>var 2a: integer;</code> · <code>var r: real; r := 2,5;</code> · <code>var b: boolean; b := 1;</code> · <code>var s: char; s := \'AB\';</code>'],
+  ['hw4','Sarcina 4 ★. Scrieți-vă numele cu litere latine fără diacritice și aflați codul fiecărei litere (<code>ord</code>). Apoi scrieți expresia <code>chr(…)</code>, care returnează prima literă.'],
+  ['hw5','Sarcina 5 ★. Desenați diagrama sintactică pentru declararea unei constante: <code>const &lt;nume&gt; = &lt;valoare&gt; ;</code> și propuneți trei exemple.']
+];
+(function(){
+  const rl=$('#refl');
+  REFL.forEach((t,i)=>{
+    const d=el('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:8px;border-top:'+(i?'1px solid var(--line)':'0');
+    d.innerHTML='<span style="flex:1 1 260px">'+esc(t)+'</span>';
+    const g=el('div','chips');
+    ['sigur','cu indiciu','încă nu'].forEach(o=>{const b=el('button','chip');b.type='button';b.textContent=o;b.setAttribute('aria-pressed','false');b.onclick=()=>{S.refl[i]=o;[...g.children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));renderResult()};g.append(b)});
+    d.append(g);rl.append(d);
+  });
+  const ul=$('#hwList');
+  HW.forEach(([id,t])=>{const li=el('li');li.innerHTML='<label><input type="checkbox" id="'+id+'"><span>'+t+'</span></label>';$('input',li).onchange=e=>{S.hw[id]=e.target.checked;renderResult()};ul.append(li)});
+})();
+function renderResult(){
+  const T=totals(),tb=$('#resT');if(!tb)return;
+  tb.innerHTML='<tr><th>Sarcina</th><th>Puncte</th></tr>'+TASKS.map((t,i)=>'<tr><td>'+(i+1)+'. '+esc(t.title)+'</td><td>'+sc(t.k)+' / '+t.n+'</td></tr>').join('')+
+    '<tr><td><b>Partea obligatorie</b></td><td><b>'+T.cs+' / '+T.cm+'</b></td></tr><tr><td><b>Partea suplimentară ★</b></td><td><b>'+T.bs+' / '+T.bm+'</b></td></tr>';
+  $('#grade').textContent=T.grade===null?'—':T.grade;
+  const who=$('#who').value.trim();
+  const hwDone=HW.filter(([id])=>S.hw[id]).length;
+  const lines=['Lucrarea practică „Date și tipuri”, informatica, clasa a X-a','Elev: '+(who||'—'),''];
+  TASKS.forEach((t,i)=>lines.push((i+1)+'. '+t.title+': '+sc(t.k)+'/'+t.n));
+  lines.push('','Partea obligatorie: '+T.cs+'/'+T.cm+'; suplimentar ★: '+T.bs+'/'+T.bm,'Nota orientativă: '+(T.grade===null?'—':T.grade),'','Autoevaluare:');
+  REFL.forEach((t,i)=>lines.push('- '+t+': '+(S.refl[i]||'nemarcat')));
+  const hard=$('#hard').value.trim();if(hard)lines.push('Cel mai dificil: '+hard);
+  lines.push('','Tema pentru acasă îndeplinită: '+hwDone+' din '+HW.length);
+  $('#report').value=lines.join('\n');
+}
+$('#who').addEventListener('input',renderResult);$('#hard').addEventListener('input',renderResult);
+$('#copy').onclick=async()=>{
+  const r=$('#report'),m=$('#copyMsg');
+  try{await navigator.clipboard.writeText(r.value);m.textContent='Copiat.'}
+  catch(e){r.focus();r.select();m.textContent='Textul este selectat. Apăsați Ctrl+C.'}
+};
+$('#reset').onclick=()=>{if($('#reset').dataset.arm){location.reload();return}$('#reset').dataset.arm='1';$('#reset').textContent='Sigur? Apăsați încă o dată';setTimeout(()=>{$('#reset').dataset.arm='';$('#reset').textContent='Ia de la început'},4000)};
+
+/* ---------- boot ---------- */
+updateScores();
+const h=(location.hash||'').slice(1);
+go(STEPS.some(s=>s[0]===h)?h:'data',true);
+</script>
+
+</body></html>

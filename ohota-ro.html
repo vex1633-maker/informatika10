@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='ohota-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vânătoarea de buguri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Onest:wght@400;500;700&display=swap">
+<style>
+/* 
+   IDEA
+   PICTURE
+   COLOUR and TYPE: #c8ff2e; Unbounded + Onest
+   */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--card:light-dark(#f4f4f1,#1c1d22);--ink:light-dark(#121212,#f2f2ee);--mute:light-dark(#5b5b57,#a9a9a2);--line:light-dark(#dcdcd6,#33343b);--y:#c8ff2e;--yi:#121212;--b:light-dark(#2b3cff,#8f9bff);--ok:light-dark(#0a7a3d,#45d083);--bad:light-dark(#c8102e,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,52px);font-weight:800}h2{font-size:clamp(22px,3.4vw,30px);font-weight:700}h3{font-size:18px;font-weight:700}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+.yel{background:var(--y);color:var(--yi)}
+button,input{font:inherit;font-size:16px}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--yi);background:var(--yi);color:var(--y);font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:inherit;border-color:currentColor}
+.btn.blue{background:var(--b);border-color:var(--b);color:#fff}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input[type=password]{min-height:48px;width:100%;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.yel input{border-color:var(--yi);background:#fff;color:#121212}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero p{font-size:18px;max-width:34em}
+.fig{position:relative;aspect-ratio:16/10}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.crawl{animation:crawl 5s ease-in-out infinite alternate}
+@keyframes crawl{from{transform:translateX(0)}to{transform:translateX(150px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.join{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.join input{flex:1 1 220px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px}
+.rules div{border-top:3px solid var(--ink);padding-top:10px}.rules b{font-family:Unbounded;font-size:15px;display:block;margin-bottom:4px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(5vw,16px);background:var(--yi);color:#fff}
+.bar .n{font-family:Unbounded;font-weight:700;color:var(--y)}.bar .sp{flex:1}
+.stat{white-space:nowrap}.stat b{font-family:Unbounded;font-size:18px}
+.map{display:flex;align-items:center;gap:0;padding:18px max(5vw,16px) 22px;overflow-x:auto}
+.node{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--yi);background:var(--y);font-family:Unbounded;font-weight:700;font-size:15px;color:var(--yi)}
+.node.done{background:var(--yi);color:var(--y)}.node.cur{background:#fff;box-shadow:0 0 0 5px rgba(0,0,0,.18)}
+.wire{flex:1 0 18px;height:4px;background:repeating-linear-gradient(90deg,var(--yi) 0 8px,transparent 8px 14px)}.wire.done{background:var(--yi)}
+.quest{max-width:820px;margin:0 auto}
+.story{font-size:18px;border-left:4px solid var(--y);padding:4px 0 4px 16px;margin:16px 0 22px}
+.part{padding:16px 0;border-top:1px solid var(--line)}.part p{margin:0 0 10px;font-weight:500}
+.part.wrong p::after{content:" – mai verificați o dată";color:var(--bad);font-weight:700}
+.part.right p::after{content:" ✓";color:var(--ok);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{border-color:var(--b);background:var(--b);color:#fff}
+.chip.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:clamp(16px,2.6vw,20px);background:var(--card);padding:10px 14px;border-radius:10px;overflow-wrap:anywhere}
+pre.code{white-space:pre-wrap;margin:0 0 12px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.msg{min-height:1.5em;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.explain{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:16px}
+.ov{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:20px;background:rgba(200,16,46,.94);color:#fff}
+.ov.show{display:grid}.ov .box{max-width:520px;text-align:center}.ov h2{font-size:clamp(28px,6vw,44px);margin-bottom:12px}
+.ov .big{font-family:Unbounded;font-size:clamp(48px,12vw,84px);font-weight:800;line-height:1}
+.ov .btn{background:#fff;color:#c8102e;border-color:#fff;margin-top:20px}
+.final{text-align:center}.final .big{font-family:Unbounded;font-size:clamp(56px,14vw,110px);font-weight:800;line-height:1}
+.grid2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
+#qr{background:#fff;padding:14px;border-radius:14px;width:100%;aspect-ratio:1;display:grid;place-items:center}#qr img,#qr canvas{width:100%!important;height:auto!important}
+.timer{font-family:Unbounded;font-size:clamp(40px,8vw,72px);font-weight:800;line-height:1}
+.plan{list-style:none;padding:0;margin:0}.plan li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid currentColor}.plan b{white-space:nowrap}
+table.lb{width:100%;border-collapse:collapse}.lb th,.lb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.lb .r{text-align:right;white-space:nowrap}.lb .warn{color:var(--bad);font-weight:700}
+.key li{margin:4px 0}.small{font-size:14px;color:var(--mute)}
+.hide{display:none!important}
+textarea{display:block;width:100%;min-height:170px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,Menlo,monospace;resize:vertical;tab-size:2}
+textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.det{margin-top:8px;font-size:15px;font-weight:500;white-space:pre-wrap}.det.ok{color:var(--ok)}.det.bad{color:var(--bad)}
+#bLeft.low{color:#ff6b7d}
+.react{margin-top:18px;padding:16px 18px;border:2px dashed var(--line);border-radius:14px}.react.done{border-style:solid;border-color:var(--b)}
+.react h3{margin-bottom:10px}.rbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rb{position:relative;min-height:76px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;gap:2px;padding:8px 4px;font-size:14px;font-weight:500}
+.rb .e{font-size:30px;line-height:1}.rb.on{border-color:var(--b);background:var(--b);color:#fff}
+.fly{position:absolute;left:50%;top:10px;font-size:30px;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(-50%,-90px) scale(1.6);opacity:0}}
+@media(max-width:520px){.rbtns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rtab td{vertical-align:middle}.rbar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--card);min-width:120px}.rbar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scale{width:100%;border-collapse:collapse;font-size:15px}.scale th,.scale td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.scale th{font-weight:700}.scale tr.me td{background:var(--y);color:var(--yi);font-weight:700}
+.mark{display:inline-grid;place-items:center;min-width:1.6em;padding:0 .2em;border:4px solid var(--yi);border-radius:16px;margin-left:.15em}
+.wish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}.wish .btn{width:100%}.wish .btn.on{background:var(--b);border-color:var(--b);color:#fff}
+.jr input[type=checkbox]{width:24px;height:24px;accent-color:var(--b)}
+.scroll{overflow-x:auto}
+@media(max-width:720px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}.fig{order:-1}}
+</style>
+<style>h2:has(+#lbNote),#lbNote,#lbNote+.scroll{display:none}</style></head>
+<body>
+
+<!-- start -->
+<section id="vStart">
+  <div class="band yel">
+    <div class="wrap hero">
+      <div>
+        <h1>Vânătoarea de buguri</h1>
+        <p>În programe s-au strecurat gândaci. Parcurgeți 8 stații: învățați să scrieți expresii în Pascal, să le calculați după prioritatea operațiilor, să găsiți și să corectați erori, iar în final scrieți patru programe.</p>
+        <form class="join" id="fJoin">
+          <input type="text" id="iName" maxlength="40" placeholder="Numele și prenumele" autocomplete="off" required>
+          <button class="btn" type="submit">Începeți vânătoarea</button>
+        </form>
+        <p class="small" style="color:#3a3a36;margin-top:10px">Informatica, clasa a X-a · lecția „Programarea expresiilor. Elaborarea și depanarea programelor”</p>
+      </div>
+      <div class="fig" aria-label="Fereastră cu cod: o expresie în Pascal și un gândac roșu, bugul">
+        <svg viewBox="0 0 400 250">
+          <ellipse cx="200" cy="232" rx="180" ry="12" fill="#000" opacity=".1"/>
+          <rect x="20" y="20" width="360" height="200" rx="16" fill="#121212"/>
+          <rect x="20" y="20" width="360" height="34" rx="16" fill="#2a2a2a"/><rect x="20" y="38" width="360" height="16" fill="#2a2a2a"/>
+          <circle cx="42" cy="37" r="6" fill="#ff5f56"/><circle cx="62" cy="37" r="6" fill="#ffbd2e"/><circle cx="82" cy="37" r="6" fill="#27c93f"/>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="17" fill="#f2f2ee">
+            <text x="40" y="86" fill="#8f9bff">begin</text>
+            <text x="40" y="114">  m := a + b + c / 3;</text>
+            <text x="40" y="142">  writeln(m:0:2);</text>
+            <text x="40" y="170" fill="#8f9bff">end.</text>
+          </g>
+          <g class="crawl"><g transform="translate(40 196)">
+            <ellipse cx="14" cy="0" rx="14" ry="10" fill="#c8102e"/><circle cx="30" cy="-2" r="7" fill="#c8102e"/>
+            <path d="M4 -8 L-2 -16 M14 -10 L14 -18 M24 -8 L30 -16 M4 8 L-2 16 M14 10 L14 18 M24 8 L30 16" stroke="#c8102e" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="14" cy="-2" r="2.5" fill="#fff"/><circle cx="22" cy="-2" r="2.5" fill="#fff"/>
+          </g></g>
+          <text x="290" y="203" font-family="Onest,sans-serif" font-size="14" font-weight="700" fill="#c8ff2e">3 6 9 → 12.00 ?</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="band"><div class="wrap">
+    <h2>Regulile vânătorii</h2>
+    <div class="rules">
+      <div><b>8 stații</b>Până la 100 de puncte pentru o stație. Greșeală la verificare: −15. Indiciu: −10.</div>
+      <div><b>Nu părăsiți pagina</b>Dacă treceți la altă filă, la altă aplicație sau închideți pagina, primiți o penalizare: −10, −20, apoi −30 pentru fiecare ieșire, plus −1 pentru fiecare 5 secunde de absență.</div>
+      <div><b>Puncte → notă</b>800 de puncte = punctaj 20. Punctajul se transformă în notă de la 1 la 10. La sfârșit hotărâți singuri dacă doriți nota în catalog.</div>
+    </div>
+    <p class="small" style="margin-top:22px">Deschideți această pagină pe tot ecranul și nu treceți la altceva. Progresul se păstrează pe acest dispozitiv; reîncărcarea se consideră și ea ieșire. Stațiile 1–7 se rezolvă pe pagină; la stația 8 programele se scriu tot aici (manual, lipirea textului este interzisă) și se verifică aici (le puteți depana în prealabil în Free Pascal). Lecția durează 45 de minute: când timpul expiră, sarcinile se închid automat. <a href="#teacher" id="aTeach" class="hide">Panoul profesorului</a></p>
+  </div></div>
+</section>
+
+<!-- joc -->
+<section id="vGame" class="hide">
+  <div class="bar">
+    <span class="n" id="bName"></span><span class="sp"></span>
+    <span class="stat">Puncte <b id="bScore">0</b></span>
+    <span class="stat">Ieșiri <b id="bLeaves">0</b></span>
+    <span class="stat">Au rămas <b id="bLeft">45:00</b></span>
+    <span class="stat">Timp <b id="bTime">0:00</b></span>
+  </div>
+  <div class="yel"><div class="map" id="map"></div></div>
+  <div class="band"><div class="quest" id="quest"></div></div>
+</section>
+
+<!-- final -->
+<section id="vFinal" class="hide">
+  <div class="band yel"><div class="wrap final">
+    <h2 id="fName"></h2>
+    <p style="margin:10px 0 6px">Bugurile au fost prinse. Rezultatul:</p>
+    <div class="big" id="fScore"></div>
+    <p id="fGrade" style="font-family:Unbounded;font-weight:700;font-size:20px;margin:8px 0 0"></p>
+    <p id="fConv" style="font-size:20px;margin:14px 0 0"></p>
+  </div></div>
+  <div class="band"><div class="wrap" style="max-width:720px">
+    <div class="explain hide" id="fTime" style="margin:0 0 20px"><b>Timpul lecției a expirat.</b> Sarcinile s-au închis automat, stațiile neterminate nu se punctează. Alegeți mai jos dacă doriți notă și arătați codul profesorului.</div>
+    <h3>Doriți nota în catalog?</h3>
+    <p class="small" style="margin:4px 0 0">Decizia vă aparține. Dacă refuzați, lecția rămâne un antrenament și nota nu se pune.</p>
+    <div class="wish"><button class="btn alt" type="button" data-w="1">Da, doresc notă</button><button class="btn alt" type="button" data-w="0">Nu, este antrenament</button></div>
+    <h3>Arătați profesorului</h3>
+    <p id="fStats"></p>
+    <div class="code" id="fCode">Mai întâi alegeți mai sus dacă doriți notă</div>
+    <details style="margin-top:18px"><summary>Cum se transformă punctele în notă</summary><div class="scroll" id="fScale"></div></details>
+    <div class="explain"><b>Reflecție.</b> Răspundeți oral: ce greșeală ați făcut cel mai des: la prioritatea operațiilor, la tipul rezultatului sau la scrierea formulei? Cum o veți depista de acum înainte de a lansa programul?</div>
+    <div class="explain"><b>Tema pentru acasă.</b> Scrieți și depanați trei programe: aria trapezului S = (a + b) · h / 2; transformarea gradelor Celsius în Fahrenheit F = C · 9 / 5 + 32 (test: 100 → 212); cifra zecilor unui număr întreg. Pentru fiecare notați două seturi de date de test și rezultatul așteptat.</div>
+    <details style="margin-top:26px"><summary class="small">Pentru profesor: elev nou pe acest dispozitiv</summary>
+      <div class="row"><input type="password" id="iResetPin" placeholder="PIN-ul profesorului" style="max-width:200px"><button class="btn alt" id="bReset" type="button">Resetează</button><span class="msg bad" id="mReset"></span></div>
+    </details>
+  </div></div>
+</section>
+
+<!-- profesor -->
+<section id="vTeacher" class="hide">
+  <div class="band yel"><div class="wrap grid2">
+    <div>
+      <div id="qr"></div>
+      <input type="text" id="iLink" style="margin-top:12px" aria-label="Linkul pentru elevi">
+      <p class="small" style="color:#3a3a36">Dacă codul QR duce în altă parte, inserați aici linkul corect.</p>
+    </div>
+    <div>
+      <h1 style="font-size:clamp(28px,5vw,44px)">Scanați și începeți vânătoarea</h1>
+      <div class="row"><div class="timer" id="tTimer">45:00</div><button class="btn" id="bTimer" type="button">Începe lecția</button></div>
+      <p class="small" style="color:#3a3a36;margin:14px 0 0">Butonul „Începe lecția” pornește cronometrul pe tablă. Fiecare elev are propriile 45 de minute, din momentul în care a început vânătoarea.</p>
+      <ol class="plan" style="margin-top:12px">
+        <li><b>0–5 min</b><span>Conectare prin QR, regulile vânătorii. Întrebare: „Cât face 2 + 3 * 4 și de ce nu 20?”</span></li>
+        <li><b>5–40 min</b><span>Jocul: 8 stații în ritm propriu (stația 8: patru programe). Profesorul trece prin clasă și urmărește ieșirile.</span></li>
+        <li><b>40–45 min</b><span>Analiza celei mai dificile stații (după tabelul reacțiilor), verificarea codurilor, reflecția, tema pentru acasă. Pagina elevului se închide la 45 de minute după start.</span></li>
+      </ol>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <details style="margin-bottom:36px"><summary><b>Planul lecției (obiective și legătura cu proiectul)</b></summary>
+      <div class="explain">
+        <p><b>Data:</b> 09.12, ora 1 din 2 la tema „Programarea expresiilor. Elaborarea și depanarea programelor” (ora 2: 11.12). Unitatea de învățare 4: „Conceptul de acțiune. Instrucțiunile unui limbaj de programare de nivel înalt”.</p>
+        <p><b>Unități de competență:</b> elaborarea programelor cu utilizarea instrucțiunilor studiate; transpunerea algoritmilor în programe; testarea programelor și analiza rezultatelor.</p>
+        <p><b>Obiective.</b> La sfârșitul lecției elevul:</p>
+        <ol>
+          <li>scrie formule ca expresii Pascal (scriere liniară);</li>
+          <li>determină ordinea de calcul după prioritatea operațiilor și paranteze;</li>
+          <li>aplică div, mod, sqr, sqrt, abs, trunc, round;</li>
+          <li>scrie un program după schema „citire, calcul, afișare”;</li>
+          <li>găsește și corectează erori de sintaxă, de tip și logice;</li>
+          <li>compară rezultatul execuției cu calculul manual.</li>
+        </ol>
+        <p><b>Stații și obiective:</b> 1 – prioritatea (obiectivul 2); 2 – tipurile rezultatelor (3); 3 – scrierea formulelor (1); 4 – cifrele numărului, div și mod (3); 5 – timpul în secunde (3, 4); 6 – tipurile de erori (5, 6); 7 – corectarea și testele (5, 6); 8 – patru programe: aria cercului, secunde în ore, suma cifrelor, distanța dintre puncte (1–6).</p>
+        <p><b>Practica de după joc (ora 2, 11.12):</b> elevii scriu în Pascal programe după sarcinile de nivel A și B: aria cercului, secunde în ore, minute și secunde, suma cifrelor unui număr de trei cifre, distanța dintre puncte.</p>
+      </div>
+    </details>
+    <h2>Progresul clasei</h2>
+    <p class="small" id="lbNote">Conectare la tabelul comun…</p>
+    <div class="scroll"><table class="lb"><thead><tr><th>Elev</th><th class="r">Stația</th><th class="r">Puncte</th><th class="r">Punctaj</th><th class="r">Nota</th><th>În catalog</th><th class="r">Ieșiri</th><th class="r">În afara lecției</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+    <button class="btn alt hide" id="bClear" type="button" style="margin-top:14px">Golește tabelul</button>
+
+    <h2 style="margin-top:44px">Reacțiile clasei</h2>
+    <p class="small" id="rNote">Reacțiile se adună din codurile verificate (ultimele 8 cifre ale codului).</p>
+    <div class="legend" id="rLegend"></div>
+    <div class="scroll"><table class="lb rtab"><thead><tr><th>Stația</th><th class="r">🔥</th><th class="r">👍</th><th class="r">🤔</th><th class="r">😴</th><th style="width:40%">Starea de spirit</th></tr></thead><tbody id="rBody"></tbody></table></div>
+    <p id="rSum" style="font-weight:500"></p>
+
+    <h2 style="margin-top:44px">Verificarea codului elevului</h2>
+    <p class="small">Codul: puncte-ieșiri-decizie-control-reacții. Decizia 1: elevul dorește notă, 0: antrenament. Ultimele 8 cifre sunt reacțiile la stații (1 🔥, 2 👍, 3 🤔, 4 😴), ele pot fi omise. Codul depinde de nume, de aceea cifrele nu pot fi falsificate.</p>
+    <div class="row"><input type="text" id="vName" placeholder="Numele și prenumele, ca pe ecran" style="max-width:320px"><input type="text" id="vCode" placeholder="Codul, de exemplu 540-1-1-K7QZ-12134221" style="max-width:260px"><button class="btn blue" id="bVerify" type="button">Verifică</button></div>
+    <p class="msg" id="mVerify"></p>
+    <button class="btn hide" id="bAdd" type="button">Adaugă în registrul lecției</button>
+
+    <h2 style="margin-top:44px">Registrul lecției</h2>
+    <p class="small">Doar elevii care au cerut singuri notă. Se păstrează pe acest dispozitiv al profesorului.</p>
+    <div class="scroll"><table class="lb jr"><thead><tr><th>Elev</th><th class="r">Puncte</th><th class="r">Punctaj</th><th class="r">Nota</th><th class="r">Ieșiri</th><th>Pusă</th><th></th></tr></thead><tbody id="jBody"></tbody></table></div>
+    <div class="row"><button class="btn alt" id="bCopy" type="button">Copiază pentru catalog</button><span class="msg" id="mCopy"></span></div>
+
+    <h2 style="margin-top:44px">Scala de transformare</h2>
+    <p class="small">Punctaj = puncte × 20 / 800, cu rotunjire. Penalizările pentru ieșiri sunt deja scăzute din puncte.</p>
+    <div class="scroll" id="tScale"></div>
+
+    <h2 style="margin-top:44px">Cheia răspunsurilor</h2>
+    <div id="keyLock" class="row"><input type="password" id="iKeyPin" placeholder="PIN" style="max-width:200px"><button class="btn alt" id="bKey" type="button">Arată</button></div>
+    <ol class="key hide" id="keyList"></ol>
+  </div></div>
+</section>
+
+<div class="ov" id="ov" role="alertdialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="box">
+    <h2 id="ovT">Ați părăsit lecția!</h2>
+    <p id="ovWhy"></p>
+    <div class="big" id="ovPen"></div>
+    <p id="ovNext"></p>
+    <button class="btn" id="ovBtn" type="button">Înapoi la vânătoare</button>
+  </div>
+</div>
+
+<script src="../qr.js"></script><script>window.QRCode=function(el,o){const q=qrcode(0,"M");q.addData(o.text);q.make();el.innerHTML=q.createSvgTag({scalable:true})};QRCode.CorrectLevel={}</script>
+<script>
+{
+const PIN='1010', KEY='bug10-v1', SALT='bug-10-informatika';
+const LINK=location.href.split(/[?#]/)[0];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RX=[['🔥','Super','#ff6a00'],['👍','Clar','#1aa35a'],['🤔','Dificil','#2b3cff'],['😴','Plictisitor','#9a9a92']];
+const T3=['integer','real','eroare de compilare'];
+const ERR=['de sintaxă','de tip','logică'];
+const Q=[
+ {t:'Stația 1. Prioritatea operațiilor',s:'Primul gândac stă în calcule. Calculați expresiile Pascal așa cum o face calculatorul: mai întâi parantezele și funcțiile, apoi * / div mod, apoi + și −. Operațiile cu aceeași prioritate se execută de la stânga la dreapta.',
+  hint:'17 div 5 = 3, apoi 3 * 2 = 6, apoi 17 mod 5 = 2 și abia după aceea adunarea. Împărțirea / dă întotdeauna un număr real.',
+  ex:'17 div 5 * 2 + 17 mod 5 = 3 * 2 + 2 = 8. În 2 + 9 mod 4 * 3: 9 mod 4 = 1, 1 * 3 = 3, 2 + 3 = 5. 10 / 4 = 2.5 (operatorul / nu elimină partea fracționară). sqr(3) + abs(-4) = 9 + 4 = 13.',
+  parts:[
+   {q:'Cât face 17 div 5 * 2 + 17 mod 5 ?',type:'num',a:8,code:'17 div 5 * 2 + 17 mod 5'},
+   {q:'Cât face 2 + 9 mod 4 * 3 ?',type:'num',a:5,code:'2 + 9 mod 4 * 3'},
+   {q:'Cât face 10 / 4 ?',type:'num',a:2.5,code:'10 / 4'},
+   {q:'Cât face sqr(3) + abs(-4) ?',type:'num',a:13,code:'sqr(3) + abs(-4)'}]},
+ {t:'Stația 2. Tipurile rezultatelor',s:'Compilatorul este strict cu tipurile: rezultatul expresiei trebuie să se potrivească variabilei în care îl punem. Determinați tipul rezultatului.',
+  hint:'/ dă întotdeauna real, chiar dacă împărțirea este exactă. div și mod lucrează numai cu numere întregi. sqrt dă real. trunc elimină partea fracționară, round rotunjește.',
+  ex:'7 / 2 = 3.5, tipul real. 7 div 2 = 3, tipul integer. sqrt(16) = 4.0, tipul real (sqrt este întotdeauna real). trunc(-3.9) elimină partea fracționară și dă -3. De aceea c := n / 10 pentru c întreg este o eroare, iar c := n div 10 este corect.',
+  parts:[
+   {q:'Tipul rezultatului expresiei 7 / 2',o:T3,a:1,mono:1},
+   {q:'Tipul rezultatului expresiei 7 div 2',o:T3,a:0,mono:1},
+   {q:'Tipul rezultatului expresiei sqrt(16)',o:T3,a:1,mono:1},
+   {q:'Ce se întâmplă pentru n: integer; c: integer; ... c := n / 10 ?',o:T3,a:2,mono:1},
+   {q:'Cât face trunc(-3.9) ?',type:'num',a:-3}]},
+ {t:'Stația 3. Scrierea formulelor',s:'În Pascal nu există putere, fracție și nici semn de înmulțire „subînțeles”. Alegeți scrierea corectă a formulei.',
+  hint:'Înmulțirea se scrie numai cu semnul *. Pătratul: sqr(x), rădăcina: sqrt(x), modulul: abs(x). Numitorul format din mai mulți factori se ia în paranteze.',
+  ex:'x² + y² se scrie sqr(x) + sqr(y) (puterea ^ nu există în Pascal). Rădăcina din suma pătratelor: sqrt(sqr(a) + sqr(b)). Fracția a·b / (c·d) cere paranteze: fără ele a*b/c*d înseamnă (a·b / c) · d. Media a două numere: (a + b) / 2, altfel se împarte numai b. Modulul diferenței: abs(x - y).',
+  parts:[
+   {q:'x² + y²',o:['x^2 + y^2','sqr(x) + sqr(y)','2x + 2y'],a:1,mono:1},
+   {q:'√(a² + b²)',o:['sqrt(sqr(a) + sqr(b))','sqrt(sqr(a + b))','sqr(sqrt(a) + sqrt(b))'],a:0,mono:1},
+   {q:'a · b / (c · d)',o:['a * b / c * d','a * b / (c * d)','ab / cd'],a:1,mono:1},
+   {q:'(a + b) / 2 – media a două numere',o:['a + b / 2','(a + b) / 2','(a + b) \\ 2'],a:1,mono:1},
+   {q:'|x − y|',o:['abs(x - y)','abs x - y','|x - y|'],a:0,mono:1}]},
+ {t:'Stația 4. Cifrele numărului',s:'Operațiile div și mod sunt instrumentele cu care descompunem numărul în cifre. Lucrăm cu numărul n = 482.',
+  hint:'n mod 10 este restul împărțirii la 10, adică ultima cifră. n div 10 este numărul fără ultima cifră. Cifra zecilor se obține astfel: (n div 10) mod 10.',
+  ex:'482 div 100 = 4 (sute). 482 mod 10 = 2 (unități). 482 div 10 = 48, 48 mod 10 = 8 (zeci). Suma cifrelor: 4 + 8 + 2 = 14, adică n div 100 + n div 10 mod 10 + n mod 10. Operatorul / nu este potrivit aici: el dă real.',
+  parts:[
+   {q:'Cât face n div 100, dacă n = 482 ?',type:'num',a:4},
+   {q:'Cât face n mod 10, dacă n = 482 ?',type:'num',a:2},
+   {q:'Cât face n div 10 mod 10, dacă n = 482 ?',type:'num',a:8},
+   {q:'Care este suma cifrelor numărului 482, calculată cu expresia n div 100 + n div 10 mod 10 + n mod 10 ?',type:'num',a:14},
+   {q:'Cum obținem ultima cifră a numărului n ?',o:['n div 10','n mod 10','n / 10'],a:1,mono:1}]},
+ {t:'Stația 5. Secunde în ore',s:'Programul transformă t secunde în ore, minute și secunde. O oră are 3600 de secunde, un minut are 60. Exersați cu t = 3725 și t = 7384.',
+  hint:'Ore: t div 3600. Restul după ore: t mod 3600. Din rest, minutele: (t mod 3600) div 60. Secunde: t mod 60.',
+  ex:'3725: ore 3725 div 3600 = 1; restul 125, minute 125 div 60 = 2; secunde 3725 mod 60 = 5. În total 1 h 2 min 5 s. Pentru 7384, minute întregi: 7384 div 60 = 123 (123 · 60 = 7380, restul 4).',
+  parts:[
+   {q:'t = 3725. Câte ore: t div 3600 ?',type:'num',a:1,u:'h'},
+   {q:'t = 3725. Câte minute: t mod 3600 div 60 ?',type:'num',a:2,u:'min'},
+   {q:'t = 3725. Câte secunde: t mod 60 ?',type:'num',a:5,u:'s'},
+   {q:'t = 7384. Câte minute întregi: t div 60 ?',type:'num',a:123,u:'min'}]},
+ {t:'Stația 6. Tipuri de erori',s:'Trei programe funcționează greșit. Determinați felul erorii: de sintaxă (compilatorul nu înțelege scrierea), de tip (compilatorul semnalează că tipurile nu se potrivesc), logică (programul se lansează, dar calculează greșit).',
+  hint:'De sintaxă: un semn greșit sau lipsește „;”. De tip: punem o valoare real într-o variabilă integer. Logică: compilatorul tace, dar răspunsul este greșit; verificați pe date pentru care cunoașteți răspunsul.',
+  ex:'P1: în Pascal atribuirea se scrie :=, nu =, și lipsește „;”: eroare de sintaxă. P2: n / 10 dă real, iar c este întreg: eroare de tip, corectarea c := n div 10. P3: / are prioritate față de +, de aceea se împarte numai c: a + b + c / 3. Pentru 3, 6, 9 obținem 3 + 6 + 3 = 12, nu 6.',
+  parts:[
+   {q:'P1. Ce fel de eroare este?',code:'m = (a + b) / 2\nwriteln(m:0:1);',o:ERR,a:0},
+   {q:'P2. Ce fel de eroare este? (n, c – integer)',code:'c := n / 10;',o:ERR,a:1},
+   {q:'P3. Ce fel de eroare este? (a, b, c, m – real)',code:'m := a + b + c / 3;',o:ERR,a:2},
+   {q:'Ce afișează P3 pentru a = 3, b = 6, c = 9 ?',type:'num',a:12,code:'m := a + b + c / 3;'}]},
+ {t:'Stația 7. Corectați și verificați',s:'Ultimul hotar: reparați programele și găsiți testul care prinde gândacul. Un test bun este cel la care programul greșit dă un răspuns diferit de cel corect.',
+  hint:'Pentru P3 sunt necesare paranteze în jurul sumei. Testul 0 0 0 pentru P3 dă 0 și cu greșeală, și fără ea, de aceea nu observă gândacul.',
+  ex:'P1: m := (a + b) / 2; are și :=, și „;”. P2: c := n div 10; P3: m := (a + b + c) / 3; (div nu se aplică la real). Testul 0 0 0 nu prinde eroarea din P3: 0 + 0 + 0 / 3 = 0, exact cât trebuie. Testele 3 6 9 (obținem 12, așteptăm 6) și 1 1 1 (obținem 2.33, așteptăm 1) o prind. Compilatorul nu observă niciodată o eroare logică: ea se găsește numai prin teste.',
+  parts:[
+   {q:'Corectați P1',o:['m := (a + b) / 2;','m := (a + b) / 2','m = (a + b) / 2;'],a:0,mono:1},
+   {q:'Corectați P2',o:['c := n div 10;','c := n mod 10 / 10;','c := trunc(n) / 10;'],a:0,mono:1},
+   {q:'Corectați P3',o:['m := (a + b + c) / 3;','m := a + b + c / 3;','m := (a + b + c) div 3;'],a:0,mono:1},
+   {q:'Care test NU depistează eroarea din m := a + b + c / 3 ?',o:['3 6 9','0 0 0','1 1 1'],a:1,mono:1},
+   {q:'Ce eroare nu o observă deloc compilatorul?',o:['de sintaxă','logică','de tip'],a:1}]},
+ {t:'Stația 8. Scrieți patru programe',s:'Finalul: programele le scrieți voi și trebuie să le tastați singuri, lipirea textului este interzisă. În fiecare fereastră există un șablon. Apăsați „Rulează testele”: pagina execută programul pe câteva seturi de date și arată ce s-a obținut. Rularea este gratuită, penalizarea −15 se aplică numai pentru „Verifică” nereușit la întreaga stație. Se înțeleg: var cu tipurile integer și real, readln, write, writeln, :=, expresii, sqr, sqrt, abs, trunc, round și pi.',
+  hint:'Schema fiecărui program: citirea (readln), calculul (:=), afișarea (writeln). Declarați toate variabilele în var, puneți „;” după fiecare instrucțiune, în afară de ultima dinainte de end. Afișați numărul cu writeln, de exemplu writeln(s:0:2).',
+  ex:'1: s := pi * sqr(r). 2: h := t div 3600; m := t mod 3600 div 60; s := t mod 60. 3: s := n div 100 + n div 10 mod 10 + n mod 10. 4: d := sqrt(sqr(x2 - x1) + sqr(y2 - y1)). Toate programele au aceeași schemă: citire, calcul printr-o expresie, afișare. Verificarea pe câteva teste cu răspuns cunoscut dinainte prinde erorile logice pe care compilatorul nu le observă.',
+  parts:[
+   {type:'code',q:'Programul 1. Aria cercului. Citiți raza r (număr real), afișați aria S = π · r².',tpl:'program Cerc;\nvar \nbegin\n  \nend.',
+    tests:[{in:'2',out:[12.566]},{in:'1',out:[3.1416]},{in:'0.5',out:[0.7854]}],
+    sol:'program Cerc; var r, s: real; begin readln(r); s := pi * sqr(r); writeln(s:0:2); end.'},
+   {type:'code',q:'Programul 2. Timpul. Citiți numărul întreg de secunde t, afișați orele, minutele și secundele (trei numere cu writeln).',tpl:'program Timp;\nvar \nbegin\n  \nend.',
+    tests:[{in:'3725',out:[1,2,5]},{in:'59',out:[0,0,59]},{in:'7384',out:[2,3,4]}],
+    sol:"program Timp; var t, h, m, s: integer; begin readln(t); h := t div 3600; m := t mod 3600 div 60; s := t mod 60; writeln(h, ' ', m, ' ', s); end."},
+   {type:'code',q:'Programul 3. Suma cifrelor. Citiți un număr n de trei cifre, afișați suma cifrelor lui.',tpl:'program Cifre;\nvar \nbegin\n  \nend.',
+    tests:[{in:'482',out:[14]},{in:'100',out:[1]},{in:'999',out:[27]}],
+    sol:'program Cifre; var n, s: integer; begin readln(n); s := n div 100 + n div 10 mod 10 + n mod 10; writeln(s); end.'},
+   {type:'code',q:'Programul 4. Distanța. Citiți x1, y1, x2, y2 (reale), afișați distanța dintre puncte.',tpl:'program Distanta;\nvar \nbegin\n  \nend.',
+    tests:[{in:'0 0 3 4',out:[5]},{in:'1 1 4 5',out:[5]},{in:'2 3 2 7',out:[4]}],
+    sol:'program Distanta; var x1, y1, x2, y2, d: real; begin readln(x1, y1, x2, y2); d := sqrt(sqr(x2 - x1) + sqr(y2 - y1)); writeln(d:0:2); end.'}]}
+];
+
+/*PASCAL-START*/
+function runPascal(src,inp){
+  try{
+    const E=m=>{throw new Error(m)};
+    const s0=String(src).replace(/\{[^}]*\}/g,' ').replace(/\(\*[\s\S]*?\*\)/g,' ').replace(/\/\/[^\n]*/g,' ');
+    const toks=[];const re=/\s*(?:(\d+(?:\.\d+)?(?:e[+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|'((?:[^']|'')*)'|(:=|<=|>=|<>|[-+*\/(),;:.=<>]))/iy;
+    let pos=0;
+    for(;;){re.lastIndex=pos;const m=re.exec(s0);
+      if(!m){if(/^\s*$/.test(s0.slice(pos)))break;E('Eroare de sintaxă: caracter nepermis „'+s0.slice(pos).trim()[0]+'”')}
+      pos=re.lastIndex;
+      if(m[1]!==undefined)toks.push({k:'num',v:m[1]});
+      else if(m[2]!==undefined)toks.push({k:'id',v:m[2].toLowerCase()});
+      else if(m[3]!==undefined)toks.push({k:'str',v:m[3].replace(/''/g,"'")});
+      else toks.push({k:'sy',v:m[4]});
+    }
+    let p=0;const pk=()=>toks[p],nx=()=>toks[p++];
+    const isId=(t,w)=>!!t&&t.k==='id'&&t.v===w,isSy=(t,w)=>!!t&&t.k==='sy'&&t.v===w;
+    const want=w=>{const t=nx();if(!isSy(t,w))E('Eroare de sintaxă: se aștepta „'+w+'”'+(t?' înainte de „'+t.v+'”':' la sfârșitul programului'))};
+    const wantId=w=>{const t=nx();if(!isId(t,w))E('Eroare de sintaxă: se aștepta „'+w+'”'+(t?', s-a găsit „'+t.v+'”':''))};
+    const TY={integer:'i',longint:'i',byte:'i',word:'i',shortint:'i',smallint:'i',int64:'i',real:'r',double:'r',single:'r',extended:'r'};
+    const vars=Object.create(null),val=Object.create(null),nums=[];
+    const ins=String(inp).trim().split(/\s+/).filter(Boolean);let ip=0;
+    if(isId(pk(),'program')){nx();const t=nx();if(!t||t.k!=='id')E('Eroare de sintaxă în antetul program');want(';')}
+    if(isId(pk(),'var')){nx();
+      while(pk()&&!isId(pk(),'begin')){
+        const names=[];
+        for(;;){const t=nx();if(!t||t.k!=='id')E('Eroare de sintaxă în secțiunea var');names.push(t.v);if(isSy(pk(),','))nx();else break}
+        want(':');const ty=nx();if(!ty||!TY[ty.v])E('Tip necunoscut „'+(ty?ty.v:'')+'”: folosiți integer sau real');
+        want(';');for(const n of names){vars[n]=TY[ty.v];val[n]=0}
+      }}
+    wantId('begin');
+    const bin=(a,o,b)=>{
+      if(o==='/'){if(b.v===0)E('Împărțire la zero');return{v:a.v/b.v,t:'r'}}
+      if(o==='div'||o==='mod'){if(a.t!=='i'||b.t!=='i')E('Eroare de tip: div și mod se aplică numai numerelor întregi');if(b.v===0)E('Împărțire la zero');return{v:o==='div'?Math.trunc(a.v/b.v):a.v%b.v,t:'i'}}
+      const t=(a.t==='i'&&b.t==='i')?'i':'r';return{v:o==='+'?a.v+b.v:o==='-'?a.v-b.v:a.v*b.v,t}};
+    function fac(){const t=nx();if(!t)E('Eroare de sintaxă: expresia este întreruptă');
+      if(t.k==='num')return{v:parseFloat(t.v),t:/[.e]/i.test(t.v)?'r':'i'};
+      if(t.k==='sy'){if(t.v==='('){const e=expr();want(')');return e}
+        if(t.v==='-'){const e=fac();return{v:-e.v,t:e.t}}
+        if(t.v==='+')return fac();
+        E('Eroare de sintaxă: caracter neașteptat „'+t.v+'”')}
+      if(t.k==='str')E('Un șir nu poate fi folosit în calcul');
+      const n=t.v;
+      if(n==='sqr'||n==='sqrt'||n==='abs'||n==='trunc'||n==='round'){
+        if(!isSy(pk(),'('))E('După '+n+' sunt necesare paranteze: '+n+'(...)');nx();const e=expr();want(')');
+        if(n==='sqr')return{v:e.v*e.v,t:e.t};
+        if(n==='abs')return{v:Math.abs(e.v),t:e.t};
+        if(n==='sqrt'){if(e.v<0)E('sqrt dintr-un număr negativ');return{v:Math.sqrt(e.v),t:'r'}}
+        if(n==='trunc')return{v:Math.trunc(e.v),t:'i'};
+        return{v:Math.sign(e.v)*Math.round(Math.abs(e.v)),t:'i'}}
+      if(n==='pi')return{v:Math.PI,t:'r'};
+      if(!(n in vars))E('Variabila „'+n+'” nu este declarată în secțiunea var');
+      return{v:val[n],t:vars[n]}}
+    function term(){let a=fac();for(;;){const t=pk();if(isSy(t,'*')||isSy(t,'/')||isId(t,'div')||isId(t,'mod')){nx();a=bin(a,t.v,fac())}else break}return a}
+    function expr(){let a=term();for(;;){const t=pk();if(isSy(t,'+')||isSy(t,'-')){nx();a=bin(a,t.v,term())}else break}return a}
+    function stmt(){const t=pk();if(!t||isSy(t,';')||isId(t,'end'))return;
+      if(isId(t,'begin')){nx();block();wantId('end');return}
+      if(t.k!=='id')E('Eroare de sintaxă: element neașteptat „'+t.v+'”');
+      nx();
+      if(t.v==='readln'||t.v==='read'){
+        if(isSy(pk(),'(')){nx();
+          for(;;){const v=nx();if(!v||v.k!=='id'||!(v.v in vars))E('În readln este necesară o variabilă declarată');
+            const tok=ins[ip++];if(tok===undefined)E('Nu ajung datele de intrare: un readln în plus');
+            if(vars[v.v]==='i'&&!/^[-+]?\d+$/.test(tok))E('În variabila întreagă „'+v.v+'” s-a introdus un număr care nu este întreg');
+            val[v.v]=parseFloat(tok);if(isSy(pk(),','))nx();else break}
+          want(')')}
+        return}
+      if(t.v==='write'||t.v==='writeln'){
+        if(isSy(pk(),'(')){nx();
+          if(!isSy(pk(),')'))for(;;){const a=pk();
+            if(a&&a.k==='str')nx();
+            else{const e=expr();if(isSy(pk(),':')){nx();nx();if(isSy(pk(),':')){nx();nx()}}nums.push(e.v)}
+            if(isSy(pk(),','))nx();else break}
+          want(')')}
+        return}
+      if(!(t.v in vars))E('Instrucțiune necunoscută sau variabilă nedeclarată „'+t.v+'”');
+      const o=nx();
+      if(isSy(o,'='))E('Eroare de sintaxă: atribuirea se scrie „:=”, nu „=”');
+      if(!isSy(o,':='))E('Eroare de sintaxă: după „'+t.v+'” se aștepta „:=”');
+      const e=expr();
+      if(vars[t.v]==='i'&&e.t==='r')E('Eroare de tip: o valoare real nu poate fi atribuită variabilei întregi „'+t.v+'” (folosiți div, trunc sau round)');
+      val[t.v]=e.v}
+    function block(){for(;;){stmt();const t=pk();if(isSy(t,';')){nx();continue}if(!t||isId(t,'end'))break;E('Eroare de sintaxă: lipsește „;” înainte de „'+t.v+'”')}}
+    block();wantId('end');if(!isSy(pk(),'.'))E('Eroare de sintaxă: după end este necesar un punct');
+    return{nums};
+  }catch(e){return{err:e.message}}
+}
+function testProgram(p,code){
+  for(const t of p.tests){
+    const r=runPascal(code,t.in);
+    if(r.err)return{ok:false,msg:'Eroare: '+r.err};
+    const f=n=>String(Math.round(n*100)/100);
+    if(r.nums.length!==t.out.length||r.nums.some((v,i)=>!(Math.abs(v-t.out[i])<0.01)))
+      return{ok:false,msg:'Testul cu datele „'+t.in+'”: se aștepta '+t.out.map(f).join(' ')+', s-a obținut '+(r.nums.length?r.nums.map(f).join(' '):'nimic (este necesar writeln cu un număr)')};
+  }
+  return{ok:true,msg:'✓ Toate testele au trecut ('+p.tests.length+' din '+p.tests.length+')'};
+}
+/*PASCAL-END*/
+
+let S=load();
+function blank(){return{react:[],wish:null,name:'',qi:0,score:0,res:[],wrong:0,hint:false,leaves:0,away:0,pen:0,start:0,end:0,awayStart:0,pick:{},timeout:false}}
+function load(){try{const s=JSON.parse(pageStore.getItem(KEY));if(s&&typeof s==='object')return Object.assign(blank(),s)}catch(e){}return blank()}
+function save(){try{pageStore.setItem(KEY,JSON.stringify(S))}catch(e){}sync()}
+const active=()=>S.start&&!S.end&&location.hash!=='#teacher';
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function hash(str){let h=5381;for(const c of str)h=((h*33)^c.codePointAt(0))>>>0;return h.toString(36).toUpperCase().slice(-4).padStart(4,'0')}
+const norm=n=>n.trim().toLowerCase().replace(/\u0451/g,'\u0435').replace(/\s+/g,' ');
+const codeFor=(n,sc,lv,w)=>sc+'-'+lv+'-'+w+'-'+hash(norm(n)+'|'+sc+'|'+lv+'|'+w+'|'+SALT);
+const reactStr=()=>Q.map((_,i)=>S.react[i]||0).join('');
+const MAX=800;
+const SCALE=[[19,10],[17,9],[15,8],[13,7],[11,6],[9,5],[7,4],[5,3],[3,2],[0,1]];
+const balls=sc=>Math.round(Math.max(0,Math.min(MAX,sc))*20/MAX);
+const markOf=b=>SCALE.find(([m])=>b>=m)[1];
+function scaleHTML(b){return `<table class="scale"><thead><tr><th>Punctaj (din 20)</th><th>Puncte (din ${MAX})</th><th>Nota</th></tr></thead><tbody>`+
+  SCALE.map(([m,mk],i)=>{const hi=i?SCALE[i-1][0]-1:20,lo=Math.max(0,Math.ceil((m-.5)*MAX/20)),top=i?Math.ceil((hi+.5)*MAX/20)-1:MAX;
+  return `<tr class="${b!=null&&markOf(b)===mk?'me':''}"><td>${m===hi?m:m+'–'+hi}</td><td>${lo}–${top}</td><td>${mk}</td></tr>`}).join('')+'</tbody></table>'}
+
+function show(v){for(const id of ['vStart','vGame','vFinal','vTeacher'])$(id).classList.toggle('hide',id!==v);scrollTo(0,0)}
+function route(){
+  if(location.hash==='#teacher'){show('vTeacher');teacher();return}
+  if(S.end)final();else if(S.start)game();else show('vStart');
+}
+
+/* */
+$('fJoin').addEventListener('submit',e=>{e.preventDefault();const n=$('iName').value.trim();if(n.length<3)return;
+  S=blank();S.name=n;S.start=Date.now();save();
+  try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
+  game()});
+function game(){show('vGame');$('bName').textContent=S.name;renderMap();renderQuest();stats();chkTime()}
+const LESSON=45*60*1000;let lessonStart=0;
+function deadline(){const v=lessonStart&&Math.abs(lessonStart-S.start)<LESSON;return (v?lessonStart:S.start)+LESSON}
+function chkTime(){if(S.start&&!S.end&&location.hash!=='#teacher'&&deadline()-Date.now()<=0)timeUp()}
+function timeUp(){S.end=Math.min(Date.now(),deadline());S.timeout=true;gone=0;save();$('ov').classList.remove('show');
+  try{document.exitFullscreen?.().catch(()=>{})}catch(e){}final();try{window.close()}catch(e){}}
+function stats(){$('bScore').textContent=Math.max(0,S.score-S.pen);$('bLeaves').textContent=S.leaves;
+  const left=Math.max(0,Math.ceil((deadline()-Date.now())/1000)),bl=$('bLeft');bl.textContent=fmt(left);bl.classList.toggle('low',left<=300);
+  const t=Math.floor(((S.end||Date.now())-S.start)/1000);$('bTime').textContent=fmt(Math.max(0,t))}
+function renderMap(){$('map').innerHTML=Q.map((q,i)=>(i?`<span class="wire ${i<=S.qi?'done':''}"></span>`:'')+`<span class="node ${i<S.qi?'done':i===S.qi?'cur':''}" title="${esc(q.t)}">${i+1}</span>`).join('')}
+function renderQuest(){
+  const q=Q[S.qi];
+  let h=`<h2>${esc(q.t)}</h2><p class="story">${esc(q.s)}</p>`;
+  h+=q.parts.map((p,i)=>{const k=S.qi+'_'+i,v=S.pick[k],cd=p.code?`<pre class="code">${esc(p.code)}</pre>`:'';
+    if(p.type==='code')return `<div class="part" data-i="${i}"><p>${esc(p.q)}</p><textarea data-k="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Codul programului ${i+1}">${esc(v==null?p.tpl:v)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn alt" data-run="${i}">Rulează testele</button></div><div class="det" id="det${i}"></div></div>`;
+    if(p.type)return `<div class="part" data-i="${i}"><p>${esc(p.q)}</p>${cd}<div class="row" style="margin:0"><input type="${p.type==='num'?'number':'text'}" inputmode="${p.type==='num'?'decimal':'text'}" step="any" data-k="${k}" value="${v==null?'':esc(v)}" style="max-width:240px" autocomplete="off">${p.u?`<span>${esc(p.u)}</span>`:''}</div></div>`;
+    return `<div class="part" data-i="${i}"><p>${esc(p.q)}</p>${cd}<div class="chips">${p.o.map((o,j)=>`<button type="button" class="chip ${p.mono?'mono':''} ${v===j?'on':''}" data-k="${k}" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`}).join('');
+  h+=`<div class="row"><button class="btn blue" id="bCheck" type="button">Verifică</button><button class="btn alt" id="bHint" type="button" ${S.hint?'disabled':''}>Indiciu −10</button><span class="msg" id="mQ"></span></div><div id="hintBox">${S.hint?`<div class="explain"><b>Indiciu.</b> ${esc(q.hint)}</div>`:''}</div><div id="exBox"></div>`;
+  $('quest').innerHTML=h;
+  if(S.res[S.qi]!=null)solved(false);
+}
+function solved(fresh){const q=Q[S.qi];
+  if(!fresh){const m=$('mQ');m.className='msg ok';m.textContent=`Stație trecută: +${S.res[S.qi]}`;q.parts.forEach((p,i)=>document.querySelector(`.part[data-i="${i}"]`).className='part right')}
+  $('bCheck').disabled=true;$('bHint').disabled=true;
+  for(const x of document.querySelectorAll('#quest .chip,#quest input,#quest textarea,#quest [data-run]'))x.disabled=true;
+  const r=S.react[S.qi]||0;
+  $('exBox').innerHTML=`<div class="explain"><b>Explicație.</b> ${esc(q.ex)}</div>
+  <div class="react ${r?'done':''}" id="react"><h3>Cum vi s-a părut această stație?</h3><div class="rbtns">${RX.map((x,i)=>`<button type="button" class="rb ${r===i+1?'on':''}" data-r="${i+1}" aria-pressed="${r===i+1}"><span class="e">${x[0]}</span>${x[1]}</button>`).join('')}</div>
+  <p class="small" id="rHint" style="margin:10px 0 0">${r?'Mulțumim! Reacția poate fi schimbată.':'Alegeți o reacție ca să treceți mai departe. Profesorul va vedea care stații au plăcut și care au fost dificile.'}</p></div>
+  <div class="row"><button class="btn" id="bNext" type="button" ${r?'':'disabled'}>${S.qi===Q.length-1?'Încheiați vânătoarea':'La stația următoare →'}</button></div>`;
+  if(fresh)$('react').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('quest').addEventListener('click',e=>{
+  const rn=e.target.closest('[data-run]');
+  if(rn){runPart(+rn.dataset.run);return}
+  const c=e.target.closest('.chip');
+  if(c){const k=c.dataset.k;S.pick[k]=+c.dataset.j;for(const x of c.parentNode.children)x.classList.toggle('on',x===c);c.closest('.part').className='part';save();return}
+  if(e.target.id==='bHint'&&!S.hint){S.hint=true;save();e.target.disabled=true;$('hintBox').innerHTML=`<div class="explain"><b>Indiciu.</b> ${esc(Q[S.qi].hint)}</div>`;return}
+  const rb=e.target.closest('.rb');
+  if(rb){const v=+rb.dataset.r;S.react[S.qi]=v;save();
+    for(const x of document.querySelectorAll('.rb')){x.classList.toggle('on',x===rb);x.setAttribute('aria-pressed',x===rb)}
+    const f=document.createElement('span');f.className='fly';f.textContent=RX[v-1][0];rb.appendChild(f);setTimeout(()=>f.remove(),1000);
+    $('react').classList.add('done');$('rHint').textContent='Mulțumim! Reacția poate fi schimbată.';$('bNext').disabled=false;return}
+  if(e.target.id==='bCheck')check();
+  if(e.target.id==='bNext'&&S.react[S.qi])next();
+});
+$('quest').addEventListener('input',e=>{if(e.target.dataset.k){S.pick[e.target.dataset.k]=e.target.value;e.target.closest('.part').className='part';save()}});
+/* */
+{const NOPASTE=['insertFromPaste','insertFromPasteAsQuotation','insertFromDrop','insertFromYank'];
+ const warn=t=>{const d=t.closest('.part')?.querySelector('.det');if(d){d.className='det bad';d.textContent='Lipirea este interzisă: tastați codul singuri.'}};
+ const q=$('quest');
+ q.addEventListener('paste',e=>{if(e.target.tagName==='TEXTAREA'){e.preventDefault();warn(e.target)}},true);
+ q.addEventListener('drop',e=>{if(e.target.tagName==='TEXTAREA'){e.preventDefault();warn(e.target)}},true);
+ q.addEventListener('dragover',e=>{if(e.target.tagName==='TEXTAREA')e.preventDefault()},true);
+ q.addEventListener('beforeinput',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;
+   if(NOPASTE.includes(e.inputType)){e.preventDefault();warn(t);return}
+   t.dataset.pv=t.value},true);
+ q.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;
+   const pv=t.dataset.pv;if(pv!==undefined&&t.value.length-pv.length>40){t.value=pv;warn(t)}},true);
+}
+function ok(p,v){if(v==null||v==='')return false;
+  if(p.type==='num')return Math.abs(parseFloat(String(v).replace(',','.'))-p.a)<1e-9;
+  if(p.type==='text')return norm(String(v)).replace(/[^\u0430-\u044fa-z]/g,'')===norm(p.a);
+  return v===p.a}
+function runPart(i){const p=Q[S.qi].parts[i],code=S.pick[S.qi+'_'+i]??p.tpl,r=testProgram(p,code),d=$('det'+i);
+  if(d){d.className='det '+(r.ok?'ok':'bad');d.textContent=r.msg}return r.ok}
+function check(){
+  const q=Q[S.qi];let bad=0,empty=0;
+  q.parts.forEach((p,i)=>{const v=p.type==='code'?(S.pick[S.qi+'_'+i]??p.tpl):S.pick[S.qi+'_'+i],el=document.querySelector(`.part[data-i="${i}"]`);
+    if(v==null||v===''){empty++;el.className='part';return}
+    const r=p.type==='code'?runPart(i):ok(p,v);el.className='part '+(r?'right':'wrong');if(!r)bad++});
+  const m=$('mQ');
+  if(empty){m.className='msg bad';m.textContent='Răspundeți la toate întrebările stației';return}
+  if(bad){S.wrong++;save();m.className='msg bad';m.textContent=`Buguri în ${bad} răspuns${bad===1?'':'uri'}: −15`;stats();return}
+  const pts=Math.max(30,100-15*S.wrong-(S.hint?10:0));
+  S.score+=pts;S.res[S.qi]=pts;save();stats();
+  m.className='msg ok';m.textContent=`Stație trecută: +${pts}`;
+  solved(true);
+}
+function next(){S.wrong=0;S.hint=false;if(S.qi<Q.length-1){S.qi++;save();renderMap();renderQuest();scrollTo(0,0)}else{S.qi=Q.length;S.end=Date.now();save();final()}}
+function final(){show('vFinal');const sc=Math.max(0,S.score-S.pen);
+  $('fTime').classList.toggle('hide',!S.timeout);
+  $('fName').textContent=S.name;$('fScore').textContent=sc+' / 800';
+  const b=balls(sc),mk=markOf(b);
+  const g=mk>=9?'Depanator-șef':mk>=7?'Programator de încredere':mk>=5?'Depanator stagiar':'Trebuie repetată teoria';$('fGrade').textContent=g;
+  $('fConv').innerHTML=`${sc} puncte → punctaj <b>${b} din 20</b> → nota <span class="mark" style="font-family:Unbounded;font-weight:800;font-size:30px">${mk}</span>`;
+  $('fScale').innerHTML=scaleHTML(b);
+  for(const x of document.querySelectorAll('.wish .btn'))x.classList.toggle('on',S.wish!==null&&+x.dataset.w===S.wish);
+  $('fStats').textContent=`Stații: ${Q.map((_,i)=>(i+1)+': '+(S.res[i]||0)+(S.react[i]?' '+RX[S.react[i]-1][0]:'')).join(' · ')}. Ieșiri din lecție: ${S.leaves} (în afara paginii ${S.away} s, penalizare −${S.pen}). Timp: ${fmt(Math.round((S.end-S.start)/1000))}.`;
+  $('fCode').textContent=S.wish===null?'Mai întâi alegeți mai sus dacă doriți notă':codeFor(S.name,sc,S.leaves,S.wish)+'-'+reactStr()+(S.wish?'  · doresc notă':'  · antrenament')}
+document.querySelector('.wish').addEventListener('click',e=>{const x=e.target.closest('[data-w]');if(!x)return;S.wish=+x.dataset.w;save();final()});
+$('bReset').addEventListener('click',()=>{if($('iResetPin').value===PIN){S=blank();save();$('iName').value='';show('vStart')}else $('mReset').textContent='PIN greșit'});
+
+/* */
+let gone=0,blurT=0;
+function leave(){if(!active()||gone)return;gone=Date.now();S.awayStart=gone;save()}
+function back(){if(!gone)return;const sec=Math.round((Date.now()-gone)/1000);gone=0;S.awayStart=0;penalize(sec)}
+function penalize(sec){
+  S.leaves++;S.away+=sec;const base=S.leaves===1?10:S.leaves===2?20:30,extra=Math.min(30,Math.floor(sec/5)),p=base+extra;S.pen+=p;save();stats();
+  $('ovWhy').textContent=`${S.name}, ați părăsit lecția pentru ${sec} s. Este ieșirea nr. ${S.leaves} și profesorul o va vedea.`;
+  $('ovPen').textContent='−'+p;
+  $('ovNext').textContent=`Următoarea ieșire va costa cel puțin −${S.leaves===1?20:30}.`;
+  $('ov').classList.add('show');$('ovBtn').focus();
+  try{navigator.vibrate?.(300)}catch(e){}
+}
+$('ovBtn').addEventListener('click',()=>$('ov').classList.remove('show'));
+document.addEventListener('visibilitychange',()=>{document.hidden?leave():back()});
+addEventListener('blur',()=>{clearTimeout(blurT);if(active())blurT=setTimeout(()=>{if(!document.hasFocus())leave()},3000)});
+addEventListener('focus',()=>{clearTimeout(blurT);back()});
+addEventListener('pagehide',leave);
+if(active()&&S.awayStart){gone=S.awayStart;setTimeout(back,300)}
+setInterval(()=>{if(active()){stats();chkTime()}},1000);
+
+/* */
+let db=null,uid=null,busy=false,again=false,last='';
+async function sync(){
+  if(!db||!uid||!S.start||location.hash==='#teacher')return;
+  const sc=Math.max(0,S.score-S.pen),body={name:S.name.slice(0,40),station:Math.min(S.qi+1,Q.length),done:!!S.end,score:sc,leaves:S.leaves,away:S.away,react:reactStr(),wish:S.wish,code:S.end&&S.wish!==null?codeFor(S.name,sc,S.leaves,S.wish):''};
+  const j=JSON.stringify(body);if(j===last)return;
+  if(busy){again=true;return}busy=true;
+  try{await db.doc('players/'+uid).set(body);last=j}catch(e){if(e&&e.code==='invalid_argument')db=null}
+  busy=false;if(again){again=false;sync()}
+}
+
+/* */
+let tStart=0,tInt=0,unsub=null,qrDone='';
+async function setLesson(v){if(!db)return;try{await db.doc('lesson/state').set({start:v})}catch(e){}}
+function watchLesson(){try{db.collection('lesson').onSnapshot(snap=>{lessonStart=0;for(const d of snap.docs){const x=d.data()||{};if(+x.start>0)lessonStart=+x.start}},()=>{})}catch(e){}}
+function drawQR(){const url=$('iLink').value.trim();if(!url||url===qrDone)return;qrDone=url;$('qr').innerHTML='';
+  if(window.QRCode)new QRCode($('qr'),{text:url,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});else $('qr').textContent='Codul QR nu s-a încărcat, dictați linkul'}
+function teacher(){
+  if(!$('iLink').value){let u=LINK;try{u=pageStore.getItem(KEY+'-link')||LINK}catch(e){}$('iLink').value=u}
+  drawQR();$('tScale').innerHTML=scaleHTML(null);renderJ();renderR();
+  if(!$('keyList').innerHTML)$('keyList').innerHTML=Q.map(q=>`<li><b>${esc(q.t)}:</b> ${esc(q.parts.map(p=>p.type==='code'?p.sol:p.type?p.a+(p.u?' '+p.u:''):p.o[p.a]).join('; '))}</li>`).join('')+`<li>PIN pentru resetarea dispozitivului: ${PIN}</li>`;
+  if(db&&!unsub)listen();
+}
+$('iLink').addEventListener('change',()=>{try{pageStore.setItem(KEY+'-link',$('iLink').value.trim())}catch(e){}drawQR()});
+$('bTimer').addEventListener('click',()=>{if(tInt){clearInterval(tInt);tInt=0;$('bTimer').textContent='Începe lecția';$('tTimer').textContent='45:00';setLesson(0);return}
+  tStart=Date.now();setLesson(tStart);$('bTimer').textContent='Resetează';tInt=setInterval(()=>{const l=Math.max(0,2700-Math.floor((Date.now()-tStart)/1000));$('tTimer').textContent=fmt(l)},500)});
+let cand=null;
+$('bVerify').addEventListener('click',()=>{const c=$('vCode').value.trim().toUpperCase().replace(/\s+/g,''),m=c.match(/^(\d+)-(\d+)-([01])-([0-9A-Z]{4})(?:-([0-4]{8}))?$/),el=$('mVerify');
+  cand=null;$('bAdd').classList.add('hide');
+  if(!m){el.className='msg bad';el.textContent='Formatul codului: puncte-ieșiri-decizie-XXXX';return}
+  const n=$('vName').value.trim(),sc=+m[1],lv=+m[2],w=+m[3];
+  if(codeFor(n,sc,lv,w)!==m.slice(1,5).join('-')){el.className='msg bad';el.textContent='Codul nu corespunde numelui: verificați scrierea sau rezultatul a fost falsificat.';return}
+  const b=balls(sc),mk=markOf(b);el.className='msg ok';
+  el.textContent=`Cod autentic: ${sc} puncte → punctaj ${b} din 20 → nota ${mk}. Ieșiri din lecție: ${lv}. `+(w?'Elevul cere să i se pună notă.':'Elevul a ales antrenamentul, nota nu se pune.');
+  if(m[5]){const t=getR();t[norm(n)]=m[5];putR(t);el.textContent+=' Reacțiile au fost înregistrate.'}
+  if(w){cand={name:n,sc,lv,b,mk,set:false};$('bAdd').classList.remove('hide')}});
+let liveR={};
+function getR(){try{return JSON.parse(pageStore.getItem(KEY+'-react'))||{}}catch(e){return{}}}
+function putR(t){try{pageStore.setItem(KEY+'-react',JSON.stringify(t))}catch(e){}renderR()}
+function renderR(){
+  const all=Object.assign({},liveR,getR()),ppl=Object.values(all).filter(v=>/^[0-4]{8}$/.test(v));
+  $('rLegend').innerHTML=RX.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${x[1]}</span>`).join('');
+  let hard=-1,hv=0,best=-1,bv=0;
+  $('rBody').innerHTML=Q.map((q,i)=>{const c=[0,0,0,0];for(const v of ppl){const d=+v[i];if(d)c[d-1]++}const tot=c[0]+c[1]+c[2]+c[3];
+    if(tot){if(c[2]/tot>hv){hv=c[2]/tot;hard=i}if(c[0]/tot>bv){bv=c[0]/tot;best=i}}
+    return `<tr><td>${esc(q.t.replace(/^Stația \d+\. /,(i+1)+'. '))}</td>${c.map(n=>`<td class="r">${n}</td>`).join('')}<td><div class="rbar">${tot?c.map((n,k)=>`<span style="width:${n/tot*100}%;background:${RX[k][2]}" title="${RX[k][1]}: ${n}"></span>`).join(''):''}</div></td></tr>`}).join('');
+  $('rNote').textContent=ppl.length?`Au răspuns: ${ppl.length}.`:'Încă nu sunt reacții. Ele vor veni din codurile verificate (ultimele 8 cifre).';
+  $('rSum').textContent=ppl.length?[best>=0?`Cele mai multe 🔥: stația ${best+1}.`:'',hard>=0&&hv>0?`Cea mai dificilă: stația ${hard+1} (${Math.round(hv*100)}% 🤔), merită analizată cu clasa.`:''].join(' '):'';
+}
+function getJ(){try{return JSON.parse(pageStore.getItem(KEY+'-journal'))||[]}catch(e){return[]}}
+function putJ(j){try{pageStore.setItem(KEY+'-journal',JSON.stringify(j))}catch(e){}renderJ()}
+function renderJ(){const j=getJ(),tb=$('jBody');
+  tb.innerHTML=j.length?j.map((r,i)=>`<tr><td>${esc(r.name)}</td><td class="r">${+r.sc}</td><td class="r">${+r.b}</td><td class="r"><b>${+r.mk}</b></td><td class="r${r.lv?' warn':''}">${+r.lv}</td><td><input type="checkbox" data-i="${i}" ${r.set?'checked':''} aria-label="Pusă"></td><td><button class="btn alt" style="min-height:36px;padding:4px 12px" data-del="${i}" type="button">Elimină</button></td></tr>`).join(''):'<tr><td colspan="7" class="small">Încă nu este nimeni. Verificați mai sus codul elevului și apăsați „Adaugă în registrul lecției”.</td></tr>'}
+$('bAdd').addEventListener('click',()=>{if(!cand)return;const j=getJ().filter(r=>norm(r.name)!==norm(cand.name));j.push(cand);putJ(j);cand=null;$('bAdd').classList.add('hide');$('vName').value='';$('vCode').value='';$('mVerify').textContent=''});
+$('jBody').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const j=getJ();j[i].set=e.target.checked;putJ(j)});
+$('jBody').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;const j=getJ();j.splice(+i,1);putJ(j)});
+$('bCopy').addEventListener('click',async()=>{const t=getJ().map(r=>`${r.name}\t${r.b}\t${r.mk}`).join('\n');
+  try{await navigator.clipboard.writeText(t);$('mCopy').className='msg ok';$('mCopy').textContent='Copiat: numele, punctajul, nota'}catch(e){$('mCopy').className='msg bad';$('mCopy').textContent='Clipboardul nu este disponibil'}});
+$('bKey').addEventListener('click',()=>{if($('iKeyPin').value===PIN){$('keyList').classList.remove('hide');$('keyLock').classList.add('hide')}});
+function listen(){
+  if(unsub)return;
+  const note=$('lbNote');const tm=setTimeout(()=>{note.textContent='Tabelul comun nu este disponibil deocamdată, verificați codurile elevilor mai jos.'},10000);
+  unsub=db.collection('players').onSnapshot(snap=>{clearTimeout(tm);
+    const rows=snap.docs.map(d=>d.data()||{}).sort((a,b)=>(+b.score||0)-(+a.score||0));
+    liveR={};for(const r of rows)if(typeof r.react==='string'&&r.name)liveR[norm(String(r.name))]=r.react;renderR();
+    note.textContent=rows.length?`La vânătoare: ${rows.length}. Se actualizează singur.`:'Încă nu s-a conectat nimeni.';
+    const tb=$('lbBody');tb.textContent='';
+    for(const r of rows){const tr=document.createElement('tr');
+      [[String(r.name||'—'),''],[r.done?'final':String(+r.station||1)+' / 8','r'],[String(+r.score||0),'r'],[String(balls(+r.score||0)),'r'],[r.done?String(markOf(balls(+r.score||0))):'…','r'],[r.wish===1?'da':r.wish===0?'nu':'—',''],[String(+r.leaves||0),'r'+((+r.leaves||0)>0?' warn':'')],[(+r.away||0)+' s','r']].forEach(([t,c])=>{const td=document.createElement('td');td.textContent=t;td.className=c;tr.appendChild(td)});
+      tb.appendChild(tr)}
+  },()=>{clearTimeout(tm);note.textContent='Tabelul comun nu este disponibil, verificați codurile elevilor mai jos.'});
+}
+$('bClear').addEventListener('click',async()=>{if(!db)return;const s=await db.collection('players').get();for(const d of s.docs){try{await db.doc('players/'+d.id).delete()}catch(e){}}});
+
+addEventListener('hashchange',route);
+route();
+(async()=>{try{
+  const u=await kit.use('user');
+  if(u&&(await u.isOwner())){$('aTeach').classList.remove('hide');$('bClear').classList.remove('hide')}
+  db=await kit.use('db');uid=u?await u.id():null;if(db&&location.hash!=='#teacher')watchLesson();
+  if(db){if(location.hash==='#teacher')listen();else sync()}
+  else $('lbNote').textContent='Tabelul comun nu este disponibil în această previzualizare, verificați codurile elevilor mai jos.';
+}catch(e){$('lbNote').textContent='Tabelul comun nu este disponibil, verificați codurile elevilor mai jos.'}})();
+}
+</script>
+</body>
+</html>

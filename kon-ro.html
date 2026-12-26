@@ -1,0 +1,948 @@
+<!doctype html><html lang="ro"><head><meta charset=utf8><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='kon-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(min-width:1300px){body{zoom:1.2}}@media(min-width:1700px){body{zoom:1.45}}</style></head><body>
+<title>Constante, tipuri, variabile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column of lesson stages; a sticky stage bar on top; const/type/var each keep their own colour across the page */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunk:#e3e8ef; --ink:#14213d; --muted:#566079; --line:#c8d0dc;
+  --accent:#e9a514; --accent-ink:#3a2700; --accent-soft:#fbefd0;
+  --c-const:#16707a; --c-const-soft:#d9eef0;
+  --c-type:#6f46b0; --c-type-soft:#ebe3f7;
+  --c-var:#b8432b; --c-var-soft:#f8e2dc;
+  --ok:#23784a; --ok-soft:#dcf1e4; --err:#b3261e; --err-soft:#fbe0de;
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141d; --surface:#171e2a; --sunk:#111721; --ink:#e5eaf2; --muted:#98a3b7; --line:#2b3545;
+  --accent:#f1b431; --accent-ink:#2a1c00; --accent-soft:#3a2f16;
+  --c-const:#55b7c1; --c-const-soft:#163236;
+  --c-type:#ac8ae2; --c-type-soft:#2a2240;
+  --c-var:#ef7c61; --c-var-soft:#3a1f19;
+  --ok:#5cc58c; --ok-soft:#173525; --err:#ff7d74; --err-soft:#3d1a18;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f141d; --surface:#171e2a; --sunk:#111721; --ink:#e5eaf2; --muted:#98a3b7; --line:#2b3545;
+  --accent:#f1b431; --accent-ink:#2a1c00; --accent-soft:#3a2f16;
+  --c-const:#55b7c1; --c-const-soft:#163236;
+  --c-type:#ac8ae2; --c-type-soft:#2a2240;
+  --c-var:#ef7c61; --c-var-soft:#3a1f19;
+  --ok:#5cc58c; --ok-soft:#173525; --err:#ff7d74; --err-soft:#3d1a18;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:920px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.3rem,3vw,1.75rem);font-weight:700}
+h3{font-size:1.05rem;font-weight:500}
+p{margin:0;max-width:66ch}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+.kc{color:var(--c-const);font-weight:600}.kt{color:var(--c-type);font-weight:600}.kv{color:var(--c-var);font-weight:600}
+.kw{font-weight:600}
+.str{color:var(--ok)}
+.cm{color:var(--muted);font-style:italic}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1.5px solid var(--ink);background:var(--surface);border-radius:999px;padding:.45rem 1rem;font-weight:600;font-size:.95rem}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.small{padding:.25rem .7rem;font-size:.85rem}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.stages::-webkit-scrollbar{display:none}
+.stages a{flex:none;text-decoration:none;color:var(--muted);font-size:.82rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.stages a b{font-family:var(--f-mono);font-weight:600;margin-right:4px;color:var(--ink)}
+.stages a.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.stages a.on b{color:var(--accent)}
+.score{flex:none;font-family:var(--f-mono);font-size:.85rem;background:var(--accent-soft);border:1px solid var(--accent);padding:.3rem .7rem;border-radius:999px;font-variant-numeric:tabular-nums}
+.tbtn{flex:none;font-size:.82rem;border:1px dashed var(--muted);background:none;border-radius:999px;padding:.3rem .7rem}
+body.teacher .tbtn{background:var(--ink);color:var(--surface);border-style:solid}
+
+/* hero */
+.hero{padding-block:44px 28px;display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center}
+.hero > *{min-width:0}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.hero p.lead{margin-top:16px;font-size:1.08rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;padding:.2rem .65rem;border-radius:6px}
+.tag.c{background:var(--c-const-soft);color:var(--c-const)}
+.tag.t{background:var(--c-type-soft);color:var(--c-type)}
+.tag.v{background:var(--c-var-soft);color:var(--c-var)}
+.code{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;font-family:var(--f-mono);font-size:.86rem;line-height:1.7;overflow-x:auto;white-space:pre;margin:0}
+.hero .code{box-shadow:0 18px 40px -24px rgba(20,33,61,.45)}
+.code .sec{display:block;margin-left:-18px;padding-left:15px;border-left:3px solid transparent}
+.code .sec.c{border-color:var(--c-const)}.code .sec.t{border-color:var(--c-type)}.code .sec.v{border-color:var(--c-var)}
+
+details.plan{margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.plan summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details.plan .in{padding:0 16px 16px;display:grid;gap:12px}
+details.plan table{border-collapse:collapse;width:100%;font-size:.9rem}
+details.plan td,details.plan th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details.plan th{font-weight:600;color:var(--muted)}
+.tw{overflow-x:auto}
+
+/* stages */
+section.stage{padding-block:36px;border-top:1px solid var(--line);display:grid;gap:18px;scroll-margin-top:64px}
+.sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sh .num{font-family:var(--f-mono);font-weight:600;font-size:.85rem;color:var(--accent-ink);background:var(--accent);padding:.15rem .5rem;border-radius:5px}
+.sh .min{font-size:.85rem;color:var(--muted);margin-left:auto}
+.tnote{display:none;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-size:.92rem}
+.tnote b{font-weight:600}
+body.teacher .tnote{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 > *{min-width:0}
+.rule{display:grid;gap:8px}
+.rule h3{display:flex;align-items:center;gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.feedback{min-height:1.6em;font-size:.95rem}
+.feedback.ok{color:var(--ok)}.feedback.err{color:var(--err)}
+
+/* sort game */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:.45rem .8rem;font-size:.95rem;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+.chip.done{opacity:.35;pointer-events:none;text-decoration:line-through}
+.chip.mono{font-family:var(--f-mono)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bin{border:2px dashed var(--line);border-radius:var(--r);padding:14px;min-height:140px;display:flex;flex-direction:column;gap:8px;text-align:left;background:transparent}
+.bin:hover{border-style:solid}
+.bin.c{border-color:var(--c-const)}.bin.v{border-color:var(--c-var)}
+.bin .bt{font-family:var(--f-display);font-size:.95rem}
+.bin.c .bt{color:var(--c-const)}.bin.v .bt{color:var(--c-var)}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.placed{font-size:.85rem;padding:.2rem .55rem;border-radius:6px;background:var(--sunk)}
+
+/* structure */
+.struct{display:grid;gap:10px}
+.sblock{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px}
+.sblock > *{min-width:0}
+.sblock .k{font-family:var(--f-mono);font-weight:600;font-size:1rem}
+.sblock .d{font-size:.93rem;color:var(--muted)}
+.sblock .d code{color:var(--ink)}
+.sblock.c .k{color:var(--c-const)}.sblock.t .k{color:var(--c-type)}.sblock.v .k{color:var(--c-var)}
+.sblock.dim{opacity:.55}
+
+/* rail */
+.rail{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.rail svg{display:block}
+.rail .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+.rail .tm{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.rail .nt{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.rail .ar{fill:var(--ink)}
+.rail text{font-family:var(--f-mono);font-size:13px;fill:var(--ink)}
+.rail text.i{font-family:var(--f-body);font-style:italic;font-size:13.5px}
+.rail .cap{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+.bnf{font-family:var(--f-mono);font-size:.85rem;background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;line-height:1.7}
+
+/* quiz buttons */
+.qrow{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.qrow > *{min-width:0}
+.qrow .lit{font-family:var(--f-mono);font-size:1.05rem;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-family:var(--f-mono);font-size:.85rem;border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:.25rem .6rem}
+.opt:hover{border-color:var(--ink)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--err-soft);border-color:var(--err);color:var(--err);text-decoration:line-through}
+.qrow .why{grid-column:2;font-size:.88rem;color:var(--muted)}
+
+/* builders */
+.field{display:grid;gap:4px}
+.field label{font-size:.85rem;color:var(--muted);font-weight:500}
+input[type=text],textarea{font-family:var(--f-mono);font-size:.92rem;background:var(--sunk);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:.5rem .65rem;width:100%}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);outline:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row .field{flex:1;min-width:110px}
+.vals{display:flex;flex-wrap:wrap;gap:5px}
+.val{font-family:var(--f-mono);font-size:.8rem;border-radius:5px;padding:.15rem .45rem;background:var(--c-type-soft);color:var(--c-type);display:inline-flex;gap:5px}
+.val i{font-style:normal;opacity:.7}
+
+/* boxes game */
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.box{text-align:left;border:2px solid var(--c-var);background:var(--surface);border-radius:8px;padding:10px;display:grid;gap:4px;position:relative}
+.box .bn{font-family:var(--f-mono);font-weight:600;color:var(--c-var)}
+.box .bty{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.box .bv{font-family:var(--f-mono);font-size:.9rem;background:var(--sunk);border-radius:4px;padding:2px 6px;min-height:1.6em}
+.box.flash-ok{animation:fok .6s}
+.box.flash-err{animation:ferr .5s}
+@keyframes fok{0%{background:var(--ok-soft)}100%{background:var(--surface)}}
+@keyframes ferr{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lab > *{min-width:0;grid-template-columns:minmax(0,1fr)}
+textarea#lab-src{min-height:300px;resize:vertical;line-height:1.6;white-space:pre;overflow-x:auto}
+.status{border-radius:8px;padding:10px 12px;font-size:.93rem}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.err{background:var(--err-soft);color:var(--err)}
+.status .hint{display:block;color:var(--ink);margin-top:4px}
+.listing{font-family:var(--f-mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:8px 0;overflow-x:auto;max-height:220px;overflow-y:auto}
+.listing div{white-space:pre;padding:0 10px}
+.listing div span{display:inline-block;width:2.2em;color:var(--muted);user-select:none}
+.listing div.bad{background:var(--err-soft);color:var(--err)}
+.mem{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.mem h4{margin:0;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase}
+.mem .col{display:grid;gap:6px}
+.mitem{font-family:var(--f-mono);font-size:.82rem;border-radius:6px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.mitem b{font-weight:600}
+.mitem.c{background:var(--c-const-soft)}.mitem.c b{color:var(--c-const)}
+.mitem.t{background:var(--c-type-soft)}.mitem.t b{color:var(--c-type)}
+.mitem.v{background:var(--c-var-soft)}.mitem.v b{color:var(--c-var)}
+.mitem small{color:var(--muted);font-size:.78rem}
+.notes{font-size:.88rem;color:var(--muted);display:grid;gap:4px}
+
+/* find error */
+.fe{font-family:var(--f-mono);font-size:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.feline{display:grid;grid-template-columns:2.6em 1fr;width:100%;text-align:left;border:0;background:none;padding:5px 10px;border-top:1px solid var(--line);white-space:pre}
+.feline:first-child{border-top:0}
+.feline > *{min-width:0;overflow-x:auto}
+.feline .n{color:var(--muted)}
+.feline.hdr{cursor:default}
+.feline.mark{background:var(--accent-soft)}
+.feline.hit{background:var(--ok-soft)}
+.feline.miss{background:var(--err-soft)}
+.feline .ex{grid-column:2;font-family:var(--f-body);font-size:.85rem;white-space:normal;margin-top:3px}
+
+/* test */
+.q{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.q .qt{font-weight:600}
+.q .ans{display:grid;gap:6px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.q label:hover{border-color:var(--ink)}
+.q label.right{border-color:var(--ok);background:var(--ok-soft)}
+.q label.wrong{border-color:var(--err);background:var(--err-soft)}
+.q .ex{font-size:.88rem;color:var(--muted)}
+.result{font-family:var(--f-display);font-size:1.2rem}
+
+/* reflection */
+.refl{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rrow > *{min-width:0}
+.lights{display:flex;gap:6px;flex-wrap:wrap}
+.light{font-size:.82rem;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+.light.on.g{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.light.on.y{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.light.on.r{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+footer{padding-block:28px 48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+@media (max-width:760px){
+  .hero,.grid2,.lab{grid-template-columns:1fr}
+  .hero{padding-block:28px 20px}
+  .bins{grid-template-columns:1fr}
+  .sblock{grid-template-columns:1fr;gap:4px}
+  .qrow{grid-template-columns:1fr}
+  .qrow .why{grid-column:1}
+  .score{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<nav class="bar" aria-label="Etapele lecției">
+  <div class="wrap">
+    <div class="stages" id="stages">
+      <a href="#razminka"><b>1</b>Încălzire</a>
+      <a href="#struktura"><b>2</b>Structura</a>
+      <a href="#konstanty"><b>3</b>const</a>
+      <a href="#tipy"><b>4</b>type</a>
+      <a href="#peremennye"><b>5</b>var</a>
+      <a href="#laboratoriya"><b>6</b>Laborator</a>
+      <a href="#oshibki"><b>7</b>Găsiți greșeala</a>
+      <a href="#test"><b>8</b>Test</a>
+      <a href="#refleksiya"><b>9</b>Reflecție</a>
+    </div>
+    <span class="score" id="score" aria-live="polite">Puncte: 0</span>
+    <button class="tbtn" id="tbtn" aria-pressed="false">Profesorului</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Informatica · clasa a X-a · lecția 12</div>
+      <h1>Constante, tipuri și variabile</h1>
+      <p class="lead">Înainte de a începe să lucreze, programul trebuie să știe cu ce date are de-a face. Astăzi învățăm să le declarăm în limbajul Pascal: ce nu se schimbă niciodată, ce valori sunt admise și unde se păstrează ceea ce se schimbă.</p>
+      <div class="legend">
+        <span class="tag c">const: neschimbat</span>
+        <span class="tag t">type: mulțimea valorilor</span>
+        <span class="tag v">var: celulă de memorie</span>
+      </div>
+    </div>
+<pre class="code" aria-label="Exemplu de parte declarativă"><span class="kw">program</span> Journal;
+<span class="sec c"><span class="kc">const</span>
+  MaxMark = 10;
+  School  = <span class="str">'Liceul nr. 1'</span>;</span><span class="sec t"><span class="kt">type</span>
+  Mark = 1..MaxMark;
+  Day  = (Luni, Marti, Miercuri, Joi, Vineri);</span><span class="sec v"><span class="kv">var</span>
+  pupil   : string;
+  grade   : Mark;
+  today   : Day;
+  average : real;</span><span class="kw">begin</span>
+  <span class="cm">{ aici vor fi instrucțiunile }</span>
+<span class="kw">end</span>.</pre>
+  </header>
+
+  <details class="plan" id="plan">
+    <summary>Planul lecției pentru profesor: obiective, etape, timp</summary>
+    <div class="in">
+      <p><b>Modulul 3.</b> Conceptul de date. Tipuri de date simple. Lecția 12 din 34 (conform planului, 24.11). Lecția următoare, 01.12, este evaluarea sumativă, de aceea testul de la sfârșitul lecției servește drept pregătire pentru ea.</p>
+      <p><b>Obiective.</b> Elevul poate: să deosebească constantele de variabile; să scrie secțiunile <code>const</code>, <code>type</code>, <code>var</code> după diagrame sintactice și formule BNF; să determine tipul constantei după scrierea ei; să descrie tipuri enumerare și subdomeniu; să determine mulțimea valorilor unei variabile de un tip dat.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Etapa</th><th>Timp</th><th>Ce fac elevii</th></tr></thead>
+        <tbody>
+          <tr><td>1. Încălzire</td><td>5 min</td><td>Sortează mărimi din viață: constantă sau variabilă</td></tr>
+          <tr><td>2. Structura programului</td><td>3 min</td><td>Găsesc locul secțiunilor de declarare în program</td></tr>
+          <tr><td>3. Declararea constantelor</td><td>7 min</td><td>Diagrama și BNF, determină tipul constantei după scriere</td></tr>
+          <tr><td>4. Declararea tipurilor</td><td>7 min</td><td>Construiesc o enumerare și un subdomeniu</td></tr>
+          <tr><td>5. Declararea variabilelor</td><td>6 min</td><td>Așază valorile în „cutiile” variabilelor</td></tr>
+          <tr><td>6. Laborator</td><td>6 min</td><td>Scriu propria parte declarativă, verificare cu mini-compilatorul</td></tr>
+          <tr><td>7. Găsiți greșeala</td><td>4 min</td><td>Caută greșeli în codul altcuiva</td></tr>
+          <tr><td>8. Test</td><td>5 min</td><td>9 întrebări, pregătire pentru evaluarea sumativă</td></tr>
+          <tr><td>9. Reflecție și temă</td><td>2 min</td><td>Autoevaluare „semafor”, tema pentru acasă</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Butonul „Profesorului” din bara de sus arată indicii pentru fiecare etapă: întrebări de discuție și greșeli tipice.</p>
+    </div>
+  </details>
+
+  <!-- 1 -->
+  <section class="stage" id="razminka">
+    <div class="sh"><span class="num">1</span><h2>Ce se schimbă și ce nu?</h2><span class="min">5 minute</span></div>
+    <p>Alegeți o cartelă, apoi apăsați pe coș. Constanta este o mărime a cărei valoare este cunoscută dinainte și nu se schimbă. Variabila poate primi valori diferite.</p>
+    <div class="tnote"><b>Întrebare pentru clasă:</b> „Numărul de elevi din clasă” este constantă sau variabilă? Răspunsul depinde de problemă: pentru un program de o zi este constantă, pentru catalogul unui an este variabilă. Este un bun prilej să spunem că alegerea îi aparține programatorului.</div>
+    <div class="chips" id="sort-chips"></div>
+    <div class="bins">
+      <button class="bin c" id="bin-c" type="button"><span class="bt">Constantă</span><span class="small muted">nu se schimbă în timpul lucrului programului</span><span class="items"></span></button>
+      <button class="bin v" id="bin-v" type="button"><span class="bt">Variabilă</span><span class="small muted">se poate schimba</span><span class="items"></span></button>
+    </div>
+    <div class="feedback" id="sort-fb" aria-live="polite"></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="stage" id="struktura">
+    <div class="sh"><span class="num">2</span><h2>Unde se află declarările</h2><span class="min">3 minute</span></div>
+    <p>Programul Pascal este alcătuit din antet, parte declarativă și parte de instrucțiuni. Tot ce folosește programul trebuie declarat înainte de cuvântul <code>begin</code>. Apăsați pe o secțiune ca să vedeți rolul ei.</p>
+    <div class="struct" id="struct">
+      <button class="sblock" type="button" data-k="p"><span class="k">program</span><span class="d">Antetul: numele programului. <code>program Journal;</code></span></button>
+      <button class="sblock c" type="button" data-k="c"><span class="k">const</span><span class="d">Constante: nume pentru valori care nu se schimbă. <code>MaxMark = 10;</code> Semn: <code>=</code></span></button>
+      <button class="sblock t" type="button" data-k="t"><span class="k">type</span><span class="d">Tipuri: mulțimi noi de valori admise. <code>Mark = 1..10;</code> Semn: <code>=</code></span></button>
+      <button class="sblock v" type="button" data-k="v"><span class="k">var</span><span class="d">Variabile: numele și tipul fiecărei celule de memorie. <code>grade: Mark;</code> Semn: <code>:</code></span></button>
+      <button class="sblock" type="button" data-k="b"><span class="k">begin … end.</span><span class="d">Partea de instrucțiuni: acțiunile programului. Aici variabilelor li se atribuie valori: <code>grade := 9;</code></span></button>
+    </div>
+    <div class="card small" id="struct-info"><b>Rețineți ordinea:</b> const → type → var. Un nume poate fi folosit doar după ce a fost declarat: tipul <code>Mark = 1..MaxMark</code> este posibil doar pentru că constanta <code>MaxMark</code> este declarată mai sus.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="stage" id="konstanty">
+    <div class="sh"><span class="num">3</span><h2>Declararea constantelor</h2><span class="min">7 minute</span></div>
+    <div class="grid2">
+      <div class="rule">
+        <h3><span class="tag c">const</span>Regula</h3>
+        <p>După cuvântul <code class="kc">const</code> urmează definițiile: <b>nume = valoare ;</b> Tipul constantei îl determină compilatorul, după scrierea valorii.</p>
+        <p class="small muted">Constantele fac programul mai clar: <code>MaxMark</code> se citește mai ușor decât un număr misterios 10 în zece locuri. Iar dacă nota maximă se va schimba, trebuie corectat un singur rând.</p>
+      </div>
+<pre class="code"><span class="kc">const</span>
+  Days    = 7;          <span class="cm">{ integer }</span>
+  G       = 9.81;       <span class="cm">{ real    }</span>
+  Founded = 1436;       <span class="cm">{ integer }</span>
+  Grade   = <span class="str">'A'</span>;        <span class="cm">{ char    }</span>
+  City    = <span class="str">'Chisinau'</span>;  <span class="cm">{ string  }</span>
+  Debug   = false;      <span class="cm">{ boolean }</span></pre>
+    </div>
+    <div class="rail" id="rail-const"></div>
+    <div class="bnf">&lt;declararea constantelor&gt; ::= const &lt;definiția constantei&gt; { &lt;definiția constantei&gt; }
+&lt;definiția constantei&gt; ::= &lt;identificator&gt; = &lt;constantă&gt; ;</div>
+    <div class="tnote"><b>Greșeli tipice:</b> <code>:=</code> în loc de <code>=</code> (aceasta este atribuirea din partea de instrucțiuni); virgulă într-un număr fracționar <code>9,81</code>; ghilimele <code>"…"</code> în loc de apostrofuri. Rugați elevii să urmărească diagrama cu degetul pentru rândul <code>Days = 7;</code>.</div>
+    <div class="card">
+      <h3>Ce tip are constanta?</h3>
+      <p class="small muted" style="margin-top:4px">Determinați tipul după scrierea valorii. Atenție: în listă sunt capcane.</p>
+      <div id="ctype-quiz" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="stage" id="tipy">
+    <div class="sh"><span class="num">4</span><h2>Declararea tipurilor</h2><span class="min">7 minute</span></div>
+    <div class="grid2">
+      <div class="rule">
+        <h3><span class="tag t">type</span>Regula</h3>
+        <p>Tipul definește <b>mulțimea valorilor</b> și operațiile asupra lor. Tipurile standard există deja: <code>integer</code>, <code>real</code>, <code>boolean</code>, <code>char</code>, <code>string</code>. În secțiunea <code class="kt">type</code> programatorul creează tipuri proprii: <b>nume = descrierea tipului ;</b></p>
+        <p class="small"><b>Tipul enumerare</b> enumeră toate valorile între paranteze. <b>Tipul subdomeniu</b> ia o porțiune dintr-un tip ordinal: <code>inferioară..superioară</code>.</p>
+      </div>
+<pre class="code"><span class="kt">type</span>
+  Day    = (Luni, Marti, Miercuri,
+            Joi, Vineri);   <span class="cm">{ enumerare }</span>
+  Mark   = 1..10;           <span class="cm">{ subdomeniu     }</span>
+  Letter = <span class="str">'A'</span>..<span class="str">'Z'</span>;        <span class="cm">{ subdomeniu     }</span>
+  Number = integer;         <span class="cm">{ identic cu integer }</span></pre>
+    </div>
+    <div class="rail" id="rail-type"></div>
+    <div class="bnf">&lt;declararea tipurilor&gt; ::= type &lt;definiția tipului&gt; { &lt;definiția tipului&gt; }
+&lt;definiția tipului&gt; ::= &lt;identificator&gt; = &lt;tip&gt; ;
+&lt;tip enumerare&gt; ::= ( &lt;identificator&gt; { , &lt;identificator&gt; } )
+&lt;tip subdomeniu&gt; ::= &lt;constantă&gt; .. &lt;constantă&gt;</div>
+    <div class="tnote"><b>Discutați:</b> de ce nu se poate <code>0.5..2.5</code>? Între două numere fracționare există o infinitate de valori, ele nu au un „următor”. Subdomeniul se construiește doar dintr-un tip ordinal: întregi, caractere, logic, enumerare. Legătura cu lecțiile precedente: funcția <code>ord</code> dă numărul de ordine al valorii.</div>
+    <div class="grid2">
+      <div class="card" style="display:grid;gap:12px">
+        <h3>Constructorul enumerării</h3>
+        <div class="row">
+          <div class="field" style="flex:0 1 140px"><label for="en-name">Numele tipului</label><input type="text" id="en-name" value="Day" spellcheck="false"></div>
+          <div class="field" style="flex:1 1 220px"><label for="en-vals">Valorile, despărțite prin virgulă</label><input type="text" id="en-vals" value="Luni, Marti, Miercuri, Joi, Vineri" spellcheck="false"></div>
+        </div>
+        <pre class="code" id="en-code" style="white-space:pre-wrap"></pre>
+        <div id="en-out"></div>
+      </div>
+      <div class="card" style="display:grid;gap:12px">
+        <h3>Constructorul subdomeniului</h3>
+        <div class="row">
+          <div class="field"><label for="iv-name">Numele tipului</label><input type="text" id="iv-name" value="Mark" spellcheck="false"></div>
+          <div class="field"><label for="iv-lo">Limita inferioară</label><input type="text" id="iv-lo" value="1" spellcheck="false"></div>
+          <div class="field"><label for="iv-hi">Limita superioară</label><input type="text" id="iv-hi" value="10" spellcheck="false"></div>
+        </div>
+        <pre class="code" id="iv-code"></pre>
+        <div id="iv-out"></div>
+        <div class="row"><span class="small muted">Încercați:</span>
+          <button class="btn small" type="button" data-iv="'a','z'">'a'..'z'</button>
+          <button class="btn small" type="button" data-iv="0.5,2.5">0.5..2.5</button>
+          <button class="btn small" type="button" data-iv="10,1">10..1</button>
+          <button class="btn small" type="button" data-iv="Marti,Joi">Marti..Joi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="stage" id="peremennye">
+    <div class="sh"><span class="num">5</span><h2>Declararea variabilelor</h2><span class="min">6 minute</span></div>
+    <div class="grid2">
+      <div class="rule">
+        <h3><span class="tag v">var</span>Regula</h3>
+        <p>Variabila este o celulă de memorie cu nume. În secțiunea <code class="kv">var</code> pentru fiecare se indică numele și tipul: <b>nume1, nume2 : tip ;</b> Tipul determină ce valori pot fi puse în celulă și ce se poate face cu ele.</p>
+        <p class="small muted">După declarare valoarea variabilei nu este încă definită. Ea se atribuie în partea de instrucțiuni: <code>age := 16;</code></p>
+      </div>
+<pre class="code"><span class="kv">var</span>
+  age, year : integer;
+  height    : real;
+  initial   : char;
+  city      : string;
+  passed    : boolean;
+  grade     : Mark;       <span class="cm">{ tip propriu }</span>
+  today     : Day;
+  level     : 1..3;       <span class="cm">{ tip anonim }</span></pre>
+    </div>
+    <div class="rail" id="rail-var"></div>
+    <div class="bnf">&lt;declararea variabilelor&gt; ::= var &lt;declarare&gt; { &lt;declarare&gt; }
+&lt;declarare&gt; ::= &lt;identificator&gt; { , &lt;identificator&gt; } : &lt;tip&gt; ;</div>
+    <div class="tnote"><b>Accent:</b> în <code>const</code> și <code>type</code> se scrie „=”, în <code>var</code> – două puncte. Tipul <code>1..3</code> scris direct în <code>var</code> se numește anonim: nu are nume. Tipul <code>Mark</code> este definit explicit.</div>
+    <div class="card" style="display:grid;gap:12px">
+      <h3>Așezați în cutii</h3>
+      <p class="small muted">Fiecare cutie este o variabilă din programul de mai sus (tipul <code>Mark = 1..10</code>, <code>Day = (Luni … Vineri)</code>). Alegeți o valoare și puneți-o în cutia potrivită. Compilatorul va verifica tipul.</p>
+      <div class="chips" id="box-chips"></div>
+      <div class="boxes" id="boxes"></div>
+      <div class="feedback" id="box-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="stage" id="laboratoriya">
+    <div class="sh"><span class="num">6</span><h2>Laborator: mini-compilatorul</h2><span class="min">6 minute</span></div>
+    <p>Scrieți propria parte declarativă și apăsați „Verifică” (sau Ctrl+Enter). Compilatorul, ca și cel adevărat, se oprește la prima greșeală și o explică. Dacă nu sunt greșeli, în dreapta apare „harta memoriei”.</p>
+    <div class="tnote"><b>Sarcină în perechi:</b> descrieți datele pentru biblioteca școlii: 2 constante, 1 enumerare (genuri), 1 subdomeniu, cel puțin 4 variabile. Apoi schimbați calculatoarele și stricați vecinului un rând: să găsească greșeala după mesajul compilatorului.</div>
+    <div class="row">
+      <button class="btn small" type="button" id="ex1">Exemplu: catalogul</button>
+      <button class="btn small" type="button" id="ex2">Exemplu cu greșeală</button>
+      <button class="btn small" type="button" id="ex3">Sarcina: biblioteca</button>
+    </div>
+    <div class="lab">
+      <div style="display:grid;gap:10px;align-content:start">
+        <label for="lab-src" class="small muted">Partea declarativă</label>
+        <textarea id="lab-src" spellcheck="false" autocomplete="off"></textarea>
+        <div class="row"><button class="btn primary" type="button" id="lab-run">Verifică</button></div>
+      </div>
+      <div style="display:grid;gap:10px;align-content:start" aria-live="polite">
+        <div id="lab-status"></div>
+        <div id="lab-listing"></div>
+        <div id="lab-mem" class="mem"></div>
+        <div class="card" style="display:grid;gap:8px;padding:14px">
+          <label for="asg" class="small"><b>Verificarea atribuirii</b> <span class="muted">pentru numele declarate</span></label>
+          <div class="row"><input type="text" id="asg" value="grade := 11" spellcheck="false" style="flex:1;min-width:140px"><button class="btn small" type="button" id="asg-run">Verifică</button></div>
+          <div id="asg-out" class="feedback"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="stage" id="oshibki">
+    <div class="sh"><span class="num">7</span><h2>Găsiți greșeala</h2><span class="min">4 minute</span></div>
+    <p>În acest cod sunt câteva greșeli. Marcați rândurile în care se află și apăsați „Verifică”.</p>
+    <div class="fe" id="fe"></div>
+    <div class="row"><button class="btn primary" type="button" id="fe-check">Verifică</button><button class="btn" type="button" id="fe-reset">Din nou</button><span class="feedback" id="fe-fb"></span></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="stage" id="test">
+    <div class="sh"><span class="num">8</span><h2>Test</h2><span class="min">5 minute</span></div>
+    <p>Nouă întrebări. Este o încălzire înaintea evaluării sumative din 1 decembrie.</p>
+    <form id="quiz"></form>
+    <div class="row"><button class="btn primary" type="button" id="quiz-check">Verifică răspunsurile</button><button class="btn" type="button" id="quiz-reset">Ia de la început</button><span class="result" id="quiz-res" aria-live="polite"></span></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="stage" id="refleksiya">
+    <div class="sh"><span class="num">9</span><h2>Reflecție și tema pentru acasă</h2><span class="min">2 minute</span></div>
+    <div class="grid2">
+      <div class="card refl">
+        <h3>Semaforul: evaluați-vă</h3>
+        <div id="refl"></div>
+      </div>
+      <div class="card" style="display:grid;gap:10px;align-content:start">
+        <h3>Tema pentru acasă</h3>
+        <p>Alegeți o pasiune a dumneavoastră (muzică, fotbal, gătit, jocuri) și descrieți pentru ea datele în Pascal:</p>
+        <ul style="margin:0;padding-left:1.2em" class="small">
+          <li>2 constante de tipuri diferite;</li>
+          <li>1 tip enumerare și 1 tip subdomeniu;</li>
+          <li>cel puțin 5 variabile, măcar una de tipul dumneavoastră;</li>
+          <li>pentru fiecare variabilă scrieți într-un comentariu ce valori poate primi.</li>
+        </ul>
+        <p class="small muted">Verificați codul în laborator (etapa 6) înainte de trimitere.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Lecția 12 conform proiectării didactice „Informatica, clasa a X-a, profil umanist”. Modulul 3: „Conceptul de date. Tipuri de date simple”. Limbajul de programare: Pascal.</div></footer>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- score ---------- */
+let score=0;
+function addPts(n){score+=n;$('#score').textContent='Puncte: '+score}
+
+/* ---------- teacher toggle ---------- */
+$('#tbtn').addEventListener('click',()=>{const on=document.body.classList.toggle('teacher');$('#tbtn').setAttribute('aria-pressed',on);if(on)$('#plan').open=true});
+
+/* ---------- stage highlight ---------- */
+const links=[...document.querySelectorAll('#stages a')];
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(a=>a.classList.contains('on'));if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('section.stage').forEach(s=>io.observe(s));
+}
+
+/* ========== Pascal mini-analyzer ========== */
+const RESERVED=new Set('and array begin case const div do downto else end file for function goto if in label mod nil not of or packed procedure program record repeat set then to type until var while with'.split(' '));
+const SECTION=new Set(['const','type','var','begin','program']);
+const INT={kind:'int',name:'integer'},REAL={kind:'real',name:'real'},BOOL={kind:'bool',name:'boolean'},CHAR={kind:'char',name:'char'},STRING={kind:'string',name:'string'};
+const STD={integer:INT,longint:{kind:'int',name:'longint'},real:REAL,boolean:BOOL,char:CHAR,string:STRING,
+  byte:{kind:'range',base:INT,lo:0,hi:255,name:'byte'},word:{kind:'range',base:INT,lo:0,hi:65535,name:'word'},shortint:{kind:'range',base:INT,lo:-128,hi:127,name:'shortint'}};
+class PErr{constructor(line,msg,hint){this.line=line;this.msg=msg;this.hint=hint||''}}
+const CYR=/[ĂÂÎȘȚăâîșț]/;
+
+function tokenize(src){
+  const T=[];let i=0,line=1;const n=src.length;
+  const fail=(m,h)=>{throw new PErr(line,m,h)};
+  while(i<n){
+    const c=src[i];
+    if(c==='\n'){line++;i++;continue}
+    if(/\s/.test(c)){i++;continue}
+    if(c==='{'){const j=src.indexOf('}',i);if(j<0)fail('Comentariul „{” nu este închis.','Închideți-l cu acolada „}”.');line+=(src.slice(i,j).match(/\n/g)||[]).length;i=j+1;continue}
+    if(src.startsWith('(*',i)){const j=src.indexOf('*)',i+2);if(j<0)fail('Comentariul „(*” nu este închis.','Închideți-l cu simbolurile „*)”.');line+=(src.slice(i,j).match(/\n/g)||[]).length;i=j+2;continue}
+    if(src.startsWith('//',i)){while(i<n&&src[i]!=='\n')i++;continue}
+    if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/[A-Za-z0-9_]/.test(src[j]))j++;
+      if(j<n&&CYR.test(src[j])){let k=j;while(k<n&&/[A-Za-zĂÂÎȘȚăâîșț0-9_]/.test(src[k]))k++;fail(`În numele „${src.slice(i,k)}” există o literă cu diacritice.`,'Numele în Pascal se scriu cu litere latine simple, cifre și semnul „_”. Literele cu diacritice pot fi folosite doar în șirurile dintre apostrofuri.')}
+      const w=src.slice(i,j);T.push({t:'id',v:w,low:w.toLowerCase(),line});i=j;continue}
+    if(CYR.test(c)){let j=i;while(j<n&&/[A-Za-zĂÂÎȘȚăâîșț0-9_]/.test(src[j]))j++;fail(`„${src.slice(i,j)}”: literele cu diacritice nu sunt admise în nume.`,'Numele în Pascal se scriu cu litere latine simple, cifre și semnul „_”. Textul cu diacritice se scrie doar între apostrofuri: \'Chisinau\'.')}
+    if(/[0-9]/.test(c)){const m=/^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(src.slice(i));const s=m[0];let j=i+s.length;
+      if(j<n&&/[A-Za-z_ĂÂÎȘȚăâîșț]/.test(src[j])){let k=j;while(k<n&&/[A-Za-zĂÂÎȘȚăâîșț0-9_]/.test(src[k]))k++;fail(`„${src.slice(i,k)}”: numele nu poate începe cu o cifră.`,'Numele începe cu o literă latină sau cu „_”, cifrele pot fi puse mai departe: pupils2.')}
+      if(src[j]==='.'&&src[j+1]!=='.'&&!/\d/.test(src[j+1]||''))fail(`După punctul din numărul „${s}.” nu există cifre.`,`Scrieți ${s}.0 sau simplu ${s}.`);
+      T.push({t:'num',v:s,real:/[.eE]/.test(s),line});i=j;continue}
+    if(c==="'"){let j=i+1,s='';for(;;){if(j>=n||src[j]==='\n')fail('Șirul nu este închis cu apostrof.','Șirul începe și se termină cu apostrof: \'text\'.');if(src[j]==="'"){if(src[j+1]==="'"){s+="'";j+=2;continue}break}s+=src[j];j++}
+      T.push({t:'str',v:s,line});i=j+1;continue}
+    if('"„”“”„'.includes(c))fail('Ghilimelele nu se folosesc pentru șiruri în Pascal.','Șirurile și caracterele se scriu între apostrofuri: \'Chisinau\', \'A\'.');
+    if(src.startsWith(':=',i)){T.push({t:'sym',v:':=',line});i+=2;continue}
+    if(src.startsWith('..',i)){T.push({t:'sym',v:'..',line});i+=2;continue}
+    if('=;:,()[]+-.'.includes(c)){T.push({t:'sym',v:c,line});i++;continue}
+    fail(`Simbol neadmis „${c}”.`);
+  }
+  T.push({t:'eof',v:'',line});return T;
+}
+
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
+const baseOf=t=>t.kind==='range'?t.base:t;
+const ordinal=t=>['int','char','bool','enum'].includes(baseOf(t).kind);
+const ordv=(t,v)=>{const b=baseOf(t);return b.kind==='char'?v.charCodeAt(0):b.kind==='bool'?(v?1:0):v};
+function fmtVal(t,v){const b=baseOf(t);if(b.kind==='char'||b.kind==='string')return "'"+String(v).replace(/'/g,"''")+"'";if(b.kind==='bool')return v?'true':'false';if(b.kind==='enum')return b.values[v];if(b.kind==='real'){const s=String(v);return /[.e]/i.test(s)?s:s+'.0'}return String(v)}
+function typeName(t){if(t.name)return t.name;if(t.kind==='enum')return '('+t.values.join(', ')+')';if(t.kind==='range')return fmtVal(t.base,t.lo)+'..'+fmtVal(t.base,t.hi);if(t.kind==='string'&&t.max)return 'string['+t.max+']';return t.kind}
+function kindRu(t){const b=baseOf(t);return {int:'număr întreg',real:'număr real',char:'caracter',string:'șir',bool:'valoare logică',enum:'valoare de tipul '+typeName(b)}[b.kind]}
+function show(tk){return tk.t==='eof'?'sfârșitul textului':tk.t==='str'?"'"+tk.v+"'":tk.v}
+
+function newScope(){const s=new Map();for(const k in STD)s.set(k,{cat:'type',type:STD[k],std:true});
+  s.set('true',{cat:'const',type:BOOL,v:true,std:true});s.set('false',{cat:'const',type:BOOL,v:false,std:true});s.set('maxint',{cat:'const',type:INT,v:32767,std:true});return s}
+
+function makeParser(toks,scope){
+  let p=0;const decls=[];
+  const peek=(k=0)=>toks[p+k],next=()=>toks[p++];
+  const isSym=(tk,s)=>tk.t==='sym'&&tk.v===s;
+  const prevLine=()=>p>0?toks[p-1].line:1;
+  function expect(s,hintFn){const tk=peek();if(isSym(tk,s)){next();return}
+    const line=s===';'?prevLine():tk.line;
+    throw new PErr(line,`Se aștepta „${s}”, dar s-a întâlnit „${show(tk)}”.`,hintFn?hintFn(tk):'')}
+  function name(what){const tk=next();
+    if(tk.t==='num')throw new PErr(tk.line,`Se aștepta numele ${what}, dar s-a întâlnit numărul „${tk.v}”.`,'Numele nu poate începe cu o cifră.');
+    if(tk.t!=='id')throw new PErr(tk.line,`Se aștepta numele ${what}, dar s-a întâlnit „${show(tk)}”.`);
+    if(RESERVED.has(tk.low))throw new PErr(tk.line,`„${tk.v}” este cuvânt rezervat și nu poate fi folosit ca nume.`,'Alegeți alt nume, de exemplu adăugați-i o literă sau o cifră.');
+    const ex=scope.get(tk.low);
+    if(ex&&ex.std)throw new PErr(tk.line,`„${tk.v}” este un nume standard în Pascal.`,'Tehnic poate fi redefinit, dar aceasta va încurca cititorul programului. Alegeți alt nume.');
+    if(ex)throw new PErr(tk.line,`Numele „${tk.v}” este deja declarat în rândul ${ex.line}.`,'În Pascal literele mari și mici nu se deosebesc: Mark și mark sunt același nume.');
+    return tk}
+  function constant(){let sign=null;if(isSym(peek(),'+')||isSym(peek(),'-'))sign=next().v;
+    const tk=next();let r;
+    if(tk.t==='num'){r=tk.real?{type:REAL,v:parseFloat(tk.v)}:{type:INT,v:parseInt(tk.v,10)}}
+    else if(tk.t==='str'){if(sign)throw new PErr(tk.line,'Semnul „'+sign+'” nu poate fi pus înaintea unui șir.');return {type:tk.v.length===1?CHAR:STRING,v:tk.v}}
+    else if(tk.t==='id'){const e=scope.get(tk.low);
+      if(!e)throw new PErr(tk.line,`Nume necunoscut „${tk.v}”.`,'Valoarea unei constante poate fi un număr, un șir între apostrofuri, true/false sau o constantă declarată mai sus.');
+      if(e.cat==='var')throw new PErr(tk.line,`„${tk.v}” este o variabilă, iar aici este nevoie de o valoare cunoscută înainte de pornirea programului.`,'Folosiți un număr, un șir sau o constantă.');
+      if(e.cat==='type')throw new PErr(tk.line,`„${tk.v}” este un tip, nu o valoare.`);
+      r={type:e.type,v:e.v}}
+    else throw new PErr(tk.line,`Se aștepta o valoare, dar s-a întâlnit „${show(tk)}”.`);
+    if(sign){const b=baseOf(r.type).kind;if(b!=='int'&&b!=='real')throw new PErr(tk.line,'Semnul „'+sign+'” poate fi pus doar înaintea unui număr.');if(sign==='-')r={type:r.type,v:-r.v}}
+    return r}
+  function typeSpec(){const tk=peek();
+    if(isSym(tk,'(')){next();const vals=[],toksv=[];
+      for(;;){const nt=name('valorii enumerării');if(vals.some(v=>v.toLowerCase()===nt.low))throw new PErr(nt.line,`Valoarea „${nt.v}” se repetă în enumerare.`);vals.push(nt.v);toksv.push(nt);
+        if(isSym(peek(),',')){next();continue}
+        if(isSym(peek(),')')){next();break}
+        throw new PErr(peek().line,`În enumerare se aștepta „,” sau „)”, dar s-a întâlnit „${show(peek())}”.`,'Valorile enumerării se despart prin virgule și se închid între paranteze rotunde: (Luni, Marti, Joi).')}
+      const t={kind:'enum',values:vals,name:null};
+      toksv.forEach((nt,i)=>scope.set(nt.low,{cat:'enumval',type:t,v:i,line:nt.line,name:nt.v}));return t}
+    if(tk.t==='id'&&!isSym(peek(1),'..')){const e=scope.get(tk.low);
+      if(e&&e.cat==='type'){next();if(tk.low==='string'&&isSym(peek(),'[')){next();const nt=next();if(nt.t!=='num'||nt.real)throw new PErr(nt.line,'În string[ ] se indică lungimea întreagă a șirului, de exemplu string[20].');expect(']');return {kind:'string',max:parseInt(nt.v,10),name:null}}return e.type}
+      if(!e){let best=null,bd=3;for(const [k,v] of scope)if(v.cat==='type'){const d=lev(tk.low,k);if(d<bd){bd=d;best=v.type.name||k}}
+        throw new PErr(tk.line,`Tip necunoscut „${tk.v}”.`,best?`Poate ați vrut să scrieți „${best}”?`:'Folosiți un tip standard (integer, real, char, string, boolean) sau un tip descris în secțiunea type.')}
+      if(e.cat==='var')throw new PErr(tk.line,`„${tk.v}” este o variabilă, iar aici este nevoie de un tip.`);
+    }
+    const lo=constant();
+    if(!isSym(peek(),'..'))throw new PErr(peek().line,`Se aștepta „..” (subdomeniu) sau un nume de tip, dar s-a întâlnit „${show(peek())}”.`,'Subdomeniul se scrie cu două puncte alăturate: 1..10.');
+    next();const hi=constant();
+    if(!ordinal(lo.type)||!ordinal(hi.type)){const bad=!ordinal(lo.type)?lo:hi;const k=baseOf(bad.type).kind;
+      throw new PErr(prevLine(),k==='real'?'Limitele subdomeniului nu pot fi numere reale.':'Limitele subdomeniului trebuie să fie de tip ordinal.',k==='real'?'Numerele fracționare nu au o valoare „următoare”, de aceea subdomeniul se construiește din numere întregi, caractere sau valori ale unei enumerări.':(k==='string'?'Un șir din mai multe caractere nu se potrivește. Subdomeniul de caractere se scrie astfel: \'A\'..\'Z\'.':''))}
+    if(baseOf(lo.type)!==baseOf(hi.type)&&!(baseOf(lo.type).kind==='int'&&baseOf(hi.type).kind==='int'))throw new PErr(prevLine(),'Limitele subdomeniului au tipuri diferite.',`În stânga ${kindRu(lo.type)}, în dreapta ${kindRu(hi.type)}.`);
+    if(ordv(lo.type,lo.v)>ordv(hi.type,hi.v))throw new PErr(prevLine(),'Limita inferioară a subdomeniului este mai mare decât cea superioară.',`Schimbați-le cu locul: ${fmtVal(hi.type,hi.v)}..${fmtVal(lo.type,lo.v)}.`);
+    return {kind:'range',base:baseOf(lo.type),lo:lo.v,hi:hi.v,name:null}}
+  function startsDecl(){const tk=peek();return (tk.t==='id'&&!SECTION.has(tk.low))||tk.t==='num'}
+  function constSec(kw){if(!startsDecl())throw new PErr(kw.line,'După „const” trebuie să urmeze cel puțin o constantă.');
+    while(startsDecl()){const nt=name('constantei');
+      expect('=',tk=>isSym(tk,':=')?'În secțiunea const se scrie „=”. Semnul „:=” este atribuirea, el se folosește între begin și end.':isSym(tk,':')?'În secțiunea const după nume se pune „=”. Două puncte se folosesc în var.':'Definiția constantei: nume = valoare;');
+      const v=constant();
+      expect(';',tk=>isSym(tk,',')&&toks[p-1].t==='num'?'Partea fracționară se desparte prin punct, nu prin virgulă: 9.81.':'Fiecare definiție se încheie cu punct și virgulă.');
+      const e={cat:'const',type:v.type,v:v.v,line:nt.line,name:nt.v};scope.set(nt.low,e);decls.push(e)}}
+  function typeSec(kw){if(!startsDecl())throw new PErr(kw.line,'După „type” trebuie să urmeze cel puțin un tip.');
+    while(startsDecl()){const nt=name('tipului');
+      expect('=',tk=>isSym(tk,':')?'În secțiunea type după nume se pune „=”. Două puncte se folosesc în var.':'Definiția tipului: nume = descrierea tipului;');
+      let t=typeSpec();let alias=null;
+      if(t.name){alias=t}else t.name=nt.v;
+      expect(';',()=> 'Fiecare definiție de tip se încheie cu punct și virgulă.');
+      const e={cat:'type',type:alias||t,line:nt.line,name:nt.v,alias:!!alias};scope.set(nt.low,e);decls.push(e)}}
+  function varSec(kw){if(!startsDecl())throw new PErr(kw.line,'După „var” trebuie să urmeze cel puțin o variabilă.');
+    while(startsDecl()){const names=[name('variabilei')];
+      while(isSym(peek(),',')){next();const nt=name('variabilei');if(names.some(x=>x.low===nt.low))throw new PErr(nt.line,`Variabila „${nt.v}” este indicată de două ori.`);names.push(nt)}
+      expect(':',tk=>isSym(tk,'=')?'În secțiunea var după nume se pun două puncte „:”. Semnul „=” se folosește în const și type.':tk.t==='id'?'Mai multe variabile se enumeră prin virgulă, iar înaintea tipului se pun două puncte.':'Declararea variabilelor: nume1, nume2 : tip;');
+      const t=typeSpec();
+      expect(';',()=> 'Fiecare declarare se încheie cu punct și virgulă.');
+      names.forEach(nt=>{const e={cat:'var',type:t,line:nt.line,name:nt.v};scope.set(nt.low,e);decls.push(e)})}}
+  return {peek,next,isSym,name,constant,typeSpec,constSec,typeSec,varSec,expect,decls}
+}
+
+function analyze(src){
+  const toks=tokenize(src);const scope=newScope();const P=makeParser(toks,scope);const notes=[];const order=[];
+  if(P.peek().t==='id'&&P.peek().low==='program'){P.next();P.name('programului');P.expect(';',()=> 'După numele programului se pune punct și virgulă.')}
+  while(P.peek().t!=='eof'){const tk=P.peek();
+    if(tk.t==='id'&&tk.low==='const'){P.next();order.push('const');P.constSec(tk)}
+    else if(tk.t==='id'&&tk.low==='type'){P.next();order.push('type');P.typeSec(tk)}
+    else if(tk.t==='id'&&tk.low==='var'){P.next();order.push('var');P.varSec(tk)}
+    else if(tk.t==='id'&&tk.low==='begin'){notes.push('Partea de instrucțiuni begin … end nu se verifică în această lecție.');break}
+    else throw new PErr(tk.line,`Se aștepta cuvântul rezervat const, type sau var, dar s-a întâlnit „${show(tk)}”.`,tk.t==='id'?'Poate lipsește cuvântul const, type sau var ori este scris greșit.':'')}
+  if(!order.length)throw new PErr(1,'Nu există declarări.','Începeți cu const, type sau var.');
+  const rank={const:0,type:1,var:2};
+  for(let i=1;i<order.length;i++)if(rank[order[i]]<rank[order[i-1]]){notes.push('Secțiunile nu urmează în ordinea const → type → var. Turbo Pascal și Free Pascal permit acest lucru, dar este acceptată anume această ordine.');break}
+  return {decls:P.decls,scope,notes};
+}
+
+function parseValue(text,scope){
+  const toks=tokenize(text);const P=makeParser(toks,scope);const v=P.constant();
+  if(P.peek().t!=='eof'){const tk=P.peek();throw new PErr(1,`Fragment în plus după valoare: „${show(tk)}”.`,P.isSym(tk,',')&&toks[0].t==='num'?'Partea fracționară se desparte prin punct: 3.5.':'')}
+  return v;
+}
+function compat(t,val,raw){
+  const tb=baseOf(t),vb=baseOf(val.type);const vs=fmtVal(val.type,val.v);
+  const rng=()=>{if(t.kind==='range'&&(ordv(t,val.v)<ordv(t,t.lo)||ordv(t,val.v)>ordv(t,t.hi)))return {ok:false,msg:`${vs} nu aparține subdomeniului ${fmtVal(t.base,t.lo)}..${fmtVal(t.base,t.hi)}.`};return {ok:true}};
+  switch(tb.kind){
+    case 'int':if(vb.kind==='int')return rng();if(vb.kind==='real')return {ok:false,msg:`${vs} este un număr real, iar variabila este de tip întreg. Partea fracționară nu încape.`};break;
+    case 'real':if(vb.kind==='int'||vb.kind==='real')return {ok:true,msg:vb.kind==='int'?`Un număr întreg se potrivește și pentru real: se păstrează ca ${vs}.0`:''};break;
+    case 'bool':if(vb.kind==='bool')return {ok:true};if(vb.kind==='string'&&/^(true|false)$/i.test(val.v))return {ok:false,msg:`${vs} între apostrofuri este un șir. Valoarea logică se scrie fără apostrofuri: ${val.v.toLowerCase()}.`};break;
+    case 'char':if(vb.kind==='char')return rng();if(vb.kind==='string')return {ok:false,msg:`${vs} este un șir din ${val.v.length} caractere, iar în char încape exact un caracter.`};break;
+    case 'string':if(vb.kind==='char'||vb.kind==='string')return {ok:true};break;
+    case 'enum':if(vb===tb)return rng();if(vb.kind==='string'&&tb.values.some(x=>x.toLowerCase()===String(val.v).toLowerCase()))return {ok:false,msg:`${vs} între apostrofuri este un șir. Valoarea enumerării se scrie fără apostrofuri: ${val.v}.`};break;
+  }
+  let extra='';if(tb.kind==='int'&&vb.kind==='string'&&/^-?\d+$/.test(val.v))extra=' Cifrele dintre apostrofuri sunt text, nu număr.';
+  return {ok:false,msg:`Tipul nu coincide: pentru o variabilă de tipul ${typeName(t)} este nevoie de ${kindRu(t)}, iar ${vs} — ${kindRu(val.type)}.${extra}`};
+}
+
+/* ---------- railroad diagrams ---------- */
+function rail(el,items,loops,cap){
+  const G=36,H=30,Y=34;let x=34;const pos=[];
+  items.forEach(it=>{const w=Math.max(it.text.length*(it.term?8.2:7.6)+26,34);pos.push({x,w});x+=w+G});
+  const endX=x-G+28;const maxL=Math.max(0,...loops.map(l=>l.level));const Hh=Y+H/2+maxL*34+16;
+  let s=`<svg width="${endX+16}" height="${Hh}" viewBox="0 0 ${endX+16} ${Hh}" role="img" aria-label="${esc(cap||'Diagramă sintactică')}">`;
+  s+=`<defs><marker id="m${el.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ar"/></marker></defs>`;
+  s+=`<circle cx="12" cy="${Y}" r="5" class="nt"/>`;
+  s+=`<path class="ln" d="M17,${Y} L${pos[0].x},${Y}" marker-end="url(#m${el.id})"/>`;
+  pos.forEach((p,i)=>{if(i<pos.length-1)s+=`<path class="ln" d="M${p.x+p.w},${Y} L${pos[i+1].x},${Y}" marker-end="url(#m${el.id})"/>`});
+  const last=pos[pos.length-1];s+=`<path class="ln" d="M${last.x+last.w},${Y} L${endX-6},${Y}" marker-end="url(#m${el.id})"/><circle cx="${endX}" cy="${Y}" r="5" class="nt"/>`;
+  loops.forEach(l=>{const jr=pos[l.to].x+pos[l.to].w+G/2,jl=pos[l.from].x-G/2,yb=Y+l.level*34;
+    s+=`<path class="ln" d="M${jr-8},${Y} Q${jr},${Y} ${jr},${Y+8} L${jr},${yb-8} Q${jr},${yb} ${jr-8},${yb} L${jl+8},${yb} Q${jl},${yb} ${jl},${yb-8} L${jl},${Y+8} Q${jl},${Y} ${jl+8},${Y}"/>`;
+    const mx=(jl+jr)/2;
+    if(l.via){const w=l.via.length*8.2+26;s+=`<rect x="${mx-w/2}" y="${yb-12}" width="${w}" height="24" rx="12" class="tm"/><text x="${mx}" y="${yb+4.5}" text-anchor="middle">${esc(l.via)}</text>`;
+      s+=`<path class="ar" d="M${mx-w/2-6},${yb-5} L${mx-w/2-14},${yb} L${mx-w/2-6},${yb+5} z"/>`}
+    else s+=`<path class="ar" d="M${mx+4},${yb-5} L${mx-6},${yb} L${mx+4},${yb+5} z"/>`});
+  items.forEach((it,i)=>{const p=pos[i];
+    if(it.term)s+=`<rect x="${p.x}" y="${Y-H/2}" width="${p.w}" height="${H}" rx="${H/2}" class="tm"/><text x="${p.x+p.w/2}" y="${Y+4.5}" text-anchor="middle" font-weight="600">${esc(it.text)}</text>`;
+    else s+=`<rect x="${p.x}" y="${Y-H/2}" width="${p.w}" height="${H}" rx="3" class="nt"/><text x="${p.x+p.w/2}" y="${Y+4.5}" text-anchor="middle" class="i">${esc(it.text)}</text>`});
+  el.innerHTML=s+'</svg>'+(cap?`<div class="small muted" style="margin-top:4px;white-space:normal">${esc(cap)}</div>`:'');
+}
+const T=t=>({text:t,term:true}),N=t=>({text:t,term:false});
+rail($('#rail-const'),[T('const'),N('identificator'),T('='),N('constantă'),T(';')],[{from:1,to:4,level:1}],'Diagrama sintactică a secțiunii const: bucla de jos înseamnă „se repetă de oricâte ori”');
+rail($('#rail-type'),[T('type'),N('identificator'),T('='),N('tip'),T(';')],[{from:1,to:4,level:1}],'Diagrama sintactică a secțiunii type');
+rail($('#rail-var'),[T('var'),N('identificator'),T(':'),N('tip'),T(';')],[{from:1,to:1,level:1,via:','},{from:1,to:4,level:2}],'Diagrama sintactică a secțiunii var: prin virgulă se pot enumera mai multe nume');
+
+/* ---------- 1. sort game ---------- */
+const SORT=[
+  ['Numărul de zile dintr-o săptămână','c','7 întotdeauna.'],['Temperatura aerului de afară','v','Se schimbă pe parcursul zilei.'],
+  ['Anul primei atestări a Chișinăului (1436)','c','Istoria nu se schimbă.'],['Cursul leului față de euro','v','Se schimbă în fiecare zi.'],
+  ['Numărul de minute dintr-o oră','c','Întotdeauna 60.'],['Media notelor unui elev','v','Se schimbă cu fiecare notă nouă.'],
+  ['Accelerația gravitațională 9.81','c','Pentru problemele școlare este o mărime constantă.'],['Numărul de vizualizări ale unui video','v','Crește cu fiecare vizualizare.'],
+  ['Nota maximă (10)','c','În sistemul de notare din Moldova este întotdeauna 10.'],['Răspunsul dumneavoastră la test','v','Elevul îl poate schimba.']
+];
+let sortSel=null;const sortTried=new Set();let sortLeft=SORT.length;
+const sc=$('#sort-chips');
+SORT.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=s[0];b.dataset.i=i;
+  b.onclick=()=>{sc.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');sortSel=i};sc.appendChild(b)});
+function sortDrop(bin){const fb=$('#sort-fb');if(sortSel===null){fb.className='feedback';fb.textContent='Mai întâi alegeți o cartelă.';return}
+  const s=SORT[sortSel],chip=sc.querySelector(`[data-i="${sortSel}"]`);
+  if(s[1]===bin){chip.classList.remove('sel');chip.classList.add('done');const it=document.createElement('span');it.className='placed';it.textContent=s[0];$('#bin-'+bin+' .items').appendChild(it);
+    if(!sortTried.has(sortSel))addPts(1);fb.className='feedback ok';fb.textContent='Corect. '+s[2];sortSel=null;sortLeft--;if(!sortLeft)fb.textContent+=' Toate cartelele au fost așezate!'}
+  else{sortTried.add(sortSel);fb.className='feedback err';fb.textContent='Mai gândiți-vă. '+(bin==='c'?'Se poate schimba această valoare cât timp programul lucrează?':'Se întâmplă ca această valoare să fie alta?')}}
+$('#bin-c').onclick=()=>sortDrop('c');$('#bin-v').onclick=()=>sortDrop('v');
+
+/* ---------- 2. structure ---------- */
+document.querySelectorAll('#struct .sblock').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.k;document.querySelectorAll('#struct .sblock').forEach(x=>x.classList.toggle('dim',x!==b));
+  const info={p:'Antetul nu este obligatoriu în Turbo Pascal, dar se obișnuiește să fie scris. După numele programului se pune punct și virgulă.',
+    c:'<b>const</b> conține constantele. Valorile lor se dau o singură dată și nu se schimbă. Încercarea de a scrie în program <code>MaxMark := 12;</code> va produce o eroare de compilare.',
+    t:'<b>type</b> conține tipurile proprii. Tipul în sine nu ocupă memorie pentru date: este un șablon după care se creează apoi variabile.',
+    v:'<b>var</b> conține variabilele. Calculatorul rezervă pentru fiecare o celulă de memorie de mărimea necesară: pentru <code>real</code> mai mare decât pentru <code>boolean</code>.',
+    b:'<b>begin … end.</b> conține acțiunile. Aici se poate folosi doar ceea ce este declarat mai sus. După ultimul <code>end</code> se pune punct.'}[k];
+  $('#struct-info').innerHTML=info}));
+
+/* ---------- 3. const type quiz ---------- */
+const CQ=[['2026','integer','Număr întreg, fără punct.'],['-15','integer','Semnul minus nu schimbă tipul: este un număr întreg.'],['9.81','real','Există punct zecimal, deci real.'],
+  ['1.5E3','real','Scriere cu ordin: 1.5·10³ = 1500.0. Este real, chiar dacă valoarea este „rotundă”.'],["'R'",'char','Un singur caracter între apostrofuri: char.'],
+  ["'Chisinau'",'string','Mai multe caractere între apostrofuri: string.'],['false','boolean','true și false sunt valori ale tipului logic.'],
+  ["'5'",'char','Capcană: o cifră între apostrofuri este un caracter, nu un număr. Cu ea nu se pot face operații aritmetice.'],['5.0','real','Capcană: punctul face numărul real, deși partea fracționară este zero.']];
+const OPTS=['integer','real','char','string','boolean'];
+const cqEl=$('#ctype-quiz');
+CQ.forEach(q=>{const r=document.createElement('div');r.className='qrow';r.innerHTML=`<span class="lit">${esc(q[0])}</span><div class="opts"></div><div class="why" hidden></div>`;
+  const o=r.querySelector('.opts');let tried=false,done=false;
+  OPTS.forEach(op=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=op;
+    b.onclick=()=>{if(done)return;if(op===q[1]){b.classList.add('right');done=true;if(!tried)addPts(1);const w=r.querySelector('.why');w.hidden=false;w.textContent=q[2]}else{b.classList.add('wrong');tried=true}};o.appendChild(b)});
+  cqEl.appendChild(r)});
+
+/* ---------- 4. builders ---------- */
+function hlDecl(s){return esc(s).replace(/\b(type|const|var)\b/g,'<span class="kt">$1</span>').replace(/(&#39;|')[^']*'/g,m=>'<span class="str">'+m+'</span>')}
+function errBox(e){return `<div class="status err">${esc(e.msg)}${e.hint?`<span class="hint">${esc(e.hint)}</span>`:''}</div>`}
+function buildEnum(){const nm=$('#en-name').value.trim()||'?';const vals=$('#en-vals').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const src=`type\n  ${nm} = (${vals.join(', ')});`;$('#en-code').innerHTML=hlDecl(src);
+  try{const r=analyze(src);const t=r.decls[0].type;
+    $('#en-out').innerHTML=`<div class="small" style="margin-bottom:6px">Mulțimea valorilor: ${t.values.length} în total. Numărul de ordine al lui <code>ord</code> începe de la 0.</div><div class="vals">${t.values.map((v,i)=>`<span class="val"><i>${i}</i>${esc(v)}</span>`).join('')}</div><p class="small muted" style="margin-top:8px">Valorile sunt ordonate: <code>${esc(t.values[0])} &lt; ${esc(t.values[t.values.length-1]||t.values[0])}</code>${t.values.length>1?`, <code>succ(${esc(t.values[0])}) = ${esc(t.values[1])}</code>`:''}.</p>`}
+  catch(e){$('#en-out').innerHTML=e instanceof PErr?errBox(e):'' }}
+function buildIv(){const nm=$('#iv-name').value.trim()||'?',lo=$('#iv-lo').value.trim(),hi=$('#iv-hi').value.trim();
+  const needEnum=/^[A-Za-z_]/.test(lo)&&!/^(true|false|maxint)$/i.test(lo);
+  const pre=needEnum?`type\n  Day = (Luni, Marti, Miercuri, Joi, Vineri);\n`:'type\n';
+  const src=`${pre}  ${nm} = ${lo}..${hi};`;$('#iv-code').innerHTML=hlDecl(src);
+  try{const r=analyze(src);const t=r.decls[r.decls.length-1].type;const a=ordv(t,t.lo),b=ordv(t,t.hi),cnt=b-a+1;const list=[];
+    for(let k=a;k<=Math.min(b,a+19);k++){const v=t.base.kind==='char'?String.fromCharCode(k):t.base.kind==='bool'?!!k:k;list.push(fmtVal(t.base,v))}
+    $('#iv-out').innerHTML=`<div class="small" style="margin-bottom:6px">Tipul de bază: <b>${esc(typeName(t.base))}</b>. Numărul de valori: <b>${cnt}</b>.</div><div class="vals">${list.map(v=>`<span class="val">${esc(v)}</span>`).join('')}${cnt>20?'<span class="val">…</span>':''}</div>`}
+  catch(e){$('#iv-out').innerHTML=e instanceof PErr?errBox(e):''}}
+['#en-name','#en-vals'].forEach(s=>$(s).addEventListener('input',buildEnum));
+['#iv-name','#iv-lo','#iv-hi'].forEach(s=>$(s).addEventListener('input',buildIv));
+document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{const [l,h]=b.dataset.iv.split(',');$('#iv-lo').value=l;$('#iv-hi').value=h;buildIv()});
+buildEnum();buildIv();
+
+/* ---------- 5. boxes ---------- */
+const BOX_SRC=`const MaxMark = 10;
+type Mark = 1..MaxMark;
+  Day = (Luni, Marti, Miercuri, Joi, Vineri);
+var age: integer; height: real; initial: char; city: string;
+  passed: boolean; grade: Mark; today: Day;`;
+const boxScope=analyze(BOX_SRC).scope;
+const BOXV=['age','height','initial','city','passed','grade','today'];
+const BCHIPS=['16','1.72',"'A'","'Chisinau'",'true','9','11','Joi',"'Luni'",'3.5',"'AB'",'0',"'false'",'-3'];
+let bSel=null;const bTried=new Set();let bLeft=BCHIPS.length;
+const bc=$('#box-chips'),bx=$('#boxes');
+BCHIPS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='chip mono';b.textContent=c;b.dataset.i=i;
+  b.onclick=()=>{bc.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');bSel=i};bc.appendChild(b)});
+BOXV.forEach(v=>{const e=boxScope.get(v);const b=document.createElement('button');b.type='button';b.className='box';
+  b.innerHTML=`<span class="bn">${v}</span><span class="bty">${esc(typeName(e.type))}</span><span class="bv">?</span>`;
+  b.onclick=()=>{const fb=$('#box-fb');if(bSel===null){fb.className='feedback';fb.textContent='Mai întâi alegeți o valoare.';return}
+    const raw=BCHIPS[bSel];let res;try{res=compat(e.type,parseValue(raw,boxScope),raw)}catch(er){res={ok:false,msg:er.msg}}
+    b.classList.remove('flash-ok','flash-err');void b.offsetWidth;
+    if(res.ok){b.classList.add('flash-ok');b.querySelector('.bv').textContent=raw;const chip=bc.querySelector(`[data-i="${bSel}"]`);chip.classList.remove('sel');chip.classList.add('done');
+      if(!bTried.has(bSel))addPts(1);fb.className='feedback ok';fb.textContent=`${v} := ${raw};  Se potrivește. ${res.msg||''}`;bSel=null;bLeft--;if(!bLeft)fb.textContent+=' Toate valorile au fost așezate!'}
+    else{b.classList.add('flash-err');bTried.add(bSel);fb.className='feedback err';fb.textContent=`${v} := ${raw};  Eroare: ${res.msg}`}};
+  bx.appendChild(b)});
+
+/* ---------- 6. lab ---------- */
+const EX1=`program Journal;
+const
+  MaxMark = 10;
+  School  = 'Liceul nr. 1';
+type
+  Mark = 1..MaxMark;
+  Day  = (Luni, Marti, Miercuri, Joi, Vineri);
+var
+  pupil, teacher : string;
+  grade   : Mark;
+  today   : Day;
+  average : real;
+  level   : 1..3;`;
+const EX2=`const
+  Pi2 = 6.28;
+  Year := 2026;
+var
+  count: integer;`;
+const EX3=`{ Biblioteca școlii: completați declarările }
+const
+  MaxBooks = 5;      { câte cărți se pot împrumuta }
+
+type
+  Genre = (Novel, Poetry, Science);
+
+var
+  title  : string;
+  genre  : Genre;
+`;
+let labScope=null;
+function runLab(){const src=$('#lab-src').value;const lines=src.split('\n');
+  const listing=bad=>`<div class="listing">${lines.map((l,i)=>`<div class="${i+1===bad?'bad':''}"><span>${i+1}</span>${esc(l)||' '}</div>`).join('')}</div>`;
+  try{const r=analyze(src);labScope=r.scope;
+    const C=r.decls.filter(d=>d.cat==='const'),Ty=r.decls.filter(d=>d.cat==='type'),V=r.decls.filter(d=>d.cat==='var');
+    $('#lab-status').innerHTML=`<div class="status ok">Compilarea a reușit. Constante: ${C.length}, tipuri: ${Ty.length}, variabile: ${V.length}.</div>`;
+    $('#lab-listing').innerHTML='';
+    const col=(title,cls,arr,f)=>arr.length?`<div class="col"><h4 class="k${cls}">${title}</h4>${arr.map(f).join('')}</div>`:'';
+    const valSet=t=>{const b=baseOf(t);if(b.kind==='enum'&&t.kind!=='range')return `${b.values.length} valori`;if(t.kind==='range'){const n=ordv(t,t.hi)-ordv(t,t.lo)+1;return `${n} valori`}if(t.kind==='string'&&t.max)return `până la ${t.max} caractere`;return {int:'numere întregi',real:'numere fracționare',bool:'true / false',char:'un singur caracter',string:'text',enum:''}[b.kind]};
+    $('#lab-mem').innerHTML=col('Constante','c',C,d=>`<div class="mitem c"><b>${esc(d.name)}</b><span>= ${esc(fmtVal(d.type,d.v))}</span><small>${esc(typeName(baseOf(d.type)))}, nu se schimbă</small></div>`)
+      +col('Tipuri','t',Ty,d=>`<div class="mitem t"><b>${esc(d.name)}</b><span>${d.alias?'= '+esc(typeName(d.type)):esc(d.type.kind==='enum'?'('+d.type.values.join(', ')+')':typeName({...d.type,name:null}))}</span><small>${d.alias?'identic cu tipul '+esc(typeName(d.type)):valSet(d.type)}</small></div>`)
+      +col('Variabile','v',V,d=>`<div class="mitem v"><b>${esc(d.name)}</b><span>: ${esc(typeName(d.type))}</span><small>${valSet(d.type)}; valoarea încă nu este definită</small></div>`)
+      +(r.notes.length?`<div class="notes">${r.notes.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:'');
+  }catch(e){if(!(e instanceof PErr))throw e;labScope=null;
+    $('#lab-status').innerHTML=`<div class="status err"><b>Eroare în rândul ${e.line}:</b> ${esc(e.msg)}${e.hint?`<span class="hint">${esc(e.hint)}</span>`:''}</div>`;
+    $('#lab-listing').innerHTML=listing(e.line);$('#lab-mem').innerHTML=''}}
+function runAsg(){const out=$('#asg-out');const s=$('#asg').value.trim();
+  if(!labScope){out.className='feedback err';out.textContent='Mai întâi corectați greșelile din partea declarativă.';return}
+  let m=/^([A-Za-z_][A-Za-z0-9_]*)\s*(:=|=)\s*(.+?);?\s*$/.exec(s);
+  if(!m){out.className='feedback err';out.textContent='Scrieți atribuirea astfel: nume := valoare';return}
+  if(m[2]==='='){out.className='feedback err';out.textContent='Atribuirea se scrie „:=”. Un singur semn „=” înseamnă în program comparare.';return}
+  const e=labScope.get(m[1].toLowerCase());
+  if(!e){out.className='feedback err';out.textContent=`Numele „${m[1]}” nu este declarat.`;return}
+  if(e.cat==='const'){out.className='feedback err';out.textContent=`„${m[1]}” este o constantă. Valoarea ei ${fmtVal(e.type,e.v)} este dată în secțiunea const și nu se schimbă în program.`;return}
+  if(e.cat!=='var'){out.className='feedback err';out.textContent=`„${m[1]}” — ${e.cat==='type'?'tip':'o valoare a enumerării'}, nu i se poate atribui nimic.`;return}
+  let res;try{const v=parseValue(m[3],labScope);res=compat(e.type,v,m[3])}catch(er){res={ok:false,msg:er.msg+(er.hint?' '+er.hint:'')}}
+  out.className='feedback '+(res.ok?'ok':'err');out.textContent=res.ok?`Admis. ${res.msg||''}`:`Eroare: ${res.msg}`}
+$('#lab-run').onclick=runLab;$('#asg-run').onclick=runAsg;
+$('#asg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runAsg()}});
+$('#lab-src').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runLab()}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const t=e.target,a=t.selectionStart;t.setRangeText('  ',a,t.selectionEnd,'end')}});
+$('#ex1').onclick=()=>{$('#lab-src').value=EX1;runLab()};$('#ex2').onclick=()=>{$('#lab-src').value=EX2;runLab()};$('#ex3').onclick=()=>{$('#lab-src').value=EX3;runLab();$('#lab-src').focus()};
+$('#lab-src').value=EX1;runLab();
+
+/* ---------- 7. find error ---------- */
+const FE=[
+  ['const',0],['  Days = 7;',0],['  G = 9,81;',1,'Partea fracționară se desparte prin punct: 9.81.'],["  School := 'Liceu';",1,'În const se scrie „=”, nu „:=”.'],
+  ['type',0],['  Mark = 1..10;',0],['  Part = 0.5..2.5;',1,'Subdomeniul nu se poate construi din numere reale.'],['  Color = (Red, Green, Blue);',0],
+  ['var',0],['  2pupils: integer;',1,'Numele nu poate începe cu o cifră.'],['  name, city: string;',0],['  avg = real;',1,'În var după nume se pun două puncte: avg: real;'],
+  ['  end: char;',1,'end este cuvânt rezervat și nu poate fi folosit ca nume.'],['  paint: Color;',0]];
+const feEl=$('#fe');let feChecked=false;
+function feRender(){feEl.innerHTML='';feChecked=false;$('#fe-fb').textContent='';
+  FE.forEach((l,i)=>{const hdr=/^(const|type|var)$/.test(l[0]);const b=document.createElement(hdr?'div':'button');if(!hdr)b.type='button';b.className='feline'+(hdr?' hdr':'');b.innerHTML=`<span class="n">${i+1}</span><span>${hlDecl(l[0])}</span>`;
+    if(!hdr)b.onclick=()=>{if(feChecked)return;b.classList.toggle('mark');b.setAttribute('aria-pressed',b.classList.contains('mark'))};b.dataset.i=i;feEl.appendChild(b)})}
+$('#fe-check').onclick=()=>{if(feChecked)return;feChecked=true;let hit=0,fp=0;const total=FE.filter(l=>l[1]).length;
+  feEl.querySelectorAll('.feline').forEach(b=>{const l=FE[b.dataset.i];const m=b.classList.contains('mark');b.classList.remove('mark');
+    if(l[1]){b.classList.add(m?'hit':'miss');b.insertAdjacentHTML('beforeend',`<span class="ex">${m?'Găsit. ':'Omis. '}${esc(l[2])}</span>`);if(m)hit++}
+    else if(m){fp++;b.classList.add('miss');b.insertAdjacentHTML('beforeend','<span class="ex">Aici nu este greșeală.</span>')}});
+  addPts(hit);const fb=$('#fe-fb');fb.className='feedback '+(hit===total&&!fp?'ok':'');fb.textContent=`Găsite: ${hit} din ${total}${fp?`, marcaje în plus: ${fp}`:''}.`};
+$('#fe-reset').onclick=feRender;feRender();
+
+/* ---------- 8. test ---------- */
+const Q=[
+  ['În ce secțiune se declară constantele?',['var','const','type','begin … end'],1,'Constantele se declară în secțiunea const.'],
+  ['Care scriere este corectă?',['const N := 10;','const N: 10;','const N = 10;','var N = 10;'],2,'În const se folosește semnul „=”.'],
+  ["Ce tip are constanta  C = 'Z'; ?",['string','char','integer','boolean'],1,'Un singur caracter între apostrofuri: char.'],
+  ['N este o constantă. Ce se întâmplă la  N := 20;  în program?',['N devine egal cu 20','Eroare de compilare','N devine egal cu 0','Nu se schimbă nimic, nu apare eroare'],1,'Valoarea unei constante nu poate fi schimbată, compilatorul semnalează o eroare.'],
+  ['Care dintre tipuri este subdomeniu?',['(Red, Green)','real','1..10',"'a'"],2,'Subdomeniul se scrie cu două puncte alăturate.'],
+  ['Ce valori poate primi variabila  x: 3..6; ?',['3 și 6','3, 4, 5, 6','oricare de la 3.0 la 6.0','4 și 5'],1,'Subdomeniul include ambele limite și toate numerele întregi dintre ele.'],
+  ['De ce nu se poate declara  type T = 0.0..1.0; ?',['Subdomeniul este prea mic','Nu se poate începe cu zero','real nu este tip ordinal','Trebuie scris în secțiunea var'],2,'Numerele reale nu au o valoare „următoare”.'],
+  ['Câte variabile sunt declarate?   var a, b, c: integer;  x: real;',['2','3','4','1'],2,'a, b, c și x sunt patru variabile.'],
+  ['Ce ordine a secțiunilor este acceptată în Pascal?',['var → type → const','const → type → var','type → const → var','ordinea nu contează și nu este stabilită'],1,'const → type → var: fiecare nume este declarat înainte de folosire.']];
+const qf=$('#quiz');
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="qt">${i+1}. ${esc(q[0])}</div><div class="ans">${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" id="q${i}_${j}" value="${j}"><span class="mono">${esc(a)}</span></label>`).join('')}</div><div class="ex" hidden></div>`;qf.appendChild(d)});
+let quizDone=false;
+$('#quiz-check').onclick=()=>{if(quizDone)return;let ok=0,miss=0;
+  Q.forEach((q,i)=>{const sel=qf.querySelector(`input[name=q${i}]:checked`);if(!sel){miss++;return}});
+  if(miss){$('#quiz-res').textContent=`Răspundeți la toate întrebările (au rămas ${miss}).`;return}
+  quizDone=true;
+  Q.forEach((q,i)=>{const sel=qf.querySelector(`input[name=q${i}]:checked`);const v=+sel.value;const box=qf.children[i];
+    box.querySelectorAll('label').forEach((l,j)=>{if(j===q[2])l.classList.add('right');else if(j===v)l.classList.add('wrong')});
+    if(v===q[2])ok++;else{const ex=box.querySelector('.ex');ex.hidden=false;ex.textContent=q[3]}
+    box.querySelectorAll('input').forEach(x=>x.disabled=true)});
+  addPts(ok);const mark=Math.max(1,Math.round(ok/Q.length*10));
+  $('#quiz-res').textContent=`${ok} din ${Q.length} · orientativ ${mark} din 10`};
+$('#quiz-reset').onclick=()=>{quizDone=false;qf.reset();qf.querySelectorAll('label').forEach(l=>l.classList.remove('right','wrong'));qf.querySelectorAll('input').forEach(x=>x.disabled=false);qf.querySelectorAll('.ex').forEach(x=>x.hidden=true);$('#quiz-res').textContent=''};
+
+/* ---------- 9. reflection ---------- */
+const RF=['Deosebesc constanta de variabilă','Scriu secțiunea const fără greșeli','Pot descrie o enumerare și un subdomeniu','Declar variabile în secțiunea var','Determin tipul constantei după scriere'];
+let saved={};try{saved=JSON.parse(pageStore.getItem('u12-refl')||'{}')}catch(e){}
+const rf=$('#refl');
+RF.forEach((t,i)=>{const r=document.createElement('div');r.className='rrow';r.innerHTML=`<span class="small">${esc(t)}</span><div class="lights">${[['g','Am înțeles'],['y','Aproape'],['r','Am nevoie de ajutor']].map(([c,l])=>`<button type="button" class="light ${c}${saved[i]===c?' on':''}" data-c="${c}">${l}</button>`).join('')}</div>`;
+  r.querySelectorAll('.light').forEach(b=>b.onclick=()=>{r.querySelectorAll('.light').forEach(x=>x.classList.remove('on'));b.classList.add('on');saved[i]=b.dataset.c;try{pageStore.setItem('u12-refl',JSON.stringify(saved))}catch(e){}});
+  rf.appendChild(r)});
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='sov:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><title>Идентичные и перечисляемые типы</title>
+<meta name="description" content="Интерактивный урок по Pascal для 10 класса на русском и румынском: идентичные, совместимые и перечисляемые типы данных. Ученик переключает примеры, исследует ord, succ и pred, проходит проверку из девяти вопросов, выполняет практику и домашнее задание. Синие, жёлтые и белые блоки во всю ширину экрана. Tipuri identice, compatibile și enumerare.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--g:max(4vw,16px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#EEF2FA;overflow-x:clip}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #F5C518;outline-offset:2px;box-shadow:0 0 0 6px #10204A}
+.code{margin:0;box-sizing:border-box;background:#0B1F8F;color:#FFFFFF;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px;line-height:1.6;padding:24px 28px;white-space:pre;overflow-x:auto;box-shadow:inset 0 0 0 3px #0B1F8F,inset 0 0 0 5px #B8C4F0}
+.tab{border:3px solid #10204A;background:#FFFFFF;color:#10204A;font-weight:700;font-size:17px;padding:10px 6px;flex:1 1 0;min-width:0;min-height:48px}
+.tab:hover{background:#FFF3C2}
+.tab.on{background:#10204A;color:#FFFFFF}
+.chip{border:3px solid #10204A;background:#FFFFFF;color:#10204A;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px 8px}
+.chip:hover{background:#FFF3C2}
+.chip.on{background:#F5C518}
+.chip .nm{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;font-size:17px}
+.chip .no{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px;color:#10204A;background:#E6ECFA;padding:2px 8px}
+.chip.on .no{background:#10204A;color:#FFFFFF}
+.ans{border:3px solid #10204A;background:#FFFFFF;color:#10204A;font-size:21px;font-weight:700;padding:16px 20px;flex:1 1 0;min-height:64px}
+.ans:hover:not(:disabled){background:#FFF3C2}
+.ans:disabled{opacity:.5;cursor:default}
+.go{border:3px solid #10204A;background:#F5C518;color:#10204A;font-size:19px;font-weight:700;padding:14px 24px;min-height:56px}
+.go:hover{background:#FFD84D}
+
+#lang{position:absolute;top:14px;right:var(--g);display:flex;z-index:2}#lang button{width:48px;min-height:44px;font:700 16px Onest,system-ui,sans-serif;border:2px solid #F5C518;background:none;color:#fff}#lang [aria-pressed=true]{background:#F5C518;color:#10204A}
+.tabs{flex-wrap:wrap}.root .tab{flex:1 1 auto;padding:10px 12px}header .g3>div>span:first-child{flex:none}
+.hd{flex-wrap:wrap}h2{flex:1 1 0;overflow-wrap:break-word}header .hd{padding-right:120px}
+.hd>div.hd{flex:1 1 280px;flex-wrap:nowrap}
+@media(max-width:1000px){.g2,.g3{grid-template-columns:minmax(0,1fr)!important}.g3{gap:16px!important}.root .code{font-size:16px!important;padding:18px 16px}}
+@media(max-width:620px){.root .code{font-size:14px!important;min-height:0!important}
+.row{grid-template-columns:minmax(0,1fr) auto!important}.row>:nth-child(2){grid-column:1/-1;grid-row:2}
+.ex{grid-template-columns:minmax(0,1fr)!important}.ex>:nth-child(2){display:none}
+.tabs{flex-wrap:wrap}.chip{flex:1 1 22%}.chip .nm{font-size:14px}.ans{font-size:18px;padding:14px 8px}
+header .hd{padding-top:40px;padding-right:0}}
+</style></head><body>
+<div id="lang" role="group" aria-label="Язык / Limba"><button type="button" id="l-ru">RU</button><button type="button" id="l-ro">RO</button></div>
+<div id="app"></div>
+<template id="t-ru"><div class="root" style="background:#EEF2FA;color:#10204A;font-family:'Onest',system-ui,sans-serif;display:flex;flex-direction:column">
+
+<header style="background:#10204A;padding:clamp(28px,4vw,64px) var(--g) clamp(24px,3vw,48px);display:flex;flex-direction:column;gap:22px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="background:#F5C518;color:#10204A;font-weight:700;font-size:18px;padding:8px 16px;letter-spacing:.08em;text-transform:uppercase">Информатика</span>
+<span style="color:#D3DCF7;font-size:21px">10 класс · Язык Pascal · Типы данных</span>
+</div>
+<h1 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:800;font-size:clamp(23px,4vw,64px);line-height:1.2;color:#FFFFFF">
+<span style="display:block">Идентичные и совместимые типы.</span>
+<span style="display:block;color:#F5C518">Перечисляемые типы данных</span>
+</h1>
+<div class="g3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:2px solid #3A4C8A;padding-top:24px;margin-top:6px">
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#F5C518">01</span><span style="color:#FFFFFF;font-size:19px;line-height:1.4">Отличать идентичные типы от совместимых</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#F5C518">02</span><span style="color:#FFFFFF;font-size:19px;line-height:1.4">Описывать и использовать перечисляемые типы</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#F5C518">03</span><span style="color:#FFFFFF;font-size:19px;line-height:1.4">Применять функции ord, succ, pred</span></div>
+</div>
+</header>
+
+<main style="padding:clamp(24px,4vw,56px) var(--g) clamp(32px,4vw,64px);display:flex;flex-direction:column;gap:48px">
+
+<div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start">
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:22px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">1</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Идентичные типы</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5">Идентичные типы — это один и тот же тип. Переменные таких типов можно присваивать друг другу и передавать в var-параметры.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>у типов <b>одно и то же имя</b>;</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>одно имя объявлено <b>другим именем</b>: type B = A;</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>переменные описаны <b>в одном списке</b>: var a, b: ...;</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;border-top:3px solid #10204A;padding-top:22px">
+<div style="font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#3A4A78">Попробуй: можно ли выполнить a := b ?</div>
+<div class="tabs" style="display:flex;gap:8px">
+<sc-for list="{{ idTabs }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+</div>
+<pre class="code"><sc-for list="{{ idTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<sc-if value="{{ idOk }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#E3F4EA;border:3px solid #17663F;color:#10381F;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+<div><b>Допустимо.</b> {{ idWhy }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ idBad }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#FBE7E4;border:3px solid #A8281E;color:#4A0F0A;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+<div><b>Ошибка.</b> {{ idWhy }}</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:22px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">2</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Совместимые типы</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5">Тип совместим с другим, если значение одного можно присвоить переменной другого. Идентичные типы совместимы всегда, но не только они.</p>
+<div style="display:flex;flex-direction:column">
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">a := b</code>
+<span style="font-size:17px;line-height:1.4">Идентичные типы — совместимы всегда.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>можно</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">x := n</code>
+<span style="font-size:17px;line-height:1.4">Интервал и его базовый тип (x: 1..10, n: integer). Значение должно попасть в диапазон.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>можно</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">b := i</code>
+<span style="font-size:17px;line-height:1.4">Целые типы между собой (b: byte, i: integer). При выходе за диапазон — ошибка выполнения.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>можно</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">r := i</code>
+<span style="font-size:17px;line-height:1.4">Целое → вещественное (r: real, i: integer). Преобразуется автоматически.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>можно</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">i := r</code>
+<span style="font-size:17px;line-height:1.4">Вещественное → целое. Только через round(r) или trunc(r).</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#FBE7E4;color:#A8281E;border:2px solid #A8281E;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>нельзя</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">s := c</code>
+<span style="font-size:17px;line-height:1.4">Символ → строка (c: char, s: string). Наоборот, c := s, нельзя.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>можно</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF;border-bottom:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">d := 2</code>
+<span style="font-size:17px;line-height:1.4">Число и перечисляемый тип (d: Day) несовместимы. Нужны ord и succ.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#FBE7E4;color:#A8281E;border:2px solid #A8281E;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>нельзя</span>
+</div>
+
+</div>
+</section>
+</div>
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:28px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">3</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Перечисляемые типы</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5;max-width:80em">Перечисляемый тип задаётся списком имён значений. Значения нумеруются с нуля в порядке перечисления, поэтому тип считается порядковым.</p>
+
+<div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start">
+
+<div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+<pre class="code" style="font-size:17px"><sc-for list="{{ syntaxTokens }}" as="tk" hint-placeholder-count="20"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Порядковый тип: работают <b>ord, succ, pred</b> и сравнения &lt;, &gt;, =.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Можно использовать как <b>счётчик for</b>, индекс массива, метку case и в интервале Mon..Fri.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Арифметики нет: Mon + 1 — ошибка, пишем <b>succ(Mon)</b>.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Одно имя значения нельзя использовать <b>в двух типах</b>.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>В стандартном Pascal read и write с такими значениями не работают: выводим <b>ord(d)</b> или используем case.</span></div>
+</div>
+<div style="font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#3A4A78;margin-top:4px">Пример программы</div>
+<pre class="code" style="font-size:17px"><sc-for list="{{ sampleTokens }}" as="tk" hint-placeholder-count="40"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0;background:#EEF2FA;border:3px solid #10204A;padding:28px">
+<div style="font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#3A4A78">Исследователь типа: выбери тип и значение</div>
+<div class="tabs" style="display:flex;gap:8px">
+<sc-for list="{{ setTabs }}" as="t" hint-placeholder-count="3"><button class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+</div>
+<pre class="code" style="font-size:17px"><sc-for list="{{ enumTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<div class="tabs" style="display:flex;gap:8px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="7"><button class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}"><span class="nm">{{ c.name }}</span><span class="no">{{ c.ord }}</span></button></sc-for>
+</div>
+<div style="font-size:16px;color:#3A4A78;margin-top:-6px">Число под значением — его номер, ord.</div>
+<div style="display:flex;flex-direction:column;background:#FFFFFF;border:3px solid #10204A">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+<div class="ex" style="display:grid;grid-template-columns:minmax(0,0.8fr) 28px minmax(0,1.2fr);gap:10px;align-items:center;padding:14px 18px;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700">{{ r.expr }}</code>
+<span style="font-size:20px;color:#3A4A78" aria-hidden="true">→</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color: {{ r.color }}">{{ r.res }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:26px">
+<div class="hd" style="display:flex;align-items:center;justify-content:space-between;gap:18px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#10204A;color:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">?</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Проверь себя: компилятор или ошибка</h2>
+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:19px;white-space:nowrap">Баллы: {{ score }}</div>
+</div>
+
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<div class="g2" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:40px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="hd" style="display:flex;align-items:center;gap:16px">
+<span style="font-weight:700;font-size:18px;white-space:nowrap">Вопрос {{ qNum }} из {{ qTotal }}</span>
+<div style="flex:1;height:10px;background:#D5DCEF;border:2px solid #10204A"><div style="height:100%;background:#F5C518;width: {{ pct }}"></div></div>
+</div>
+<pre class="code" style="min-height:230px"><sc-for list="{{ qTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+<div style="font-size:22px;font-weight:700;line-height:1.35">Компилируется ли эта программа без ошибок?</div>
+<div style="display:flex;gap:14px">
+<button class="ans" disabled="{{ answered }}" onClick="{{ pickOk }}">Допустимо</button>
+<button class="ans" disabled="{{ answered }}" onClick="{{ pickErr }}">Ошибка</button>
+</div>
+<sc-if value="{{ notAnswered }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:18px;color:#3A4A78;line-height:1.4">Выбери ответ — здесь появится разбор.</div>
+</sc-if>
+<sc-if value="{{ isRight }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#E3F4EA;border:3px solid #17663F;color:#10381F;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+<div><b>Верно: {{ correctWord }}.</b> {{ why }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ isWrong }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#FBE7E4;border:3px solid #A8281E;color:#4A0F0A;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+<div><b>Неверно. Правильный ответ: {{ correctWord }}.</b> {{ why }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<div><button class="go" onClick="{{ next }}">{{ nextLabel }}</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start;background:#EEF2FA;border:3px solid #10204A;padding:clamp(16px,2.6vw,40px)">
+<div style="font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(26px,3vw,40px)">Результат: {{ score }} из {{ qTotal }}</div>
+<div style="font-size:22px;line-height:1.4">{{ resultText }}</div>
+<button class="go" onClick="{{ restart }}">Пройти заново</button>
+</div>
+</sc-if>
+</section>
+
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:26px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">4</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Практическая работа</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5;max-width:80em">Выполни задания в тетради или в среде Pascal, затем нажми кнопку и сравни с решением. Среда: Free Pascal или PascalABC.NET.</p>
+<div style="display:flex;flex-direction:column;gap:24px">
+<sc-for list="{{ practItems }}" as="p" hint-placeholder-count="3">
+<div style="border:3px solid #10204A;background:#EEF2FA;padding:clamp(14px,2vw,28px);display:flex;flex-direction:column;gap:18px">
+<div class="hd" style="display:flex;align-items:center;gap:16px">
+<span style="background:#10204A;color:#F5C518;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;padding:6px 12px">Задание {{ p.num }}</span>
+<span style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px">{{ p.title }}</span>
+</div>
+<div style="font-size:19px;line-height:1.5">{{ p.text }}</div>
+<sc-if value="{{ p.hasCode }}" hint-placeholder-val="{{ true }}">
+<pre class="code" style="font-size:17px"><sc-for list="{{ p.taskTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+</sc-if>
+<div><button class="go" aria-expanded="{{ p.expanded }}" onClick="{{ p.toggle }}">{{ p.btn }}</button></div>
+<sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<pre class="code" style="font-size:17px"><sc-for list="{{ p.solTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<div style="display:flex;gap:14px;align-items:flex-start;background:#E3F4EA;border:3px solid #17663F;color:#10381F;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+<div>{{ p.note }}</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background:#10204A;border:3px solid #10204A;box-shadow:8px 8px 0 #F5C518;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:26px;color:#FFFFFF">
+<div class="hd" style="display:flex;align-items:center;justify-content:space-between;gap:18px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;color:#10204A;border:3px solid #F5C518;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">5</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px);color:#FFFFFF">Домашнее задание</h2>
+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:19px;white-space:nowrap;color:#F5C518">Выполнено: {{ hwDoneCount }} из {{ hwTotal }}</div>
+</div>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#D3DCF7">Отмечай выполненные задания. Состояние хранится только в твоём браузере.</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{ hwItems }}" as="h" hint-placeholder-count="5">
+<button onClick="{{ h.toggle }}" aria-pressed="{{ h.pressed }}" style="display:flex;gap:20px;align-items:flex-start;text-align:left;border:3px solid #F5C518;padding:18px 22px;background: {{ h.bg }};color: {{ h.fg }};font-size:19px;line-height:1.45;width:100%;box-sizing:border-box">
+<span style="flex:none;width:30px;height:30px;border:3px solid {{ h.boxBorder }};background: {{ h.boxBg }};display:flex;align-items:center;justify-content:center;margin-top:2px"><sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10204A" stroke-width="4" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if></span>
+<span style="display:flex;flex-direction:column;gap:10px;min-width:0"><span><b>{{ h.title }}</b> {{ h.text }}</span><sc-if value="{{ h.hasCode }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-family:'JetBrains Mono',monospace;font-size:16px;white-space:pre;background:#0B1F8F;color:#FFFFFF;padding:14px 18px;overflow-x:auto">{{ h.code }}</span></sc-if></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+</main>
+
+<footer class="g3" style="margin-top:auto;background:#F5C518;border-top:3px solid #10204A;padding:clamp(28px,3vw,40px) var(--g);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px">Идентичные</div>
+<div style="font-size:19px;line-height:1.45">Одно имя типа. Раздельные описания дают разные типы, даже если выглядят одинаково.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px">Совместимые</div>
+<div style="font-size:19px;line-height:1.45">Значение можно присвоить. Целое → вещественное можно, обратно — только round или trunc.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px">Перечисляемые</div>
+<div style="font-size:19px;line-height:1.45">Нумерация с нуля. Для работы со значениями используем ord, succ, pred.</div>
+</div>
+</footer>
+
+</div>
+</template>
+<template id="t-ro"><div class="root" style="background:#EEF2FA;color:#10204A;font-family:'Onest',system-ui,sans-serif;display:flex;flex-direction:column">
+
+<header style="background:#10204A;padding:clamp(28px,4vw,64px) var(--g) clamp(24px,3vw,48px);display:flex;flex-direction:column;gap:22px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="background:#F5C518;color:#10204A;font-weight:700;font-size:18px;padding:8px 16px;letter-spacing:.08em;text-transform:uppercase">Informatica</span>
+<span style="color:#D3DCF7;font-size:21px">Clasa a X-a · Limbajul Pascal · Tipuri de date</span>
+</div>
+<h1 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:800;font-size:clamp(23px,4vw,64px);line-height:1.2;color:#FFFFFF">
+<span style="display:block">Tipuri identice și compatibile.</span>
+<span style="display:block;color:#F5C518">Tipuri de date enumerare</span>
+</h1>
+<div class="g3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:2px solid #3A4C8A;padding-top:24px;margin-top:6px">
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#F5C518">01</span><span style="color:#FFFFFF;font-size:19px;line-height:1.4">Să deosebim tipurile identice de cele compatibile</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#F5C518">02</span><span style="color:#FFFFFF;font-size:19px;line-height:1.4">Să descriem și să folosim tipuri enumerare</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#F5C518">03</span><span style="color:#FFFFFF;font-size:19px;line-height:1.4">Să aplicăm funcțiile ord, succ, pred</span></div>
+</div>
+</header>
+
+<main style="padding:clamp(24px,4vw,56px) var(--g) clamp(32px,4vw,64px);display:flex;flex-direction:column;gap:48px">
+
+<div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start">
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:22px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">1</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Tipuri identice</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5">Tipurile identice sunt unul și același tip. Variabilele de astfel de tipuri pot fi atribuite una alteia și transmise ca parametri var.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>tipurile au <b>același nume</b>;</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>un nume este declarat <b>prin alt nume</b>: type B = A;</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>variabilele sunt declarate <b>în aceeași listă</b>: var a, b: ...;</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;border-top:3px solid #10204A;padding-top:22px">
+<div style="font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#3A4A78">Încercați: se poate executa a := b ?</div>
+<div class="tabs" style="display:flex;gap:8px">
+<sc-for list="{{ idTabs }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+</div>
+<pre class="code"><sc-for list="{{ idTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<sc-if value="{{ idOk }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#E3F4EA;border:3px solid #17663F;color:#10381F;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+<div><b>Admis.</b> {{ idWhy }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ idBad }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#FBE7E4;border:3px solid #A8281E;color:#4A0F0A;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+<div><b>Eroare.</b> {{ idWhy }}</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:22px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">2</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Tipuri compatibile</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5">Un tip este compatibil cu altul dacă valoarea unuia poate fi atribuită unei variabile de celălalt tip. Tipurile identice sunt întotdeauna compatibile, dar nu numai ele.</p>
+<div style="display:flex;flex-direction:column">
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">a := b</code>
+<span style="font-size:17px;line-height:1.4">Tipurile identice sunt întotdeauna compatibile.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>se poate</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">x := n</code>
+<span style="font-size:17px;line-height:1.4">Subdomeniul și tipul lui de bază (x: 1..10, n: integer). Valoarea trebuie să se afle în interval.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>se poate</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">b := i</code>
+<span style="font-size:17px;line-height:1.4">Tipurile întregi între ele (b: byte, i: integer). La ieșirea din interval apare o eroare de execuție.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>se poate</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">r := i</code>
+<span style="font-size:17px;line-height:1.4">Întreg → real (r: real, i: integer). Se transformă automat.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>se poate</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">i := r</code>
+<span style="font-size:17px;line-height:1.4">Real → întreg. Doar prin round(r) sau trunc(r).</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#FBE7E4;color:#A8281E;border:2px solid #A8281E;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>nu se poate</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">s := c</code>
+<span style="font-size:17px;line-height:1.4">Caracter → șir (c: char, s: string). Invers, c := s, nu se poate.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#E3F4EA;color:#17663F;border:2px solid #17663F;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>se poate</span>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:140px minmax(0,1fr) 100px;gap:14px;align-items:center;padding:12px 0;border-top:2px solid #D5DCEF;border-bottom:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;background:#E6ECFA;padding:8px 6px;text-align:center">d := 2</code>
+<span style="font-size:17px;line-height:1.4">Un număr și un tip enumerare (d: Day) sunt incompatibile. Este nevoie de ord și succ.</span>
+<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#FBE7E4;color:#A8281E;border:2px solid #A8281E;font-weight:700;font-size:15px;padding:6px 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>nu se poate</span>
+</div>
+
+</div>
+</section>
+</div>
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:28px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">3</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Tipuri enumerare</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5;max-width:80em">Tipul enumerare se definește printr-o listă de nume ale valorilor. Valorile se numerotează de la zero, în ordinea enumerării, de aceea tipul este ordinal.</p>
+
+<div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start">
+
+<div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+<pre class="code" style="font-size:17px"><sc-for list="{{ syntaxTokens }}" as="tk" hint-placeholder-count="20"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Tip ordinal: funcționează <b>ord, succ, pred</b> și comparările &lt;, &gt;, =.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Poate fi folosit ca <b>contor for</b>, indice de tablou, etichetă case și în subdomeniul Mon..Fri.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Aritmetică nu există: Mon + 1 este eroare, scriem <b>succ(Mon)</b>.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>Un nume de valoare nu poate fi folosit <b>în două tipuri</b>.</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.4"><span style="flex:none;width:14px;height:14px;background:#F5C518;border:2px solid #10204A;margin-top:6px"></span><span>În Pascal-ul standard read și write nu lucrează cu astfel de valori: afișăm <b>ord(d)</b> sau folosim case.</span></div>
+</div>
+<div style="font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#3A4A78;margin-top:4px">Exemplu de program</div>
+<pre class="code" style="font-size:17px"><sc-for list="{{ sampleTokens }}" as="tk" hint-placeholder-count="40"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0;background:#EEF2FA;border:3px solid #10204A;padding:28px">
+<div style="font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#3A4A78">Exploratorul tipului: alegeți tipul și valoarea</div>
+<div class="tabs" style="display:flex;gap:8px">
+<sc-for list="{{ setTabs }}" as="t" hint-placeholder-count="3"><button class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+</div>
+<pre class="code" style="font-size:17px"><sc-for list="{{ enumTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<div class="tabs" style="display:flex;gap:8px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="7"><button class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}"><span class="nm">{{ c.name }}</span><span class="no">{{ c.ord }}</span></button></sc-for>
+</div>
+<div style="font-size:16px;color:#3A4A78;margin-top:-6px">Numărul de sub valoare este numărul ei de ordine, ord.</div>
+<div style="display:flex;flex-direction:column;background:#FFFFFF;border:3px solid #10204A">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+<div class="ex" style="display:grid;grid-template-columns:minmax(0,0.8fr) 28px minmax(0,1.2fr);gap:10px;align-items:center;padding:14px 18px;border-top:2px solid #D5DCEF">
+<code style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700">{{ r.expr }}</code>
+<span style="font-size:20px;color:#3A4A78" aria-hidden="true">→</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color: {{ r.color }}">{{ r.res }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:26px">
+<div class="hd" style="display:flex;align-items:center;justify-content:space-between;gap:18px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#10204A;color:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">?</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Verificați-vă: se compilează sau este eroare</h2>
+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:19px;white-space:nowrap">Puncte: {{ score }}</div>
+</div>
+
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<div class="g2" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:40px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="hd" style="display:flex;align-items:center;gap:16px">
+<span style="font-weight:700;font-size:18px;white-space:nowrap">Întrebarea {{ qNum }} din {{ qTotal }}</span>
+<div style="flex:1;height:10px;background:#D5DCEF;border:2px solid #10204A"><div style="height:100%;background:#F5C518;width: {{ pct }}"></div></div>
+</div>
+<pre class="code" style="min-height:230px"><sc-for list="{{ qTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+<div style="font-size:22px;font-weight:700;line-height:1.35">Se compilează acest program fără erori?</div>
+<div style="display:flex;gap:14px">
+<button class="ans" disabled="{{ answered }}" onClick="{{ pickOk }}">Admis</button>
+<button class="ans" disabled="{{ answered }}" onClick="{{ pickErr }}">Eroare</button>
+</div>
+<sc-if value="{{ notAnswered }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:18px;color:#3A4A78;line-height:1.4">Alegeți un răspuns: aici va apărea explicația.</div>
+</sc-if>
+<sc-if value="{{ isRight }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#E3F4EA;border:3px solid #17663F;color:#10381F;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+<div><b>Corect: {{ correctWord }}.</b> {{ why }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ isWrong }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:flex-start;background:#FBE7E4;border:3px solid #A8281E;color:#4A0F0A;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8281E" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+<div><b>Greșit. Răspunsul corect: {{ correctWord }}.</b> {{ why }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<div><button class="go" onClick="{{ next }}">{{ nextLabel }}</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start;background:#EEF2FA;border:3px solid #10204A;padding:clamp(16px,2.6vw,40px)">
+<div style="font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(26px,3vw,40px)">Rezultat: {{ score }} din {{ qTotal }}</div>
+<div style="font-size:22px;line-height:1.4">{{ resultText }}</div>
+<button class="go" onClick="{{ restart }}">Parcurge din nou</button>
+</div>
+</sc-if>
+</section>
+
+
+<section style="background:#FFFFFF;border:3px solid #10204A;box-shadow:8px 8px 0 #10204A;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:26px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;border:3px solid #10204A;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">4</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px)">Lucrare practică</h2>
+</div>
+<p style="margin:0;font-size:20px;line-height:1.5;max-width:80em">Rezolvați sarcinile în caiet sau în mediul Pascal, apoi apăsați butonul și comparați cu rezolvarea. Mediul: Free Pascal sau PascalABC.NET.</p>
+<div style="display:flex;flex-direction:column;gap:24px">
+<sc-for list="{{ practItems }}" as="p" hint-placeholder-count="3">
+<div style="border:3px solid #10204A;background:#EEF2FA;padding:clamp(14px,2vw,28px);display:flex;flex-direction:column;gap:18px">
+<div class="hd" style="display:flex;align-items:center;gap:16px">
+<span style="background:#10204A;color:#F5C518;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;padding:6px 12px">Sarcina {{ p.num }}</span>
+<span style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px">{{ p.title }}</span>
+</div>
+<div style="font-size:19px;line-height:1.5">{{ p.text }}</div>
+<sc-if value="{{ p.hasCode }}" hint-placeholder-val="{{ true }}">
+<pre class="code" style="font-size:17px"><sc-for list="{{ p.taskTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+</sc-if>
+<div><button class="go" aria-expanded="{{ p.expanded }}" onClick="{{ p.toggle }}">{{ p.btn }}</button></div>
+<sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<pre class="code" style="font-size:17px"><sc-for list="{{ p.solTokens }}" as="tk" hint-placeholder-count="30"><span style="color: {{ tk.c }}">{{ tk.t }}</span></sc-for></pre>
+<div style="display:flex;gap:14px;align-items:flex-start;background:#E3F4EA;border:3px solid #17663F;color:#10381F;padding:16px 18px;font-size:18px;line-height:1.45">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="3" stroke-linecap="square" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+<div>{{ p.note }}</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background:#10204A;border:3px solid #10204A;box-shadow:8px 8px 0 #F5C518;padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:26px;color:#FFFFFF">
+<div class="hd" style="display:flex;align-items:center;justify-content:space-between;gap:18px">
+<div class="hd" style="display:flex;align-items:center;gap:18px">
+<span style="width:52px;height:52px;background:#F5C518;color:#10204A;border:3px solid #F5C518;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:800;font-size:24px">5</span>
+<h2 style="margin:0;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,32px);color:#FFFFFF">Tema pentru acasă</h2>
+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:19px;white-space:nowrap;color:#F5C518">Îndeplinit: {{ hwDoneCount }} din {{ hwTotal }}</div>
+</div>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#D3DCF7">Bifați sarcinile îndeplinite. Starea se păstrează doar în browserul dumneavoastră.</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{ hwItems }}" as="h" hint-placeholder-count="5">
+<button onClick="{{ h.toggle }}" aria-pressed="{{ h.pressed }}" style="display:flex;gap:20px;align-items:flex-start;text-align:left;border:3px solid #F5C518;padding:18px 22px;background: {{ h.bg }};color: {{ h.fg }};font-size:19px;line-height:1.45;width:100%;box-sizing:border-box">
+<span style="flex:none;width:30px;height:30px;border:3px solid {{ h.boxBorder }};background: {{ h.boxBg }};display:flex;align-items:center;justify-content:center;margin-top:2px"><sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10204A" stroke-width="4" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if></span>
+<span style="display:flex;flex-direction:column;gap:10px;min-width:0"><span><b>{{ h.title }}</b> {{ h.text }}</span><sc-if value="{{ h.hasCode }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-family:'JetBrains Mono',monospace;font-size:16px;white-space:pre;background:#0B1F8F;color:#FFFFFF;padding:14px 18px;overflow-x:auto">{{ h.code }}</span></sc-if></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+</main>
+
+<footer class="g3" style="margin-top:auto;background:#F5C518;border-top:3px solid #10204A;padding:clamp(28px,3vw,40px) var(--g);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px">Identice</div>
+<div style="font-size:19px;line-height:1.45">Un singur nume de tip. Declarările separate dau tipuri diferite, chiar dacă arată la fel.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px">Compatibile</div>
+<div style="font-size:19px;line-height:1.45">Valoarea poate fi atribuită. Întreg → real se poate, invers – doar cu round sau trunc.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px">Enumerare</div>
+<div style="font-size:19px;line-height:1.45">Numerotarea începe de la zero. Pentru lucrul cu valorile folosim ord, succ, pred.</div>
+</div>
+</footer>
+
+</div>
+</template>
+<script>{
+// Состояние урока: одно для обоих языков, хранится в браузере ученика.
+class DCLogic{constructor(p){this.props=p}setState(x){Object.assign(this.state,x);save();draw()}}
+const C={ru:(()=>{
+return class extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { idTab: 0, enumSet: 0, enumSel: 1, qIdx: 0, qChoice: null, score: 0, open: [false, false, false], hw: [false, false, false, false, false] };
+  }
+
+  get practData() {
+    return [
+      { title: 'Идентичны или совместимы?',
+        text: 'Даны описания. Для каждого присваивания (1–8) определи: допустимо оно или нет. Если допустимо, укажи, идентичны типы или только совместимы.',
+        task: "type Mass = array[1..3] of integer;\nvar a, b: Mass;\n    c: Mass;\n    e: array[1..3] of integer;\n    f: array[1..3] of integer;\n    x: byte;\n    n: integer;\n    r: real;\nbegin\n  a := b;   { 1 }\n  c := a;   { 2 }\n  e := f;   { 3 }\n  e := a;   { 4 }\n  n := x;   { 5 }\n  x := n;   { 6 }\n  r := n;   { 7 }\n  n := r;   { 8 }\nend.",
+        sol: "1  можно  — идентичны (один список)\n2  можно  — идентичны (одно имя Mass)\n3  ошибка — раздельные описания, типы разные\n4  ошибка — безымянный тип и Mass не идентичны\n5  можно  — совместимы (byte в integer)\n6  можно  — компилируется, но при n > 255\n          возникнет ошибка во время выполнения\n7  можно  — совместимы (integer в real)\n8  ошибка — нужно n := round(r) или trunc(r)",
+        note: 'Идентичные типы всегда совместимы. Для массивов совместимость требует именно идентичности, поэтому раздельные описания дают ошибку.' },
+      { title: 'Рабочий день или выходной',
+        text: 'Опиши перечисляемый тип Day (Mon … Sun). Пользователь вводит номер дня недели от 1 до 7. Выведи, рабочий это день или выходной.',
+        task: '',
+        sol: "type Day = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);\nvar d: Day;\n    n: integer;\nbegin\n  readln(n);\n  d := Day(n - 1);\n  case d of\n    Mon..Fri: writeln('рабочий день');\n    Sat, Sun: writeln('выходной');\n  end;\nend.",
+        note: 'Значение Day(n - 1) — приведение числа к перечисляемому типу (Free Pascal и PascalABC.NET). Номера в типе идут с нуля, поэтому вычитаем 1. Для ввода 6 программа выведет: выходной.' },
+      { title: 'Следующее время года',
+        text: 'Опиши тип Season = (Winter, Spring, Summer, Autumn). Введи номер времени года от 0 до 3 и выведи название следующего. После осени идёт зима.',
+        task: '',
+        sol: "type Season = (Winter, Spring, Summer, Autumn);\nvar s: Season;\n    n: integer;\nbegin\n  readln(n);\n  s := Season(n);\n  if s = Autumn then s := Winter\n  else s := succ(s);\n  case s of\n    Winter: writeln('зима');\n    Spring: writeln('весна');\n    Summer: writeln('лето');\n    Autumn: writeln('осень');\n  end;\nend.",
+        note: 'succ(Autumn) вызвал бы ошибку: у последнего значения нет следующего. Поэтому этот случай проверяем отдельно. Для ввода 3 программа выведет: зима.' }
+    ];
+  }
+
+  get hwData() {
+    return [
+      { title: 'Теория.', text: 'Выучи определения идентичных и совместимых типов. Запиши три случая идентичности типов.', code: '' },
+      { title: 'Тип Month.', text: 'Опиши перечисляемый тип Month из 12 значений (Jan … Dec). Определи вручную и запиши в тетрадь значения:', code: 'ord(Dec)   succ(Mar)   pred(Oct)   ord(Jan)' },
+      { title: 'Программа.', text: 'Введи номер месяца от 1 до 12 и выведи время года. Используй тип Month и оператор case с интервалами.', code: '' },
+      { title: 'Найди 4 ошибки.', text: 'Укажи ошибки и исправь фрагмент:', code: "type Color = (Red, Green, Blue);\n     Light = (Red, Yellow);\nvar c: Color;\n    n: integer;\nbegin\n  c := 0;\n  n := c;\n  c := Blue + 1;\nend." },
+      { title: 'Творческое.', text: 'Придумай свой перечисляемый тип не менее чем из пяти значений (например, планеты или оценки) и напиши программу с циклом for, ord и succ.', code: '' }
+    ];
+  }
+
+  tok(src) {
+    const kw = ['type','var','begin','end','for','to','do','array','of','if','then','else','case'];
+    const ty = ['integer','real','byte','char','string','boolean','word','longint'];
+    const bi = ['ord','succ','pred','write','writeln','trunc','round','read','readln'];
+    const re = /(\{[^}]*\})|('[^']*')|([A-Za-z_][A-Za-z0-9_]*)|(\d+)|(\s+|[^\sA-Za-z0-9_'{]+)/g;
+    const out = [];
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      const t = m[0];
+      let c = '#FFFFFF';
+      if (m[1]) { c = '#B8C4F0'; }
+      else if (m[2]) { c = '#9FF0C0'; }
+      else if (m[3]) {
+        const l = t.toLowerCase();
+        if (kw.indexOf(l) >= 0) { c = '#FFE45C'; }
+        else if (ty.indexOf(l) >= 0) { c = '#7FE3F0'; }
+        else if (bi.indexOf(l) >= 0) { c = '#FFB4DA'; }
+      }
+      else if (m[4]) { c = '#FFB4DA'; }
+      out.push({ t: t, c: c });
+    }
+    return out;
+  }
+
+  get idCases() {
+    return [
+      { label: 'Одно имя', ok: true,
+        code: "type Mass = array[1..5] of integer;\nvar a: Mass;\n    b: Mass;\nbegin\n  a := b;   { можно }\nend.",
+        why: 'У обеих переменных одно и то же имя типа — Mass. Типы идентичны.' },
+      { label: 'Переименование', ok: true,
+        code: "type Mass = array[1..5] of integer;\n     Table = Mass;\nvar a: Mass;\n    b: Table;\nbegin\n  a := b;   { можно }\nend.",
+        why: 'Table — другое имя для Mass, новый тип не создаётся. Типы идентичны.' },
+      { label: 'Один список', ok: true,
+        code: "var a, b: array[1..5] of integer;\nbegin\n  a := b;   { можно }\nend.",
+        why: 'Переменные из одного списка получают один и тот же тип. Типы идентичны.' },
+      { label: 'Раздельно', ok: false,
+        code: "var a: array[1..5] of integer;\n    b: array[1..5] of integer;\nbegin\n  a := b;   { ошибка }\nend.",
+        why: 'Каждое описание создаёт свой безымянный тип, поэтому типы не идентичны (Type mismatch). Решение: описать тип в разделе type и использовать его имя.' }
+    ];
+  }
+
+  get enumSets() {
+    return [
+      { name: 'Day', vals: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+      { name: 'Season', vals: ['Winter', 'Spring', 'Summer', 'Autumn'] },
+      { name: 'Color', vals: ['Red', 'Yellow', 'Green', 'Blue'] }
+    ];
+  }
+
+  get quiz() {
+    return [
+      { code: "var i: integer;\n    r: real;\nbegin\n  r := i;\nend.", ok: true,
+        why: 'Целое значение автоматически преобразуется в вещественное.' },
+      { code: "var i: integer;\n    r: real;\nbegin\n  i := r;\nend.", ok: false,
+        why: 'Вещественное нельзя присвоить целому. Нужно i := round(r) или i := trunc(r).' },
+      { code: "var b: byte;\n    i: integer;\nbegin\n  b := i;\nend.", ok: true,
+        why: 'Целые типы совместимы, программа компилируется. Но при i > 255 возникнет ошибка диапазона во время выполнения.' },
+      { code: "type Day = (Mon, Tue, Wed);\nvar d: Day;\nbegin\n  d := 1;\nend.", ok: false,
+        why: 'Число несовместимо с перечисляемым типом. Правильно: d := Tue.' },
+      { code: "type Day = (Mon, Tue, Wed);\nvar d: Day;\n    n: integer;\nbegin\n  n := d;\nend.", ok: false,
+        why: 'Значение перечисляемого типа нельзя присвоить целому. Правильно: n := ord(d).' },
+      { code: "type Day = (Mon, Tue, Wed);\nvar d: Day;\nbegin\n  d := succ(Mon);\nend.", ok: true,
+        why: 'succ(Mon) возвращает следующее значение того же типа — Tue.' },
+      { code: "type Color = (Red, Green);\n     Light = (Red, Yellow);\nbegin\nend.", ok: false,
+        why: 'Имя Red нельзя использовать в двух перечисляемых типах: это повторное объявление идентификатора.' },
+      { code: "var c: char;\n    s: string;\nbegin\n  c := s;\nend.", ok: false,
+        why: 'Строку нельзя присвоить символу. Обратное присваивание, s := c, допустимо.' },
+      { code: "type Day = (Mon, Tue, Wed, Thu, Fri);\nvar d: Day;\nbegin\n  for d := Mon to Wed do\n    write(ord(d));\nend.", ok: true,
+        why: 'Перечисляемый тип порядковый, поэтому d может быть счётчиком цикла for. Программа выведет 012.' }
+    ];
+  }
+
+  quizAnswer(choice) {
+    if (this.state.qChoice !== null) { return; }
+    const q = this.quiz[this.state.qIdx];
+    const right = (choice === 'ok') === q.ok;
+    this.setState({ qChoice: choice, score: this.state.score + (right ? 1 : 0) });
+  }
+
+  quizNext() {
+    this.setState({ qIdx: this.state.qIdx + 1, qChoice: null });
+  }
+
+  quizRestart() {
+    this.setState({ qIdx: 0, qChoice: null, score: 0 });
+  }
+
+  renderVals() {
+    const s = this.state;
+
+    const idc = this.idCases;
+    const ic = idc[s.idTab];
+    const idTabs = idc.map((c, i) => ({
+      label: c.label,
+      cls: i === s.idTab ? 'tab on' : 'tab',
+      pressed: i === s.idTab ? 'true' : 'false',
+      pick: () => this.setState({ idTab: i })
+    }));
+
+    const sets = this.enumSets;
+    const es = sets[s.enumSet];
+    const n = es.vals.length;
+    const sel = Math.min(s.enumSel, n - 1);
+    const cur = es.vals[sel];
+    const setTabs = sets.map((e, i) => ({
+      label: e.name,
+      cls: i === s.enumSet ? 'tab on' : 'tab',
+      pressed: i === s.enumSet ? 'true' : 'false',
+      pick: () => this.setState({ enumSet: i, enumSel: Math.min(1, e.vals.length - 1) })
+    }));
+    const chips = es.vals.map((v, i) => ({
+      name: v,
+      ord: String(i),
+      cls: i === sel ? 'chip on' : 'chip',
+      pressed: i === sel ? 'true' : 'false',
+      pick: () => this.setState({ enumSel: i })
+    }));
+    const okColor = '#10204A';
+    const badColor = '#A8281E';
+    const rows = [];
+    rows.push({ expr: 'ord(' + cur + ')', res: String(sel), color: okColor });
+    if (sel < n - 1) {
+      rows.push({ expr: 'succ(' + cur + ')', res: es.vals[sel + 1], color: okColor });
+    } else {
+      rows.push({ expr: 'succ(' + cur + ')', res: 'ошибка: следующего значения нет', color: badColor });
+    }
+    if (sel > 0) {
+      rows.push({ expr: 'pred(' + cur + ')', res: es.vals[sel - 1], color: okColor });
+    } else {
+      rows.push({ expr: 'pred(' + cur + ')', res: 'ошибка: предыдущего значения нет', color: badColor });
+    }
+    if (sel < n - 1) {
+      rows.push({ expr: cur + ' < ' + es.vals[n - 1], res: 'TRUE', color: okColor });
+    } else {
+      rows.push({ expr: cur + ' > ' + es.vals[0], res: 'TRUE', color: okColor });
+    }
+    const enumSrc = 'type ' + es.name + ' = (' + es.vals.join(', ') + ');\nvar d: ' + es.name + ';\nbegin\n  d := ' + cur + ';\nend.';
+
+    const quiz = this.quiz;
+    const total = quiz.length;
+    const done = s.qIdx >= total;
+    const q = quiz[Math.min(s.qIdx, total - 1)];
+    const answered = s.qChoice !== null;
+    const isRight = answered && ((s.qChoice === 'ok') === q.ok);
+    const isWrong = answered && !isRight;
+    const pct = (done ? 100 : Math.round((s.qIdx / total) * 100)) + '%';
+    let resultText = 'Повтори правила и попробуй ещё раз.';
+    if (s.score >= 8) { resultText = 'Отлично! Ты уверенно различаешь типы и работаешь с перечислениями.'; }
+    else if (s.score >= 6) { resultText = 'Хорошо. Посмотри разборы вопросов, где ошибся, и попробуй ещё раз.'; }
+
+    const practItems = this.practData.map((p, i) => ({
+      num: String(i + 1),
+      title: p.title,
+      text: p.text,
+      hasCode: p.task !== '',
+      taskTokens: this.tok(p.task),
+      solTokens: this.tok(p.sol),
+      note: p.note,
+      open: s.open[i],
+      expanded: s.open[i] ? 'true' : 'false',
+      btn: s.open[i] ? 'Скрыть решение' : 'Показать решение',
+      toggle: () => {
+        const o = this.state.open.slice();
+        o[i] = !o[i];
+        this.setState({ open: o });
+      }
+    }));
+    const hwItems = this.hwData.map((h, i) => {
+      const d = s.hw[i];
+      return {
+        title: h.title,
+        text: h.text,
+        code: h.code,
+        hasCode: h.code !== '',
+        done: d,
+        pressed: d ? 'true' : 'false',
+        bg: d ? '#1B3170' : '#10204A',
+        fg: '#FFFFFF',
+        boxBg: d ? '#F5C518' : 'transparent',
+        boxBorder: '#F5C518',
+        toggle: () => {
+          const w = this.state.hw.slice();
+          w[i] = !w[i];
+          this.setState({ hw: w });
+        }
+      };
+    });
+    const hwDoneCount = s.hw.filter((x) => x).length;
+
+    return {
+      practItems: practItems,
+      hwItems: hwItems,
+      hwDoneCount: hwDoneCount,
+      hwTotal: hwItems.length,
+      idTabs: idTabs,
+      idTokens: this.tok(ic.code),
+      idOk: ic.ok,
+      idBad: !ic.ok,
+      idWhy: ic.why,
+      syntaxTokens: this.tok("type Name = (value1, value2, value3);\n{ ord(value1) = 0, ord(value2) = 1, ord(value3) = 2 }"),
+      sampleTokens: this.tok("type Day = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);\nvar d: Day;\nbegin\n  for d := Mon to Sun do\n    write(ord(d), ' ');   { 0 1 2 3 4 5 6 }\n  d := succ(Fri);         { Sat }\n  if d > Fri then writeln('выходной');\nend."),
+      setTabs: setTabs,
+      chips: chips,
+      rows: rows,
+      enumTokens: this.tok(enumSrc),
+      score: s.score,
+      notDone: !done,
+      done: done,
+      qNum: Math.min(s.qIdx + 1, total),
+      qTotal: total,
+      pct: pct,
+      qTokens: this.tok(q.code),
+      answered: answered,
+      notAnswered: !answered,
+      isRight: isRight,
+      isWrong: isWrong,
+      correctWord: q.ok ? 'Допустимо' : 'Ошибка',
+      why: q.why,
+      pickOk: () => this.quizAnswer('ok'),
+      pickErr: () => this.quizAnswer('err'),
+      next: () => this.quizNext(),
+      restart: () => this.quizRestart(),
+      nextLabel: s.qIdx + 1 >= total ? 'Показать результат' : 'Следующий вопрос',
+      resultText: resultText
+    };
+  }
+}
+
+})(),ro:(()=>{
+return class extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { idTab: 0, enumSet: 0, enumSel: 1, qIdx: 0, qChoice: null, score: 0, open: [false, false, false], hw: [false, false, false, false, false] };
+  }
+
+  get practData() {
+    return [
+      { title: 'Identice sau compatibile?',
+        text: 'Sunt date declarările. Pentru fiecare atribuire (1–8) stabiliți dacă este admisă. Dacă este admisă, precizați dacă tipurile sunt identice sau doar compatibile.',
+        task: "type Mass = array[1..3] of integer;\nvar a, b: Mass;\n    c: Mass;\n    e: array[1..3] of integer;\n    f: array[1..3] of integer;\n    x: byte;\n    n: integer;\n    r: real;\nbegin\n  a := b;   { 1 }\n  c := a;   { 2 }\n  e := f;   { 3 }\n  e := a;   { 4 }\n  n := x;   { 5 }\n  x := n;   { 6 }\n  r := n;   { 7 }\n  n := r;   { 8 }\nend.",
+        sol: "1  se poate – identice (aceeași listă)\n2  se poate – identice (același nume Mass)\n3  eroare – declarări separate, tipuri diferite\n4  eroare – tipul anonim și Mass nu sunt identice\n5  se poate – compatibile (byte în integer)\n6  se poate – se compilează, dar pentru n > 255\n              apare o eroare în timpul execuției\n7  se poate – compatibile (integer în real)\n8  eroare – trebuie n := round(r) sau trunc(r)",
+        note: 'Tipurile identice sunt întotdeauna compatibile. Pentru tablouri compatibilitatea cere anume identitatea, de aceea declarările separate dau eroare.' },
+      { title: 'Zi lucrătoare sau zi de odihnă',
+        text: 'Descrieți tipul enumerare Day (Mon … Sun). Utilizatorul introduce numărul zilei săptămânii, de la 1 la 7. Afișați dacă ziua este lucrătoare sau de odihnă.',
+        task: '',
+        sol: "type Day = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);\nvar d: Day;\n    n: integer;\nbegin\n  readln(n);\n  d := Day(n - 1);\n  case d of\n    Mon..Fri: writeln('zi lucratoare');\n    Sat, Sun: writeln('zi de odihna');\n  end;\nend.",
+        note: 'Day(n - 1) transformă numărul în tipul enumerare (Free Pascal și PascalABC.NET). Numerele din tip încep de la zero, de aceea scădem 1. Pentru 6 programul afișează: zi de odihna.' },
+      { title: 'Anotimpul următor',
+        text: 'Descrieți tipul Season = (Winter, Spring, Summer, Autumn). Introduceți numărul anotimpului, de la 0 la 3, și afișați numele anotimpului următor. După toamnă urmează iarna.',
+        task: '',
+        sol: "type Season = (Winter, Spring, Summer, Autumn);\nvar s: Season;\n    n: integer;\nbegin\n  readln(n);\n  s := Season(n);\n  if s = Autumn then s := Winter\n  else s := succ(s);\n  case s of\n    Winter: writeln('iarna');\n    Spring: writeln('primavara');\n    Summer: writeln('vara');\n    Autumn: writeln('toamna');\n  end;\nend.",
+        note: 'succ(Autumn) ar produce o eroare: ultima valoare nu are următoare. De aceea acest caz se verifică separat. Pentru 3 programul afișează: iarna.' }
+    ];
+  }
+
+  get hwData() {
+    return [
+      { title: 'Teorie.', text: 'Învățați definițiile tipurilor identice și compatibile. Scrieți trei cazuri de identitate a tipurilor.', code: '' },
+      { title: 'Tipul Month.', text: 'Descrieți tipul enumerare Month din 12 valori (Jan … Dec). Determinați fără calculator și scrieți în caiet valorile:', code: 'ord(Dec)   succ(Mar)   pred(Oct)   ord(Jan)' },
+      { title: 'Program.', text: 'Introduceți numărul lunii, de la 1 la 12, și afișați anotimpul. Folosiți tipul Month și instrucțiunea case cu subdomenii.', code: '' },
+      { title: 'Găsiți 4 greșeli.', text: 'Indicați greșelile și corectați fragmentul:', code: "type Color = (Red, Green, Blue);\n     Light = (Red, Yellow);\nvar c: Color;\n    n: integer;\nbegin\n  c := 0;\n  n := c;\n  c := Blue + 1;\nend." },
+      { title: 'Creativ.', text: 'Inventați un tip enumerare cu cel puțin cinci valori (de exemplu, planete sau note) și scrieți un program cu ciclul for, ord și succ.', code: '' }
+    ];
+  }
+
+  tok(src) {
+    const kw = ['type','var','begin','end','for','to','do','array','of','if','then','else','case'];
+    const ty = ['integer','real','byte','char','string','boolean','word','longint'];
+    const bi = ['ord','succ','pred','write','writeln','trunc','round','read','readln'];
+    const re = /(\{[^}]*\})|('[^']*')|([A-Za-z_][A-Za-z0-9_]*)|(\d+)|(\s+|[^\sA-Za-z0-9_'{]+)/g;
+    const out = [];
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      const t = m[0];
+      let c = '#FFFFFF';
+      if (m[1]) { c = '#B8C4F0'; }
+      else if (m[2]) { c = '#9FF0C0'; }
+      else if (m[3]) {
+        const l = t.toLowerCase();
+        if (kw.indexOf(l) >= 0) { c = '#FFE45C'; }
+        else if (ty.indexOf(l) >= 0) { c = '#7FE3F0'; }
+        else if (bi.indexOf(l) >= 0) { c = '#FFB4DA'; }
+      }
+      else if (m[4]) { c = '#FFB4DA'; }
+      out.push({ t: t, c: c });
+    }
+    return out;
+  }
+
+  get idCases() {
+    return [
+      { label: 'Un singur nume', ok: true,
+        code: "type Mass = array[1..5] of integer;\nvar a: Mass;\n    b: Mass;\nbegin\n  a := b;   { se poate }\nend.",
+        why: 'Ambele variabile au același nume de tip: Mass. Tipurile sunt identice.' },
+      { label: 'Redenumire', ok: true,
+        code: "type Mass = array[1..5] of integer;\n     Table = Mass;\nvar a: Mass;\n    b: Table;\nbegin\n  a := b;   { se poate }\nend.",
+        why: 'Table este alt nume pentru Mass, nu se creează un tip nou. Tipurile sunt identice.' },
+      { label: 'O singură listă', ok: true,
+        code: "var a, b: array[1..5] of integer;\nbegin\n  a := b;   { se poate }\nend.",
+        why: 'Variabilele din aceeași listă primesc același tip. Tipurile sunt identice.' },
+      { label: 'Separat', ok: false,
+        code: "var a: array[1..5] of integer;\n    b: array[1..5] of integer;\nbegin\n  a := b;   { eroare }\nend.",
+        why: 'Fiecare declarare creează propriul tip anonim, de aceea tipurile nu sunt identice (Type mismatch). Soluția: descrieți tipul în secțiunea type și folosiți numele lui.' }
+    ];
+  }
+
+  get enumSets() {
+    return [
+      { name: 'Day', vals: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+      { name: 'Season', vals: ['Winter', 'Spring', 'Summer', 'Autumn'] },
+      { name: 'Color', vals: ['Red', 'Yellow', 'Green', 'Blue'] }
+    ];
+  }
+
+  get quiz() {
+    return [
+      { code: "var i: integer;\n    r: real;\nbegin\n  r := i;\nend.", ok: true,
+        why: 'Valoarea întreagă se transformă automat în reală.' },
+      { code: "var i: integer;\n    r: real;\nbegin\n  i := r;\nend.", ok: false,
+        why: 'O valoare reală nu poate fi atribuită unui întreg. Trebuie i := round(r) sau i := trunc(r).' },
+      { code: "var b: byte;\n    i: integer;\nbegin\n  b := i;\nend.", ok: true,
+        why: 'Tipurile întregi sunt compatibile, programul se compilează. Dar pentru i > 255 apare o eroare de interval în timpul execuției.' },
+      { code: "type Day = (Mon, Tue, Wed);\nvar d: Day;\nbegin\n  d := 1;\nend.", ok: false,
+        why: 'Numărul este incompatibil cu tipul enumerare. Corect: d := Tue.' },
+      { code: "type Day = (Mon, Tue, Wed);\nvar d: Day;\n    n: integer;\nbegin\n  n := d;\nend.", ok: false,
+        why: 'Valoarea unui tip enumerare nu poate fi atribuită unui întreg. Corect: n := ord(d).' },
+      { code: "type Day = (Mon, Tue, Wed);\nvar d: Day;\nbegin\n  d := succ(Mon);\nend.", ok: true,
+        why: 'succ(Mon) returnează următoarea valoare de același tip: Tue.' },
+      { code: "type Color = (Red, Green);\n     Light = (Red, Yellow);\nbegin\nend.", ok: false,
+        why: 'Numele Red nu poate fi folosit în două tipuri enumerare: este o declarare repetată a identificatorului.' },
+      { code: "var c: char;\n    s: string;\nbegin\n  c := s;\nend.", ok: false,
+        why: 'Un șir nu poate fi atribuit unui caracter. Atribuirea inversă, s := c, este admisă.' },
+      { code: "type Day = (Mon, Tue, Wed, Thu, Fri);\nvar d: Day;\nbegin\n  for d := Mon to Wed do\n    write(ord(d));\nend.", ok: true,
+        why: 'Tipul enumerare este ordinal, de aceea d poate fi contor al ciclului for. Programul afișează 012.' }
+    ];
+  }
+
+  quizAnswer(choice) {
+    if (this.state.qChoice !== null) { return; }
+    const q = this.quiz[this.state.qIdx];
+    const right = (choice === 'ok') === q.ok;
+    this.setState({ qChoice: choice, score: this.state.score + (right ? 1 : 0) });
+  }
+
+  quizNext() {
+    this.setState({ qIdx: this.state.qIdx + 1, qChoice: null });
+  }
+
+  quizRestart() {
+    this.setState({ qIdx: 0, qChoice: null, score: 0 });
+  }
+
+  renderVals() {
+    const s = this.state;
+
+    const idc = this.idCases;
+    const ic = idc[s.idTab];
+    const idTabs = idc.map((c, i) => ({
+      label: c.label,
+      cls: i === s.idTab ? 'tab on' : 'tab',
+      pressed: i === s.idTab ? 'true' : 'false',
+      pick: () => this.setState({ idTab: i })
+    }));
+
+    const sets = this.enumSets;
+    const es = sets[s.enumSet];
+    const n = es.vals.length;
+    const sel = Math.min(s.enumSel, n - 1);
+    const cur = es.vals[sel];
+    const setTabs = sets.map((e, i) => ({
+      label: e.name,
+      cls: i === s.enumSet ? 'tab on' : 'tab',
+      pressed: i === s.enumSet ? 'true' : 'false',
+      pick: () => this.setState({ enumSet: i, enumSel: Math.min(1, e.vals.length - 1) })
+    }));
+    const chips = es.vals.map((v, i) => ({
+      name: v,
+      ord: String(i),
+      cls: i === sel ? 'chip on' : 'chip',
+      pressed: i === sel ? 'true' : 'false',
+      pick: () => this.setState({ enumSel: i })
+    }));
+    const okColor = '#10204A';
+    const badColor = '#A8281E';
+    const rows = [];
+    rows.push({ expr: 'ord(' + cur + ')', res: String(sel), color: okColor });
+    if (sel < n - 1) {
+      rows.push({ expr: 'succ(' + cur + ')', res: es.vals[sel + 1], color: okColor });
+    } else {
+      rows.push({ expr: 'succ(' + cur + ')', res: 'eroare: nu există valoare următoare', color: badColor });
+    }
+    if (sel > 0) {
+      rows.push({ expr: 'pred(' + cur + ')', res: es.vals[sel - 1], color: okColor });
+    } else {
+      rows.push({ expr: 'pred(' + cur + ')', res: 'eroare: nu există valoare precedentă', color: badColor });
+    }
+    if (sel < n - 1) {
+      rows.push({ expr: cur + ' < ' + es.vals[n - 1], res: 'TRUE', color: okColor });
+    } else {
+      rows.push({ expr: cur + ' > ' + es.vals[0], res: 'TRUE', color: okColor });
+    }
+    const enumSrc = 'type ' + es.name + ' = (' + es.vals.join(', ') + ');\nvar d: ' + es.name + ';\nbegin\n  d := ' + cur + ';\nend.';
+
+    const quiz = this.quiz;
+    const total = quiz.length;
+    const done = s.qIdx >= total;
+    const q = quiz[Math.min(s.qIdx, total - 1)];
+    const answered = s.qChoice !== null;
+    const isRight = answered && ((s.qChoice === 'ok') === q.ok);
+    const isWrong = answered && !isRight;
+    const pct = (done ? 100 : Math.round((s.qIdx / total) * 100)) + '%';
+    let resultText = 'Repetați regulile și încercați din nou.';
+    if (s.score >= 8) { resultText = 'Excelent! Deosebiți cu siguranță tipurile și lucrați bine cu enumerările.'; }
+    else if (s.score >= 6) { resultText = 'Bine. Priviți explicațiile la întrebările greșite și încercați din nou.'; }
+
+    const practItems = this.practData.map((p, i) => ({
+      num: String(i + 1),
+      title: p.title,
+      text: p.text,
+      hasCode: p.task !== '',
+      taskTokens: this.tok(p.task),
+      solTokens: this.tok(p.sol),
+      note: p.note,
+      open: s.open[i],
+      expanded: s.open[i] ? 'true' : 'false',
+      btn: s.open[i] ? 'Ascunde rezolvarea' : 'Arată rezolvarea',
+      toggle: () => {
+        const o = this.state.open.slice();
+        o[i] = !o[i];
+        this.setState({ open: o });
+      }
+    }));
+    const hwItems = this.hwData.map((h, i) => {
+      const d = s.hw[i];
+      return {
+        title: h.title,
+        text: h.text,
+        code: h.code,
+        hasCode: h.code !== '',
+        done: d,
+        pressed: d ? 'true' : 'false',
+        bg: d ? '#1B3170' : '#10204A',
+        fg: '#FFFFFF',
+        boxBg: d ? '#F5C518' : 'transparent',
+        boxBorder: '#F5C518',
+        toggle: () => {
+          const w = this.state.hw.slice();
+          w[i] = !w[i];
+          this.setState({ hw: w });
+        }
+      };
+    });
+    const hwDoneCount = s.hw.filter((x) => x).length;
+
+    return {
+      practItems: practItems,
+      hwItems: hwItems,
+      hwDoneCount: hwDoneCount,
+      hwTotal: hwItems.length,
+      idTabs: idTabs,
+      idTokens: this.tok(ic.code),
+      idOk: ic.ok,
+      idBad: !ic.ok,
+      idWhy: ic.why,
+      syntaxTokens: this.tok("type Name = (value1, value2, value3);\n{ ord(value1) = 0, ord(value2) = 1, ord(value3) = 2 }"),
+      sampleTokens: this.tok("type Day = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);\nvar d: Day;\nbegin\n  for d := Mon to Sun do\n    write(ord(d), ' ');   { 0 1 2 3 4 5 6 }\n  d := succ(Fri);         { Sat }\n  if d > Fri then writeln('zi de odihna');\nend."),
+      setTabs: setTabs,
+      chips: chips,
+      rows: rows,
+      enumTokens: this.tok(enumSrc),
+      score: s.score,
+      notDone: !done,
+      done: done,
+      qNum: Math.min(s.qIdx + 1, total),
+      qTotal: total,
+      pct: pct,
+      qTokens: this.tok(q.code),
+      answered: answered,
+      notAnswered: !answered,
+      isRight: isRight,
+      isWrong: isWrong,
+      correctWord: q.ok ? 'Admis' : 'Eroare',
+      why: q.why,
+      pickOk: () => this.quizAnswer('ok'),
+      pickErr: () => this.quizAnswer('err'),
+      next: () => this.quizNext(),
+      restart: () => this.quizRestart(),
+      nextLabel: s.qIdx + 1 >= total ? 'Arată rezultatul' : 'Întrebarea următoare',
+      resultText: resultText
+    };
+  }
+}
+
+})()};
+const $=i=>document.getElementById(i),K='sov-lesson',app={ru:new C.ru({}),ro:new C.ro({})};
+let lang='ru';
+const load=x=>{const s=app.ru.state;if(x?.s)for(const k in s)if(Array.isArray(s[k])?x.s[k]?.length===s[k].length:k in x.s)s[k]=x.s[k];if(x?.l in app)lang=x.l;app.ro.state=s};
+const save=()=>{try{pageStore.setItem(K,JSON.stringify({l:lang,s:app.ru.state}))}catch{}};
+const get=(p,v)=>p.trim().split('.').reduce((o,k)=>o?.[k],v);
+const val=(s,v)=>s=='{{ true }}'||s=='{{ false }}'?s=='{{ true }}':get(s.replace(/[{}]/g,''),v);
+const text=(s,v)=>s.replace(/\{\{([^}]*)\}\}/g,(_,p)=>get(p,v)??'');
+// Шаблон: sc-for повторяет, sc-if показывает по условию, {{ имя }} подставляет значение.
+const make=(n,v,out)=>{
+if(n.nodeType==3)return out.append(text(n.data,v));if(n.nodeType!=1)return;
+const g=n.localName;
+if(g=='sc-if'){if(val(n.getAttribute('value'),v))n.childNodes.forEach(c=>make(c,v,out));return}
+if(g=='sc-for'){for(const x of val(n.getAttribute('list'),v))n.childNodes.forEach(c=>make(c,{...v,[n.getAttribute('as')]:x},out));return}
+const e=n.cloneNode(false);
+for(const a of[...n.attributes])if(a.value.includes('{{')){if(a.name=='onclick'){e.removeAttribute('onclick');e.addEventListener('click',val(a.value,v))}else if(a.name=='disabled')e.toggleAttribute('disabled',!!val(a.value,v));else e.setAttribute(a.name,text(a.value,v))}
+n.childNodes.forEach(c=>make(c,v,e));out.append(e)};
+const draw=()=>{const bs=()=>[...$('app').querySelectorAll('button')],i=bs().indexOf(document.activeElement),y=scrollY,f=document.createDocumentFragment(),v=app[lang].renderVals();
+$('t-'+lang).content.childNodes.forEach(c=>make(c,v,f));$('app').replaceChildren(f);document.documentElement.lang=lang;
+for(const l of['ru','ro'])$('l-'+l).ariaPressed=l==lang;if(i>=0)bs()[i]?.focus({preventScroll:true});if(scrollY!=y)scrollTo(0,y)};
+const setLang=l=>{if(l in app&&l!=lang){lang=l;save();draw()}};
+$('lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.id.slice(2))};
+try{load(JSON.parse(pageStore.getItem(K)))}catch{load()}
+const hot=window.kit?.hot;hot?.snapshot?.(()=>({l:lang,s:app.ru.state}));
+const start=d=>{if(d)load(d);draw()};hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>setLang(i?.lang);f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
+}</script></body></html>

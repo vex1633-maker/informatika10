@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='ano:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Плакат: Явно определённые и анонимные типы данных</title>
+<style>
+  :root {
+    --paper: #E9ECE6;
+    --card: #F6F8F4;
+    --paper-2: #DDE3DB;
+    --ink: #1B2A2F;
+    --ink-soft: #4A5A5F;
+    --drawer: #1F6F6B;
+    --drawer-dark: #164F4C;
+    --signal: #E0592A;
+    --ochre: #E8B04B;
+    --ok: #2E7D4F;
+    --bad: #B23A3A;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    min-height: 800px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 14px;
+  }
+
+  h1 { font-size: clamp(30px, 4.6vw, 48px); }
+  h2 { font-size: clamp(26px, 3.6vw, 36px); }
+  h3 { font-size: 22px; }
+
+  p { margin: 0 0 14px; max-width: 64ch; }
+
+  code { font-family: var(--mono); font-size: 0.92em; }
+
+  /* ---------- ШАПКА И ВКЛАДКИ ---------- */
+  .top {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 26px 0 0;
+  }
+
+  .top h1 {
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .top .sub {
+    color: #C9D4CF;
+    margin-bottom: 22px;
+    font-size: 16px;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .nav button {
+    font: inherit;
+    font-size: 15px;
+    background: transparent;
+    color: #C9D4CF;
+    border: none;
+    border-bottom: 4px solid transparent;
+    padding: 12px 16px 10px;
+    cursor: pointer;
+  }
+
+  .nav button:hover { color: #fff; }
+
+  .nav button[aria-selected="true"] {
+    color: #fff;
+    border-bottom-color: var(--ochre);
+  }
+
+  .progress {
+    height: 4px;
+    background: #2F3F45;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--ochre);
+    transition: width 0.3s ease;
+  }
+
+  /* ---------- ПАНЕЛИ ---------- */
+  .stage {
+    padding: 48px 0 64px;
+    min-height: 480px;
+  }
+
+  .panel[hidden] { display: none; }
+
+  .panel-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding-top: 22px;
+    border-top: 2px solid var(--ink);
+    flex-wrap: wrap;
+  }
+
+  .panel-foot .count {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .btn {
+    font: inherit;
+    font-size: 15px;
+    padding: 10px 18px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+  }
+
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* ---------- ОБЩИЕ БЛОКИ ---------- */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .lead {
+    font-size: 20px;
+    color: var(--ink-soft);
+    max-width: 42ch;
+  }
+
+  .cabinet {
+    background: var(--drawer-dark);
+    padding: 18px;
+    border-radius: 6px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .drawer {
+    background: var(--drawer);
+    border: 2px solid #0E3B39;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #F4F7F3;
+    font-size: 15px;
+  }
+
+  .drawer:last-of-type { margin-bottom: 0; }
+
+  .drawer .name { font-family: var(--mono); font-size: 14px; }
+
+  .drawer .handle {
+    width: 56px;
+    height: 8px;
+    background: var(--ochre);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .drawer.loose {
+    background: var(--signal);
+    border-color: #A33E18;
+    transform: rotate(-1.5deg);
+    margin-left: 28px;
+  }
+
+  .drawer.loose .handle { background: #FFF3E8; }
+
+  .cabinet-note {
+    color: #F4F7F3;
+    font-size: 14px;
+    margin: 14px 4px 2px;
+    opacity: 0.85;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .callout {
+    background: var(--card);
+    border-left: 6px solid var(--ochre);
+    padding: 20px 22px;
+  }
+
+  .pre {
+    background: var(--ink);
+    color: #E8EEEA;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 18px 20px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 16px 0 0;
+  }
+
+  .pre .k { color: var(--ochre); }
+  .pre .c { color: #8FA3A0; }
+
+  .type-card {
+    min-width: 0;
+    background: var(--card);
+    padding: 30px 28px 28px;
+    border-top: 8px solid var(--drawer);
+  }
+
+  .type-card.anon { border-top-color: var(--signal); }
+
+  .type-card .tag {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .type-card ul { padding-left: 20px; margin: 12px 0 0; }
+  .type-card li { margin-bottom: 8px; }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  /* ---------- ПРИМЕРЫ (вложенные вкладки) ---------- */
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+
+  .subtab {
+    font: inherit;
+    font-size: 15px;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+
+  .subtab[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .subpanel {
+    background: var(--card);
+    padding: 26px 28px;
+    border: 2px solid var(--ink);
+  }
+
+  .subpanel[hidden] { display: none; }
+
+  /* ---------- ИГРА ---------- */
+  .sort-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .score {
+    font-family: var(--mono);
+    font-size: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6px 12px;
+  }
+
+  .sort-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .sort-item {
+    background: var(--card);
+    padding: 20px 22px;
+    border: 2px solid var(--ink);
+  }
+
+  .sort-item .pre { margin: 0 0 14px; font-size: 13px; }
+
+  .choice-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .choice {
+    font: inherit;
+    font-size: 15px;
+    padding: 8px 14px;
+    border: 2px solid var(--drawer);
+    background: transparent;
+    color: var(--drawer-dark);
+    cursor: pointer;
+  }
+
+  .choice:hover:not(:disabled) { background: var(--drawer); color: #fff; }
+  .choice:disabled { cursor: default; opacity: 0.55; }
+
+  .feedback { margin-top: 12px; font-size: 15px; min-height: 1.5em; }
+  .feedback.ok { color: var(--ok); font-weight: 600; }
+  .feedback.bad { color: var(--bad); font-weight: 600; }
+
+  /* ---------- ПРАКТИКА ---------- */
+  .tasks { display: grid; gap: 20px; }
+
+  .task {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    padding: 22px 24px;
+  }
+
+  .task-head {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .task-num {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--signal);
+    line-height: 1;
+  }
+
+  .task h3 { margin: 0; font-size: 19px; }
+  .task p { font-size: 16px; white-space: pre-line; }
+
+  .task textarea {
+    width: 100%;
+    min-height: 110px;
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 12px;
+    border: 2px solid var(--ink-soft);
+    background: #fff;
+    color: var(--ink);
+    resize: vertical;
+    margin-top: 8px;
+  }
+
+  .task-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+  .result {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 1.4em;
+  }
+
+  .result.ok { color: var(--ok); }
+  .result.bad { color: var(--bad); }
+
+  .answer {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--paper-2);
+    border-left: 5px solid var(--ok);
+  }
+
+  .answer.show { display: block; }
+
+  .answer pre {
+    font-family: var(--mono);
+    font-size: 14px;
+    white-space: pre-wrap;
+    margin: 8px 0 0;
+  }
+
+  /* ---------- ИТОГ ---------- */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-top: 20px;
+  }
+
+  .summary-grid h3 { color: var(--drawer-dark); }
+
+  .summary-grid .card {
+    background: var(--card);
+    border-top: 8px solid var(--drawer);
+    padding: 24px 22px;
+  }
+
+  .summary-grid .card.anon { border-top-color: var(--signal); }
+  .summary-grid .card.how { border-top-color: var(--ochre); }
+
+  @media (max-width: 860px) {
+    .hero-grid, .split, .compare, .summary-grid { grid-template-columns: 1fr; }
+    .nav button { padding: 10px 12px 8px; font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Тип данных — правило, по которому хранятся данные</h1>
+    <p class="sub">Явно определённые и анонимные типы. Переключайте разделы вкладками.</p>
+    <nav class="nav" role="tablist" aria-label="Разделы плаката">
+      <button role="tab" id="tab-idea" aria-controls="panel-idea" aria-selected="true" data-idx="0">Идея</button>
+      <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1" data-idx="1">Сравнение</button>
+      <button role="tab" id="tab-examples" aria-controls="panel-examples" aria-selected="false" tabindex="-1" data-idx="2">Примеры</button>
+      <button role="tab" id="tab-game" aria-controls="panel-game" aria-selected="false" tabindex="-1" data-idx="3">Игра</button>
+      <button role="tab" id="tab-practice" aria-controls="panel-practice" aria-selected="false" tabindex="-1" data-idx="4">Практика</button>
+      <button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" tabindex="-1" data-idx="5">Итог</button>
+    </nav>
+    <div class="progress" style="margin-top:14px"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- 1. ИДЕЯ -->
+  <div class="panel wrap" role="tabpanel" id="panel-idea" aria-labelledby="tab-idea">
+    <div class="hero-grid">
+      <div>
+        <h2>Главная мысль</h2>
+        <p class="lead">В программе каждое значение имеет тип: число, текст, да или нет. Тип можно описать заранее и дать ему имя. А можно описать прямо на месте, без имени.</p>
+        <p>Представьте шкаф с ящиками. На каждом ящике есть подпись, и вы знаете, что в нём лежит. Так работает <strong>явно определённый тип</strong>: его описали заранее, дали имя и используют снова и снова.</p>
+        <p>А если нужна коробка для одного раза, её ставят на стол и не заводят под неё ящик. Так работает <strong>анонимный тип</strong>: он описан там, где нужен, и у него нет имени.</p>
+      </div>
+      <div>
+        <div class="cabinet" aria-hidden="true">
+          <div class="drawer"><span class="name">type TOcenka</span><span class="handle"></span></div>
+          <div class="drawer"><span class="name">type TSezon</span><span class="handle"></span></div>
+          <div class="drawer"><span class="name">type TDen</span><span class="handle"></span></div>
+          <div class="drawer loose"><span class="name">var rezhim: (chtenie, zapis)</span><span class="handle"></span></div>
+          <p class="cabinet-note">Ящики с подписями — именованные типы. Вещь на столе — анонимный тип.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <span class="count">1 из 6</span>
+      <button class="btn" data-go="1">Дальше: Сравнение</button>
+    </div>
+  </div>
+
+  <!-- 2. СРАВНЕНИЕ -->
+  <div class="panel wrap" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" hidden>
+    <h2>Два способа описать тип</h2>
+    <p>Оба примера описывают оценку и день недели. Разница только в том, есть ли у типа имя.</p>
+    <div class="compare">
+      <article class="type-card">
+        <h3>Явно определённый тип</h3>
+        <p class="tag">Тип получает имя в разделе <code>type</code></p>
+        <p>Имя можно использовать в любом месте программы, как слово в словаре.</p>
+        <pre class="pre"><span class="c">{ описываем тип один раз }</span>
+<span class="k">type</span>
+  TOcenka = <span class="k">2..10</span>;
+  TDen = (pn, vt, sr, cht, pt);
+
+<span class="k">var</span>
+  ocenka1, ocenka2: TOcenka;
+  den: TDen;</pre>
+        <ul>
+          <li>Тип описан один раз и имеет название.</li>
+          <li>Можно создать сколько угодно переменных этого типа.</li>
+        </ul>
+      </article>
+      <article class="type-card anon">
+        <h3>Анонимный тип</h3>
+        <p class="tag">Тип описан прямо в объявлении, без имени</p>
+        <p>Тип существует только там, где написан. Другие места до него не добираются.</p>
+        <pre class="pre"><span class="c">{ тип описан прямо здесь, без имени }</span>
+<span class="k">var</span>
+  ocenka: 2..10;
+  den: (pn, vt, sr, cht, pt);</pre>
+        <ul>
+          <li>У типа нет имени, он описан в месте использования.</li>
+          <li>Подходит для разового использования.</li>
+        </ul>
+      </article>
+    </div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="0">Назад</button>
+      <span class="count">2 из 6</span>
+      <button class="btn" data-go="2">Дальше: Примеры</button>
+    </div>
+  </div>
+
+  <!-- 3. ПРИМЕРЫ -->
+  <div class="panel wrap" role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" hidden>
+    <h2>Примеры</h2>
+    <p>Выберите пример, чтобы увидеть код и объяснение.</p>
+    <div class="subtabs" role="tablist" aria-label="Примеры кода">
+      <button class="subtab" role="tab" id="st-1" aria-controls="sp-1" aria-selected="true" data-sub="sp-1">Перечисление</button>
+      <button class="subtab" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1" data-sub="sp-2">Повторное использование</button>
+      <button class="subtab" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1" data-sub="sp-3">Диапазон</button>
+    </div>
+    <div class="subpanel" role="tabpanel" id="sp-1" aria-labelledby="st-1">
+      <p>Тип из заранее заданного списка значений. Удобно для дней недели, цветов, режимов работы.</p>
+      <pre class="pre"><span class="k">type</span> TDen = (pn, vt, sr, cht, pt, sb, vs);
+<span class="k">var</span> segodnya: TDen;
+<span class="c">{ переменная принимает только значения из списка }</span></pre>
+    </div>
+    <div class="subpanel" role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
+      <p>Тип описали один раз и дали ему имя. Потом используем это имя сколько угодно раз.</p>
+      <pre class="pre"><span class="k">type</span> TOcenka = 2..10;
+<span class="k">var</span>
+  ocenka1, ocenka2, ocenka3: TOcenka;
+<span class="c">{ все три переменные имеют один и тот же тип }</span></pre>
+    </div>
+    <div class="subpanel" role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
+      <p>Тип, который ограничивает значения диапазоном. Программа не даст записать число вне него.</p>
+      <pre class="pre"><span class="k">type</span> TOcenka = 2..10;
+<span class="k">var</span> ball: TOcenka;
+<span class="c">{ ball может быть только от 2 до 10 }</span>
+<span class="c">{ анонимный вариант: var ball: 2..10; }</span></pre>
+    </div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="1">Назад</button>
+      <span class="count">3 из 6</span>
+      <button class="btn" data-go="3">Дальше: Игра</button>
+    </div>
+  </div>
+
+  <!-- 4. ИГРА -->
+  <div class="panel wrap" role="tabpanel" id="panel-game" aria-labelledby="tab-game" hidden>
+    <h2>Игра: назови тип</h2>
+    <p>Прочитайте объявление и выберите: явный тип (с именем) или анонимный (без имени). Подсказка появится сразу.</p>
+    <div class="sort-head">
+      <button class="btn ghost" id="resetBtn" type="button">Начать заново</button>
+      <div class="score" id="score" aria-live="polite">Верно: 0 из 0</div>
+    </div>
+    <div class="sort-items" id="sortItems"></div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="2">Назад</button>
+      <span class="count">4 из 6</span>
+      <button class="btn" data-go="4">Дальше: Практика</button>
+    </div>
+  </div>
+
+  <!-- 5. ПРАКТИКА -->
+  <div class="panel wrap" role="tabpanel" id="panel-practice" aria-labelledby="tab-practice" hidden>
+    <h2>Практика: пишем сами</h2>
+    <p>Выполните задания в тетради или здесь. «Проверить» сравнивает с ключевыми элементами, «Показать ответ» открывает решение. Имена и значения пишите латинскими буквами: Pascal не принимает в них кириллицу.</p>
+    <div class="tasks" id="tasks"></div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="3">Назад</button>
+      <span class="count">5 из 6</span>
+      <button class="btn" data-go="5">Дальше: Итог</button>
+    </div>
+  </div>
+
+  <!-- 6. ИТОГ -->
+  <div class="panel wrap" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" hidden>
+    <h2>Что запомнить</h2>
+    <div class="summary-grid">
+      <div class="card">
+        <h3>Явный тип</h3>
+        <p>Описан отдельно и получает имя. Используйте, если тип нужен в нескольких местах.</p>
+      </div>
+      <div class="card anon">
+        <h3>Анонимный тип</h3>
+        <p>Описан прямо в объявлении переменной, без имени. Подходит для одного места.</p>
+      </div>
+      <div class="card how">
+        <h3>Как выбрать</h3>
+        <p>Спросите себя: нужен ли этот тип ещё где-то? Если да, дайте ему имя.</p>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="4">Назад</button>
+      <span class="count">6 из 6</span>
+      <button class="btn" data-go="0">В начало</button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="wrap" style="padding:0 28px 36px;font-size:14px;color:var(--ink-soft)">
+  Информатика, 10 класс (гуманитарный профиль). Интерактивный плакат.
+</footer>
+
+<script>
+  // ---------- Переключение разделов ----------
+  const mainTabs = Array.from(document.querySelectorAll('.nav [role="tab"]'));
+  const panels = mainTabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+  const bar = document.getElementById('progressBar');
+
+  function showPanel(idx) {
+    if (idx < 0 || idx >= panels.length) return;
+    mainTabs.forEach((t, i) => {
+      const on = i === idx;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[i].hidden = !on;
+    });
+    bar.style.width = ((idx + 1) / panels.length * 100) + '%';
+    mainTabs[idx].focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  mainTabs.forEach((t, i) => t.addEventListener('click', () => showPanel(i)));
+
+  // Стрелки влево/вправо переключают разделы
+  document.querySelector('.nav').addEventListener('keydown', e => {
+    const cur = mainTabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight') { e.preventDefault(); showPanel((cur + 1) % panels.length); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showPanel((cur - 1 + panels.length) % panels.length); }
+  });
+
+  // Кнопки «Дальше» / «Назад» внутри разделов
+  document.querySelectorAll('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => showPanel(Number(btn.dataset.go)));
+  });
+
+  showPanel(0);
+
+  // ---------- Вложенные вкладки примеров ----------
+  const subTabs = Array.from(document.querySelectorAll('.subtab'));
+  subTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      subTabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.dataset.sub).hidden = !on;
+      });
+    });
+  });
+
+  // ---------- Игра ----------
+  const sortData = [
+    { code: 'type TCvet = (krasny, zeleny, siny);', kind: 'explicit',
+      why: 'Тип с именем TCvet описан отдельно. Его можно использовать дальше по имени.' },
+    { code: 'var ball: 2..10;', kind: 'anon',
+      why: 'Диапазон записан прямо в объявлении переменной и не имеет имени.' },
+    { code: 'type TDen = (pn, vt, sr, cht, pt);\nvar d1, d2: TDen;', kind: 'explicit',
+      why: 'Тип назван и используется сразу для двух переменных.' },
+    { code: 'var cvet: (krasny, zeleny, siny);', kind: 'anon',
+      why: 'Список значений записан прямо в объявлении, без имени типа.' },
+    { code: 'type TMesyac = 1..12;\nvar mesyac: TMesyac;', kind: 'explicit',
+      why: 'Имя TMesyac задаёт диапазон. Его можно использовать в других объявлениях.' },
+    { code: 'var rezhim: (chtenie, zapis);', kind: 'anon',
+      why: 'Перечисление описано прямо в переменной и нигде больше не используется.' }
+  ];
+
+  let correct = 0, answered = 0;
+  const sortBox = document.getElementById('sortItems');
+  const scoreEl = document.getElementById('score');
+
+  function renderScore() {
+    scoreEl.textContent = `Верно: ${correct} из ${answered}`;
+  }
+
+  function buildSorter() {
+    sortBox.innerHTML = '';
+    sortData.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'sort-item';
+      card.innerHTML = `
+        <pre class="pre"></pre>
+        <div class="choice-row">
+          <button class="choice" type="button" data-answer="explicit">Явный (с именем)</button>
+          <button class="choice" type="button" data-answer="anon">Анонимный (без имени)</button>
+        </div>
+        <div class="feedback" aria-live="polite"></div>`;
+      card.querySelector('pre').textContent = item.code;
+      card.querySelectorAll('.choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fb = card.querySelector('.feedback');
+          const ok = btn.dataset.answer === item.kind;
+          card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+          answered++;
+          if (ok) { correct++; fb.className = 'feedback ok'; fb.textContent = 'Верно. ' + item.why; }
+          else { fb.className = 'feedback bad'; fb.textContent = 'Пока нет. ' + item.why; }
+          renderScore();
+        });
+      });
+      sortBox.appendChild(card);
+    });
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    correct = 0; answered = 0; renderScore(); buildSorter();
+  });
+
+  buildSorter();
+  renderScore();
+
+  // ---------- Практика ----------
+  const tasks = [
+    {
+      title: 'Тип «День недели»',
+      text: 'Опишите явный тип TDenNedeli, который перечисляет дни недели (pn, vt, sr, cht, pt, sb, vs). Объявите переменную today этого типа.',
+      answer: 'type\n  TDenNedeli = (pn, vt, sr, cht, pt, sb, vs);\nvar\n  today: TDenNedeli;',
+      check: t => /type/i.test(t) && /TDenNedeli\s*=\s*\(/i.test(t) && /today\s*:\s*TDenNedeli/i.test(t)
+    },
+    {
+      title: 'Тип «Времена года»',
+      text: 'Опишите явный тип TSezon, который перечисляет времена года (zima, vesna, leto, osen). Объявите переменную sezon этого типа.',
+      answer: 'type\n  TSezon = (zima, vesna, leto, osen);\nvar\n  sezon: TSezon;',
+      check: t => /TSezon\s*=\s*\(/i.test(t) && /sezon\s*:\s*TSezon/i.test(t)
+    },
+    {
+      title: 'Анонимный диапазон',
+      text: 'Опишите переменную mark, которая может принимать значения от 1 до 10. Тип должен быть анонимным: не создавайте для него имя в разделе type.',
+      answer: 'var\n  mark: 1..10;',
+      check: t => /mark\s*:\s*1\s*\.\.\s*10/i.test(t) && !/\btype\b/i.test(t)
+    },
+    {
+      title: 'Найдите ошибку',
+      text: 'В программе ниже есть ошибка. Что не так и как её исправить?\n\nvar\n  ball: 2..10;\n  ball2: TOcenka;',
+      answer: 'Тип TOcenka не описан. Его нужно объявить в разделе type, например: type TOcenka = 2..10; — или заменить на анонимный тип 2..10.',
+      check: t => /TOcenka/i.test(t) && /(не описан|не объявлен|нет описания|описать|объявить|type)/i.test(t),
+      freeText: true
+    }
+  ];
+
+  const tasksBox = document.getElementById('tasks');
+
+  tasks.forEach((task, i) => {
+    const el = document.createElement('div');
+    el.className = 'task';
+    el.innerHTML = `
+      <div class="task-head"><span class="task-num">${i + 1}</span><h3></h3></div>
+      <p></p>
+      <textarea aria-label="Ваш ответ к заданию ${i + 1}" placeholder="Ваш вариант решения"></textarea>
+      <div class="task-actions">
+        <button class="btn" type="button" data-act="check">Проверить</button>
+        <button class="btn ghost" type="button" data-act="show">Показать ответ</button>
+      </div>
+      <div class="result" aria-live="polite"></div>
+      <div class="answer"><strong>Решение:</strong><pre></pre></div>`;
+    el.querySelector('h3').textContent = task.title;
+    el.querySelector('p').textContent = task.text;
+    el.querySelector('.answer pre').textContent = task.answer;
+
+    const ta = el.querySelector('textarea');
+    const result = el.querySelector('.result');
+    const ans = el.querySelector('.answer');
+
+    el.querySelector('[data-act="check"]').addEventListener('click', () => {
+      const val = ta.value.trim();
+      if (!val) {
+        result.className = 'result bad';
+        result.textContent = 'Сначала запишите ответ.';
+        return;
+      }
+      // Кириллица допустима только в комментариях { … } и // …
+      if (!task.freeText && /[а-яё]/i.test(val.replace(/\{[^}]*\}|\/\/.*/g, ''))) {
+        result.className = 'result bad';
+        result.textContent = 'В ответе есть русские буквы. Имена в Pascal пишут латиницей, проверьте похожие буквы: Т, О, С, а, е, р.';
+        return;
+      }
+      const ok = task.check(val);
+      result.className = 'result ' + (ok ? 'ok' : 'bad');
+      result.textContent = ok
+        ? 'Верно! Ответ содержит ключевые элементы.'
+        : 'Пока не всё совпадает. Сверьте с решением.';
+    });
+
+    el.querySelector('[data-act="show"]').addEventListener('click', () => {
+      ans.classList.toggle('show');
+    });
+
+    tasksBox.appendChild(el);
+  });
+</script>
+
+</body>
+</html>

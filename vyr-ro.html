@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='vyr-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expresii în Pascal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a practical lesson, clear and lively, for 10th grade
+   IDEA a classic Pascal IDE: deep blue editor screen, yellow keywords, a debugger that steps through an expression
+   PICTURE the live expression debugger: the next operation lit in yellow, each step logged below it
+   COLOUR white ground, IDE blue dominant in full-width bands, deep blue code panels, yellow accent, teal = correct
+   TYPE Onest (text and titles) + JetBrains Mono (code)
+   LAYOUT blue band: title, then debugger beside the priority ladder; stacks on phones. Then task sections, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0c1c);--ink:light-dark(#0b0d26,#e9ebff);--mut:light-dark(#4a4f75,#a5aad8);--sf:light-dark(#f1f2fc,#141838);--ln:light-dark(#d3d7f3,#2a2f63);--blue:light-dark(#1d2bd0,#18219a);--deep:light-dark(#0c1478,#070b45);--yel:#ffd43b;--cy:#7cf0e6;--ok:light-dark(#08826b,#43d9b7);--no:light-dark(#cc2b36,#ff737a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}
+.mono,code,.code,input.ex{font-family:"JetBrains Mono",ui-monospace,monospace}
+.mono,code,.code,.cur,input.ex,.tm b{font-variant-ligatures:none}
+code{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:0 .3em;font-size:.92em;overflow-wrap:anywhere}
+.top{background:var(--blue);color:#fff}
+.top .meta{color:#c9cdff;margin-top:8px;font-size:17px}
+.hero{margin-top:26px}
+.win{background:var(--deep);border-radius:14px;box-shadow:0 0 0 1px #ffffff22 inset;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffff14;font-size:14px;color:#c9cdff}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--yel);display:inline-block}
+.wb{padding:18px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-size:14px;color:#c9cdff}
+input{font:16px Onest,sans-serif;min-height:44px;border-radius:10px;padding:8px 12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.win input{background:#0006;border-color:#ffffff40;color:#fff}
+input.ex{font-size:17px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button{font:600 15px Onest,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+.win button{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.win button.go,button.go{background:var(--yel);color:#0b0d26;border-color:var(--yel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 10px;font:400 13px "JetBrains Mono",monospace}
+.cur{font:700 clamp(20px,3vw,30px)/1.5 "JetBrains Mono",monospace;color:#fff;background:#0005;border-radius:12px;padding:16px 18px;min-height:96px;overflow-wrap:anywhere}
+.code{color:#fff;background:var(--deep);border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.code b,.cur b{color:var(--yel);font-weight:700}
+.code .n,.cur .n{color:var(--cy)}
+.code i,.cur i{font-style:normal;color:#ffb0e1}
+mark{background:var(--yel);color:#0b0d26;border-radius:6px;padding:0 .18em;box-decoration-break:clone}
+mark b,mark .n,mark i{color:#0b0d26!important}
+.cur mark{animation:pop .35s ease-out}
+@keyframes pop{from{background:#fff;box-shadow:0 0 0 6px #ffd43b66}}
+@media(prefers-reduced-motion:reduce){.cur mark{animation:none}html{scroll-behavior:auto}}
+.res{font-size:clamp(30px,5vw,48px)}
+.ty{display:inline-block;font:500 14px Onest,sans-serif;background:var(--yel);color:#0b0d26;border-radius:20px;padding:2px 10px;vertical-align:middle}
+.hint{color:#c9cdff;font-size:15px;margin:0}
+.err{color:#ffb3b8;font-weight:600}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.log li{display:grid;grid-template-columns:2em minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 8px;border-radius:8px;background:#ffffff0d;font-size:14px;color:#dfe2ff}
+.log .cur{all:unset;font:500 14px/1.5 "JetBrains Mono",monospace;color:#fff;overflow-wrap:anywhere}
+.log li>span:first-child{color:#8f96e8;font-variant-numeric:tabular-nums}
+.lad{background:#ffffff12;border-radius:14px;padding:18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lad h3,.lad p{grid-column:1/-1}
+.lad h3{color:#fff;margin-bottom:4px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:center;background:#ffffff14;border-radius:10px;padding:8px 10px}
+.step span:first-child{font:800 22px Onest;color:var(--yel);text-align:center}
+.step code{background:none;border:0;color:#fff;padding:0;font-size:15px}
+.step small{display:block;color:#c9cdff;font-size:13px}
+.lad p{color:#c9cdff;font-size:14px;margin:4px 0 0}
+@media(max-width:900px){.lad{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
+.nav{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+.nav .in{display:flex;gap:8px;align-items:center;padding:8px max(5vw,16px);max-width:none}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1}
+.links a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px}
+.links a:hover{background:var(--sf)}
+.score{flex:none;font-weight:800;font-variant-numeric:tabular-nums;background:var(--blue);color:#fff;border-radius:20px;padding:6px 14px;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.memo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:18px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:500}
+.rules{display:grid;gap:10px}
+.rule{background:var(--sf);border-radius:12px;padding:12px 14px;border:1px solid var(--ln)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px;margin-bottom:6px}
+.sh span{color:var(--mut);white-space:nowrap}
+.lead{color:var(--mut);max-width:68ch;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.card.bad{border-color:var(--no);box-shadow:inset 4px 0 0 var(--no)}
+.ans{display:flex;gap:8px;flex-wrap:wrap}
+.ans input{flex:1 1 120px;font-family:"JetBrains Mono",monospace}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:500 16px "JetBrains Mono",monospace;background:var(--bg)}
+.opts.txt button{font-family:Onest,sans-serif}
+.opts button.right{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--no) 16%,var(--bg));border-color:var(--no)}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.fb{font-size:15px;margin:0}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--no)}
+.fb:empty{display:none}
+.lnk{background:none;border:0;padding:0;min-height:32px;color:var(--blue);text-decoration:underline;font-weight:500;align-self:flex-start}
+:root[data-theme=dark] .lnk{color:#9aa3ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lnk{color:#9aa3ff}}
+.math{font:500 22px/1.3 "Times New Roman",serif;font-style:italic;display:flex;align-items:center;min-height:64px;gap:6px}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.ov{border-top:1.5px solid currentColor;padding:0 3px}
+.tbtn{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn button{flex:1;font-family:"JetBrains Mono",monospace;font-size:14px;padding:8px}
+.tbtn button.right{background:color-mix(in srgb,var(--ok) 20%,var(--bg));border-color:var(--ok)}
+.tbtn button.wrong{background:color-mix(in srgb,var(--no) 16%,var(--bg));border-color:var(--no)}
+.alt{background:var(--sf)}
+.alt .card{background:var(--bg)}
+.proj{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tests{font-size:14px}
+.tests td,.tests th{padding:4px 8px;font-family:"JetBrains Mono",monospace;text-align:right}
+.tests td:first-child,.tests th:first-child{text-align:left}
+.pass{color:var(--ok);font-weight:700}
+.fail{color:var(--no);font-weight:700}
+.hints{margin:0;padding-left:1.2em;color:var(--mut);font-size:15px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.big{font:800 clamp(56px,9vw,96px)/1 Onest;letter-spacing:-.03em}
+.meter{display:grid;grid-template-columns:minmax(9em,auto) minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-top:16px}
+.meter .tr{height:14px;background:var(--sf);border-radius:7px;overflow:hidden;border:1px solid var(--ln)}
+.meter .tr span{display:block;height:100%;background:var(--blue);border-radius:7px}
+.meter b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.refl{display:grid;gap:12px}
+.refl .q{display:grid;gap:6px}
+.refl .tbtn button{font-family:Onest,sans-serif}
+.refl .tbtn button.on{background:var(--yel);border-color:var(--yel);color:#0b0d26}
+.hw{background:var(--blue);color:#fff}
+.hw ol{margin:10px 0 0;padding-left:1.3em;display:grid;gap:8px;max-width:70ch}
+.hw code{background:#0004;border-color:#ffffff33;color:#fff}
+.hw p{color:#c9cdff}
+.note{font-size:13px;color:var(--mut)}
+.conn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.qr{width:220px;aspect-ratio:1;background:#fff;border-radius:14px;padding:10px;border:1px solid var(--ln);display:grid;place-items:center;color:#333;font-size:13px;text-align:center}
+.qr svg{width:100%;height:100%;display:block}
+.conn ol{margin:8px 0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
+.url{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.url code{font-size:14px}
+.full{position:fixed;inset:0;z-index:50;background:#fff;color:#0b0d26;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.full.on{display:flex}
+.full .qr{width:min(80vh,86vw);border:0}
+.full h2{font-size:clamp(26px,4vw,44px);text-align:center}
+.full button{background:#f1f2fc;color:#0b0d26}
+.rx{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--ln);box-shadow:0 -6px 18px #0b0d2614;padding:8px max(3vw,12px) calc(8px + env(safe-area-inset-bottom,0px))}
+.rx .in{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;max-width:1240px}
+.rx b{font-size:15px;margin-right:4px}
+.rx .em{min-height:44px;padding:4px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.rx .em span{font-size:20px;line-height:1}
+.rx .em.on{background:var(--yel);border-color:var(--yel);color:#0b0d26}
+.rx form{display:flex;gap:6px;flex:1 1 240px}
+.rx input{flex:1;min-height:44px}
+.rx small{flex-basis:100%;color:var(--mut);font-size:13px}
+body{padding-bottom:120px}
+.cls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px}
+.cnt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.cnt>span:first-child{font-size:24px}
+.cnt .tr{height:22px;background:var(--sf);border-radius:6px;overflow:hidden;border:1px solid var(--ln)}
+.cnt .tr span{display:block;height:100%;background:var(--blue)}
+.cnt .tr.help span{background:var(--no)}
+.cnt b{font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.who td:nth-child(2){font-size:20px}
+.who .pg{display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.who .pg i{display:block;width:70px;height:8px;border-radius:4px;background:var(--sf);border:1px solid var(--ln);overflow:hidden}
+.who .pg i s{display:block;height:100%;background:var(--ok);text-decoration:none}
+.who .ago{color:var(--mut);font-size:13px;white-space:nowrap}
+.who .msg{overflow-wrap:anywhere}
+.empty{color:var(--mut);padding:14px;border:1px dashed var(--ln);border-radius:12px}
+@media(max-width:900px){.cls{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.conn{grid-template-columns:minmax(0,1fr)}.qr{width:min(260px,100%);margin:0 auto}.rx .em small{display:none}body{padding-bottom:170px}}
+.card{position:relative}
+.meter .tr span{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.plus{position:absolute;right:14px;top:8px;font:800 24px Onest,sans-serif;color:var(--ok);pointer-events:none;animation:float 1s forwards}
+.conf{position:fixed;width:9px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:conf 1.2s cubic-bezier(.2,.7,.4,1) forwards}
+.fly{position:fixed;font-size:30px;z-index:60;pointer-events:none;animation:flyup 1s ease-out forwards}
+.tm{flex:none;display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:3px 4px 3px 12px}
+.tm b{font:700 18px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm small{color:var(--mut);font-size:13px;white-space:nowrap}
+.tm button{min-height:36px;min-width:36px;padding:0 10px;border-radius:18px;font-size:14px}
+.tm.late{background:color-mix(in srgb,var(--yel) 40%,var(--bg));border-color:var(--yel)}
+.tm.over{background:color-mix(in srgb,var(--no) 20%,var(--bg));border-color:var(--no)}
+.tline{height:4px;background:var(--sf)}
+.tline span{display:block;height:100%;width:0;background:var(--blue);transition:width 1s linear}
+.links a.now{background:var(--blue);color:#fff}
+.nav .in{flex-wrap:wrap}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+@keyframes land{0%{transform:scale(.5);opacity:0}}
+@keyframes yay{35%{transform:scale(1.035)}}
+@keyframes nope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes bump{40%{transform:scale(1.25)}}
+@keyframes hop{40%{transform:translateY(-8px) scale(1.35)}}
+@keyframes fresh{from{background:color-mix(in srgb,var(--yel) 50%,transparent)}}
+@keyframes float{to{transform:translateY(-40px);opacity:0}}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes flyup{to{transform:translateY(-130px) scale(1.5);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:no-preference){
+.top h1{animation:up .6s both}
+.top .meta{animation:up .6s .08s both}
+.lad .step{animation:up .5s both}
+.lad .step:nth-of-type(1){animation-delay:.3s}
+.lad .step:nth-of-type(2){animation-delay:.4s}
+.lad .step:nth-of-type(3){animation-delay:.5s}
+.lad .step:nth-of-type(4){animation-delay:.6s}
+.lad .step:nth-of-type(5){animation-delay:.7s}
+.bar i{animation:blink 1.4s steps(2) infinite}
+.log li.new{animation:slide .4s ease-out both}
+.res{display:inline-block;animation:land .55s cubic-bezier(.2,1.6,.4,1)}
+.card{transition:transform .2s,box-shadow .2s}
+.card.yay{animation:yay .55s}
+.card.nope{animation:nope .4s}
+.score.bump{animation:bump .5s}
+.rx .em.hop span{display:inline-block;animation:hop .5s}
+.who tr.fresh{animation:fresh 1.6s}
+.full.on .qr{animation:land .5s}
+.tm.late b{display:inline-block;animation:pulse 1s infinite}
+button{transition:background .15s,border-color .15s,transform .1s}
+}
+.progs{display:grid;gap:16px}
+.pcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.pcard>h3{grid-column:1/-1;font-weight:500;font-size:17px;line-height:1.45}
+.pside{display:flex;flex-direction:column;gap:10px}
+textarea.ed{width:100%;min-height:270px;font:15px/1.6 "JetBrains Mono",monospace;font-variant-ligatures:none;background:var(--deep);color:#fff;border-radius:10px;padding:12px 14px;border:1px solid var(--ln);resize:vertical;tab-size:2}
+textarea.ed:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.con{background:#04061f;color:#d6ffe9;font:14px/1.5 "JetBrains Mono",monospace;border-radius:10px;padding:10px 12px;min-height:84px;white-space:pre-wrap;overflow-wrap:anywhere}
+.con .e{color:#ff9aa0}
+.con .d{color:#8f96e8}
+.pin{display:flex;gap:8px;flex-wrap:wrap}
+.pin input{flex:1 1 120px;font-family:"JetBrains Mono",monospace}
+@media(max-width:900px){.pcard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero,.memo,.fin{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.log li{grid-template-columns:1.6em minmax(0,1fr)}.log li>span:last-child{grid-column:2}.proj{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}table{font-size:13px}.meter{grid-template-columns:minmax(0,1fr) auto}.meter .tr{grid-column:1/-1;order:3}}
+</style>
+<style>#connect,#class,#navConn,.nav a[href="#class"],.rx{display:none!important}</style></head>
+<body>
+
+<header class="band top">
+ <div class="in">
+  <h1>Expresii în Pascal</h1>
+  <div class="meta">Atelier practic, clasa a X-a · lecția 2 din temă · 45 de minute · acumulați 41 de puncte</div>
+  <div class="hero">
+   <aside class="lad">
+    <h3>Ordinea efectuării</h3>
+    <div class="step"><span>1</span><div><code>( )</code> și funcțiile<small>abs, sqr, sqrt, trunc, round, odd</small></div></div>
+    <div class="step"><span>2</span><div><code>not</code>, minus unar<small>−x, not (a &gt; b)</small></div></div>
+    <div class="step"><span>3</span><div><code>*  /  div  mod  and</code><small>înmulțire și împărțire</small></div></div>
+    <div class="step"><span>4</span><div><code>+  −  or</code><small>adunare și scădere</small></div></div>
+    <div class="step"><span>5</span><div><code>=  &lt;&gt;  &lt;  &gt;  &lt;=  &gt;=</code><small>comparări, rezultat boolean</small></div></div>
+    <p>Operațiile de același nivel se efectuează de la stânga la dreapta: <code style="color:#fff;background:none;border:0">2 * 7 mod 4</code> = 14 mod 4 = 2.</p>
+   </aside>
+  </div>
+ </div>
+</header>
+
+<nav class="nav"><div class="in">
+ <div class="links">
+  <a href="#connect" id="navConn">Conectare</a><a href="#class">Clasa</a><a href="#memo">Memento</a><a href="#calc">Calculați</a><a href="#types">Tipul</a><a href="#translate">Formule</a><a href="#bugs">Greșeli</a><a href="#project">Proiect</a><a href="#program">Program</a><a href="#finish">Rezultat</a>
+ </div>
+ <div class="tm" id="tm"><b id="tmTxt">45:00</b><small id="tmStage">lecția nu a început</small><button id="tmGo" aria-label="Pornește cronometrul">▶</button><button id="tmReset" aria-label="Resetează cronometrul">↺</button></div>
+ <span class="score" id="score">0 / 41</span>
+</div><div class="tline"><span id="tmBar"></span></div></nav>
+
+<section class="band alt" id="connect"><div class="in">
+ <div class="sh"><h2>Conectarea elevilor</h2><span>acest bloc îl vede doar profesorul</span></div>
+ <div class="conn">
+  <div class="qr" id="qr">Codul QR apare într-o secundă</div>
+  <div>
+   <p>Elevii scanează codul cu camera tabletei și parcurg sarcinile fiecare în ritmul său: răspunsurile se păstrează pe tableta lor, iar reacțiile și punctele ajung aici, în secțiunea „Clasa”.</p>
+   <ol>
+    <li>Arătați codul QR la proiector cu butonul de mai jos.</li>
+   </ol>
+   <div class="url"><code id="urlTxt"></code><button id="copyUrl">Copiază linkul</button><button class="go" id="bigQr">QR pe tot ecranul</button></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="class"><div class="in">
+ <div class="sh"><h2>Clasa acum</h2><span id="clsState">ne conectăm…</span></div>
+ <p class="lead">Reacțiile și progresul se actualizează singure. Elevul alege o reacție pe panoul din partea de jos a ecranului în orice moment al lecției.</p>
+ <div class="cls">
+  <div class="cnt" id="cnt"></div>
+  <div><div class="scroll" id="who"><p class="empty">Nimeni nu a trimis încă o reacție.</p></div>
+  <p><button class="lnk" id="clearRx" hidden>Șterge reacțiile și întrebările</button></p></div>
+ </div>
+</div></section>
+
+<section class="band" id="memo"><div class="in">
+ <div class="sh"><h2>Memento</h2><span>≈ 3 minute: repetați înainte de sarcini</span></div>
+ <div class="memo">
+  <div class="scroll"><table>
+   <thead><tr><th>Funcția</th><th>Ce face</th><th>Exemplu</th><th>Tipul rezultatului</th></tr></thead>
+   <tbody>
+    <tr><td><code>abs(x)</code></td><td>modulul</td><td><code>abs(-7) = 7</code></td><td>ca la x</td></tr>
+    <tr><td><code>sqr(x)</code></td><td>pătratul</td><td><code>sqr(5) = 25</code></td><td>ca la x</td></tr>
+    <tr><td><code>sqrt(x)</code></td><td>rădăcina pătrată</td><td><code>sqrt(16) = 4.0</code></td><td>real</td></tr>
+    <tr><td><code>trunc(x)</code></td><td>elimină partea fracționară</td><td><code>trunc(7.9) = 7</code></td><td>integer</td></tr>
+    <tr><td><code>round(x)</code></td><td>rotunjește până la întreg</td><td><code>round(7.6) = 8</code></td><td>integer</td></tr>
+    <tr><td><code>odd(x)</code></td><td>x este impar?</td><td><code>odd(7) = True</code></td><td>boolean</td></tr>
+   </tbody>
+  </table></div>
+  <div class="rules">
+   <div class="rule"><b><code>/</code> dă întotdeauna real.</b> Chiar și <code>8 / 2 = 4.0</code>, iar acest rezultat nu poate fi înscris în integer.</div>
+   <div class="rule"><b><code>div</code> și <code>mod</code> doar pentru numere întregi.</b> <code>17 div 5 = 3</code> (câtul întreg), <code>17 mod 5 = 2</code> (restul). Semnul restului este ca la deîmpărțit: <code>-17 mod 5 = -2</code>.</div>
+   <div class="rule"><b>Înmulțirea se scrie întotdeauna:</b> <code>2 * a</code>, nu <code>2a</code>. Puteri <code>^</code> nu există: <code>sqr(x)</code> sau <code>x * x</code>.</div>
+   <div class="rule"><b>Comparările se scriu între paranteze:</b> <code>(x &gt; 0) and (x &lt; 10)</code>, deoarece <code>and</code> are prioritate față de comparări.</div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="calc"><div class="in">
+ <div class="sh"><h2>1. Calculați valoarea</h2><span>≈ 7 minute · 10 puncte</span></div>
+ <p class="lead">Lucrați în ritmul dumneavoastră, nu așteptați pe nimeni. Calculați în minte sau pe ciornă și introduceți răspunsul. Partea fracționară se desparte prin punct. Aveți două încercări pentru fiecare sarcină, apoi vă arătăm rezolvarea.</p>
+ <div class="grid" id="gA"></div>
+</div></section>
+
+<section class="band" id="types"><div class="in">
+ <div class="sh"><h2>2. Ce tip are rezultatul?</h2><span>≈ 4 minute · 9 puncte</span></div>
+ <p class="lead">Alegeți integer, real sau boolean. Se ia în considerare prima apăsare, deci gândiți-vă mai întâi.</p>
+ <div class="grid" id="gD"></div>
+</div></section>
+
+<section class="band alt" id="translate"><div class="in">
+ <div class="sh"><h2>3. Din matematică în Pascal</h2><span>≈ 6 minute · 7 puncte</span></div>
+ <p class="lead">Alegeți scrierea care calculează același lucru ca formula. Variantele greșite sunt alcătuite din greșeli tipice: găsiți capcana din fiecare.</p>
+ <div class="grid" id="gB"></div>
+</div></section>
+
+<section class="band" id="bugs"><div class="in">
+ <div class="sh"><h2>4. Găsiți greșeala</h2><span>≈ 6 minute · 6 puncte</span></div>
+ <p class="lead">Un elev a scris un rând de program, iar compilatorul nu este mulțumit. Explicați ce nu este în regulă.</p>
+ <div class="grid" id="gC"></div>
+</div></section>
+
+<section class="band alt" id="project"><div class="in">
+ <div class="sh"><h2>5. Miniproiect: cifre și ceas</h2><span>≈ 9 minute · 6 puncte</span></div>
+ <p class="lead">Scrieți singuri expresia. O vom verifica pentru mai multe valori ale variabilei, ca o verificare automată adevărată. Indiciile se deschid pe rând și nu scad puncte.</p>
+ <div class="proj" id="gE"></div>
+</div></section>
+
+<section class="band" id="program"><div class="in">
+ <div class="sh"><h2>6. Lucrare practică: scrieți un program</h2><span>≈ 7 minute · 3 puncte</span></div>
+ <p class="lead">Acum un program întreg: citiți datele cu <code>readln</code>, calculați răspunsul prin expresii și afișați-l cu <code>writeln</code>. Butonul „Execută” rulează programul cu datele introduse de dumneavoastră, iar „Verifică” îl rulează pe teste, ca la olimpiadă.</p>
+ <div class="progs" id="gP"></div>
+</div></section>
+
+<section class="band alt" id="finish"><div class="in">
+ <div class="sh"><h2>Rezultatul lecției</h2><span>≈ 3 minute</span></div>
+ <div class="fin">
+  <div>
+   <div class="big" id="total">0</div>
+   <p id="verdict" style="font-size:18px"></p>
+   <div class="meter" id="meter"></div>
+   <p class="note">Răspunsurile se păstrează în acest browser. <button class="lnk" id="wipe">Începe lecția din nou</button></p>
+  </div>
+  <div class="refl">
+   <h3>Evaluați-vă sincer</h3>
+   <div id="refl"></div>
+  </div>
+ </div>
+</div></section>
+
+<div class="full" id="full" role="dialog" aria-label="Codul QR al lecției"><h2>Expresii în Pascal: scanați și începeți</h2><div class="qr" id="qr2"></div><button id="closeFull">Închide</button></div>
+
+<div class="rx" role="region" aria-label="Reacții"><div class="in">
+ <b>Cum vi se pare?</b>
+ <span id="rxBtns" style="display:contents"></span>
+ <form id="askF"><input id="ask" maxlength="80" placeholder="Întrebare pentru profesor" autocomplete="off"><button>Trimite</button></form>
+ <small id="rxNote">Profesorul și clasa văd numele, reacția, întrebarea și punctele dumneavoastră.</small>
+</div></div>
+
+<section class="band hw"><div class="in">
+ <h2>Tema pentru acasă</h2>
+ <ol>
+  <li>Scrieți în Pascal formula <span class="math" style="display:inline-flex;min-height:0;font-size:20px;color:#fff"><span class="fr"><span>√a + b²</span><span>2a</span></span></span></li>
+  <li>Calculați fără calculator, scriind fiecare pas: <code>125 div 10 mod 10 * 3 + 7 / 2</code></li>
+  <li>Este dat numărul de patru cifre <code>n</code>. Scrieți expresia pentru suma primei și a ultimei lui cifre și verificați-o pentru 2024 și 9001.</li>
+ </ol>
+</div></section>
+
+<script src="../qr.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- Pascal expression engine ---------- */
+const FN={abs:1,sqr:1,sqrt:1,trunc:1,round:1,odd:1};
+const WORD={div:1,mod:1,and:1,or:1,not:1};
+const REL=['=','<>','<','>','<=','>='];
+const BAD={'^':'În Pascal nu există ridicare la putere ^. Pătratul: sqr(x) sau x * x.','**':'În Pascal nu există **. Pătratul: sqr(x).',':=':'Semnul := este atribuirea. Introduceți doar expresia (partea dreaptă).','|':'Modulul se scrie cu funcția abs(…).','%':'Restul împărțirii este operația mod.','&':'„Și” logic se scrie cu cuvântul and.',';':'Punctul și virgula nu sunt necesare aici.',',':'Partea fracționară se desparte prin punct: 2.5, nu 2,5.'};
+function lex(src){
+ const re=/(\d+\.\d+(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+|\d+)|([A-Za-z_]\w*)|(<=|>=|<>|:=|\*\*|[-+*/()=<>,^|;%&])/y;
+ const T=[];let p=0;
+ while(p<src.length){
+  if(/\s/.test(src[p])){p++;continue}
+  re.lastIndex=p;const m=re.exec(src);
+  if(!m){if(/[ĂÂÎȘȚăâîșț]/.test(src[p]))throw'Numele în Pascal se scriu cu litere latine simple, fără diacritice.';throw`Simbol neclar „${src[p]}”.`}
+  p=re.lastIndex;
+  if(m[1])T.push({k:'num',v:Number(m[1]),real:/[.eE]/.test(m[1]),s:m[1]});
+  else if(m[2]){const w=m[2].toLowerCase();if(WORD[w])T.push({k:'op',v:w});else if(w==='true'||w==='false')T.push({k:'bool',v:w==='true',s:m[2]});else T.push({k:'id',v:w,s:m[2]})}
+  else{if(BAD[m[3]])throw BAD[m[3]];T.push({k:'op',v:m[3]})}
+ }
+ return T;
+}
+function parse(src){
+ const T=lex(src);let i=0;
+ if(!T.length)throw'Introduceți expresia.';
+ const is=v=>T[i]&&T[i].k==='op'&&T[i].v===v;
+ const show=t=>t.s||t.v;
+ const missing=()=>{const t=T[i];if(t&&(t.k==='num'||t.k==='id'||t.k==='bool'||(t.k==='op'&&t.v==='(')))throw`Lipsește semnul operației înainte de „${show(t)}”. De exemplu, 2a se scrie 2 * a.`};
+ function expr(){
+  let l=simple();
+  if(T[i]&&T[i].k==='op'&&REL.includes(T[i].v)){
+   const op=T[i++].v;const r=simple();l={t:'bin',op,l,r};
+   if(T[i]&&T[i].k==='op'&&REL.includes(T[i].v))throw'Comparația dublă de forma a < x < b nu funcționează în Pascal. Scrieți (a < x) and (x < b).';
+  }
+  return l;
+ }
+ function simple(){let l=term();while(is('+')||is('-')||is('or')){const op=T[i++].v;l={t:'bin',op,l,r:term()}}return l}
+ function term(){let l=factor();while(is('*')||is('/')||is('div')||is('mod')||is('and')){const op=T[i++].v;l={t:'bin',op,l,r:factor()}}return l}
+ function factor(){
+  const t=T[i];
+  if(!t)throw'Expresia s-a întrerupt: la sfârșit lipsește un număr sau o paranteză.';
+  if(t.k==='num'){i++;return{t:'num',v:t.v,ty:t.real?'real':'integer'}}
+  if(t.k==='bool'){i++;return{t:'num',v:t.v,ty:'boolean'}}
+  if(t.k==='id'){
+   i++;
+   if(FN[t.v]){if(!is('('))throw`După ${t.v} sunt necesare paranteze: ${t.v}(…).`;i++;const a=expr();missing();if(!is(')'))throw'Lipsește paranteza de închidere.';i++;return{t:'call',f:t.v,a}}
+   return{t:'var',name:t.v};
+  }
+  if(is('(')){i++;const e=expr();missing();if(!is(')'))throw'Lipsește paranteza de închidere.';i++;return{t:'par',e}}
+  if(is('-')||is('+')){i++;const e=factor();if(e.t==='num'&&e.ty!=='boolean')return t.v==='-'?{t:'num',v:-e.v,ty:e.ty}:e;return{t:'un',op:t.v,e}}
+  if(is('not')){i++;return{t:'un',op:'not',e:factor()}}
+  if(is(')'))throw'Paranteză de închidere în plus sau lipsește un număr înaintea ei.';
+  throw`Aici nu se aștepta „${t.v}”: lipsește un număr?`;
+ }
+ const ast=expr();
+ if(i<T.length){missing();if(is(')'))throw'Paranteză de închidere în plus.';throw`Fragment în plus „${show(T[i])}” la sfârșit.`}
+ return ast;
+}
+const isNum=x=>x.ty==='integer'||x.ty==='real';
+function needNum(...xs){for(const x of xs)if(!isNum(x))throw'Aritmetica cu valori logice (True/False) este imposibilă. Verificați parantezele din jurul comparărilor.'}
+function ap(op,a,b){
+ if(['+','-','*'].includes(op)){needNum(a,b);const v=op==='+'?a.v+b.v:op==='-'?a.v-b.v:a.v*b.v;return{v,ty:a.ty==='integer'&&b.ty==='integer'?'integer':'real'}}
+ if(op==='/'){needNum(a,b);if(b.v===0)throw'Împărțire la zero: programul se va opri cu eroare.';return{v:a.v/b.v,ty:'real'}}
+ if(op==='div'||op==='mod'){
+  if(a.ty!=='integer'||b.ty!=='integer')throw`${op} lucrează doar cu numere întregi (integer), iar aici este ${a.ty!=='integer'?fmt(a):fmt(b)} de tipul ${a.ty!=='integer'?a.ty:b.ty}.`;
+  if(b.v===0)throw'Împărțire la zero: programul se va opri cu eroare.';
+  const q=Math.trunc(a.v/b.v);return{v:op==='div'?q:a.v-b.v*q,ty:'integer'};
+ }
+ if(op==='and'||op==='or'){if(a.ty!=='boolean'||b.ty!=='boolean')throw`${op} leagă valori logice. Cel mai probabil, comparările nu sunt puse între paranteze: (x > 0) ${op} (x < 10).`;return{v:op==='and'?a.v&&b.v:a.v||b.v,ty:'boolean'}}
+ if((a.ty==='boolean')!==(b.ty==='boolean'))throw'Un număr nu poate fi comparat cu True/False. Este o comparație dublă sau lipsesc paranteze.';
+ const r={'=':a.v===b.v,'<>':a.v!==b.v,'<':a.v<b.v,'>':a.v>b.v,'<=':a.v<=b.v,'>=':a.v>=b.v}[op];
+ return{v:r,ty:'boolean'};
+}
+function un(op,a){if(op==='not'){if(a.ty!=='boolean')throw'not se aplică unei valori logice.';return{v:!a.v,ty:'boolean'}}needNum(a);return{v:op==='-'?-a.v:a.v,ty:a.ty}}
+function call(f,a){
+ if(f==='odd'){if(a.ty!=='integer')throw'odd lucrează doar cu numere întregi.';return{v:Math.abs(a.v)%2===1,ty:'boolean'}}
+ needNum(a);
+ if(f==='abs')return{v:Math.abs(a.v),ty:a.ty};
+ if(f==='sqr')return{v:a.v*a.v,ty:a.ty};
+ if(f==='sqrt'){if(a.v<0)throw'Rădăcina dintr-un număr negativ: eroare de execuție.';return{v:Math.sqrt(a.v),ty:'real'}}
+ if(f==='trunc')return{v:Math.trunc(a.v),ty:'integer'};
+ return{v:Math.sign(a.v)*Math.round(Math.abs(a.v)),ty:'integer'};
+}
+function fmt(x){if(x.ty==='boolean')return x.v?'True':'False';if(x.ty==='integer')return String(x.v);if(Number.isInteger(x.v))return x.v+'.0';return String(parseFloat(x.v.toFixed(6)))}
+function evalAll(n,env){
+ switch(n.t){
+  case'num':return{v:n.v,ty:n.ty};
+  case'var':if(n.name==='pi')return{v:Math.PI,ty:'real'};if(env&&n.name in env)return env[n.name];throw`Variabilă necunoscută „${n.name}”.`;
+  case'par':return evalAll(n.e,env);
+  case'un':return un(n.op,evalAll(n.e,env));
+  case'call':return call(n.f,evalAll(n.a,env));
+  default:return ap(n.op,evalAll(n.l,env),evalAll(n.r,env));
+ }
+}
+const opH=op=>WORD[op]?`<b>${op}</b>`:esc(op==='-'?'−':op);
+function render(n,hi,ctx){
+ let s;
+ switch(n.t){
+  case'num':s=esc(fmt(n));if((ctx==='r'||ctx==='u')&&n.ty!=='boolean'&&n.v<0)s='('+s+')';s=`<span class="n">${s}</span>`;break;
+  case'var':s=esc(n.name);break;
+  case'par':s='('+render(n.e,hi)+')';break;
+  case'call':s=`<i>${n.f}</i>(${render(n.a,hi)})`;break;
+  case'un':s=(n.op==='not'?'<b>not</b> ':opH(n.op))+render(n.e,hi,'u');break;
+  default:s=render(n.l,hi,'l')+' '+opH(n.op)+' '+render(n.r,hi,'r');
+ }
+ return n===hi?`<mark>${s}</mark>`:s;
+}
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c}
+
+/* ---------- Tasks ---------- */
+const A=['2 + 3 * 4','(2 + 3) * 4','17 div 5','17 mod 5','-17 mod 5','10 / 4','sqr(3) + sqrt(16)','trunc(7.9) + round(7.6)','100 div 7 mod 3','2 * 7 mod 4'].map((e,k)=>({id:'a'+k,e}));
+const D=['7 div 2','8 / 2','sqr(5)','sqrt(25)','round(2.7)','3 + 2.0','10 mod 3 = 1','trunc(9.99) * 2','abs(-2.5)'].map((e,k)=>({id:'d'+k,e}));
+const DWHY={'7 div 2':'div dă un număr întreg: 3.','8 / 2':'/ dă întotdeauna real: 4.0, chiar dacă se împarte exact.','sqr(5)':'sqr păstrează tipul argumentului: 25.','sqrt(25)':'sqrt dă întotdeauna real: 5.0.','round(2.7)':'round returnează integer: 3.','3 + 2.0':'Un singur operand real face suma reală: 5.0.','10 mod 3 = 1':'Compararea dă o valoare logică: True.','trunc(9.99) * 2':'trunc dă integer 9, iar 9 * 2 = 18.','abs(-2.5)':'abs păstrează tipul: 2.5.'};
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const B=[
+ {m:fr('a + b','2c'),o:['(a + b) / 2 * c','(a + b) / (2 * c)','a + b / (2 * c)','(a + b) / 2c'],c:1,w:'Numitorul se ia întreg între paranteze. Altfel / și * se efectuează de la stânga la dreapta și c ajunge la numărător.'},
+ {m:'√<span class="ov">x² + y²</span>',o:['sqrt(x^2 + y^2)','sqr(sqrt(x) + sqrt(y))','sqrt(sqr(x) + sqr(y))','sqrt sqr(x) + sqr(y)'],c:2,w:'sqr este pătratul, sqrt este rădăcina. Semnul ^ nu există, iar argumentul funcției se scrie întotdeauna între paranteze.'},
+ {m:'|x − 5|',o:['abs(x - 5)','|x - 5|','abs x - 5','sqr(x - 5)'],c:0,w:'Modulul este funcția abs, cu argumentul între paranteze. În Pascal nu există bare verticale.'},
+ {m:'<span style="font-style:normal;font-family:Onest">numărul x este par</span>',o:['x div 2 = 0','x mod 2 = 1','x / 2 = 0','x mod 2 = 0'],c:3,w:'Un număr par se împarte la 2 fără rest, deci x mod 2 = 0. Iar x div 2 = 0 este adevărat doar pentru 0 și 1.'},
+ {m:'<span style="font-style:normal;font-family:Onest">ultima cifră a numărului n</span>',o:['n div 10','n mod 10','n / 10','trunc(n / 10)'],c:1,w:'Restul împărțirii la 10 este chiar ultima cifră. n div 10 este numărul fără ultima cifră.'},
+ {m:'x ∈ [1; 10]',o:['1 <= x <= 10','x >= 1 and x <= 10','(x >= 1) and (x <= 10)','(x > 1) and (x < 10)'],c:2,w:'Inegalități duble nu există, iar and se efectuează înaintea comparărilor, de aceea fiecare comparare se scrie între paranteze. Capetele segmentului se includ: >= și <=.'},
+ {m:fr('a + b + c','3'),o:['a + b + c / 3','(a + b + c) div 3','(a + b + c) / 3','(a + b + c) mod 3'],c:2,w:'Fără paranteze la 3 se împarte doar c. div ar elimina partea fracționară a mediei.'}
+].map((x,k)=>({...x,id:'b'+k}));
+const C=[
+ {code:'var x: integer;\nx := 7 / 2;',o:['Operația / dă real, iar x este de tipul integer','7 nu se poate împărți la 2','Lipsesc paranteze','Totul este corect'],c:0,w:'Rezultatul lui / este întotdeauna real. Trebuie x := 7 div 2 sau declararea x: real.'},
+ {code:'y := 2a + 1;',o:['Numele nu poate începe cu o cifră, iar aici totul este corect','Lipsește semnul * între 2 și a','Trebuie scris 1.0 în loc de 1','Totul este corect'],c:1,w:'În Pascal înmulțirea se scrie întotdeauna explicit: y := 2 * a + 1.'},
+ {code:'var k: integer;\nk := 5.0 mod 2;',o:['mod se scrie ca %','Restul împărțirii lui 5 la 2 nu poate fi aflat','mod lucrează doar cu numere întregi, iar 5.0 este real','Totul este corect'],c:2,w:'Punctul face din 5.0 o constantă reală. div și mod acceptă doar integer.'},
+ {code:'if x > 0 and x < 10 then',o:['În loc de and trebuie &&','and se va efectua înaintea comparărilor, sunt necesare paranteze','Nu se poate compara cu zero','Totul este corect'],c:1,w:'Compilatorul calculează mai întâi 0 and x. Corect: if (x > 0) and (x < 10) then'},
+ {code:'d := x^2 + 1;',o:['Trebuie scris x**2','Trebuie sqrt(x)','În Pascal nu există ^, scriem sqr(x) sau x * x','Totul este corect'],c:2,w:'În Pascal nu există puteri. Pătratul: sqr(x) + 1.'},
+ {code:'var r: real;\nr := sqrt(16) div 2;',o:['sqrt dă real, iar div cere numere întregi','Rădăcina din 16 nu poate fi calculată','Trebuie declarat r: integer','Totul este corect'],c:0,w:'sqrt(16) = 4.0 este de tipul real. Se potrivește sqrt(16) / 2 sau trunc(sqrt(16)) div 2.'}
+].map((x,k)=>({...x,id:'c'+k}));
+const dg=n=>[Math.trunc(n/100),Math.trunc(n/10)%10,n%10];
+const E=[
+ {q:'Este dat numărul de trei cifre <code>n</code>. Cifra sutelor.',v:'n',t:[375,908,100,999],f:n=>dg(n)[0],h:['Câte sute întregi încap în număr?','Este nevoie de împărțirea întreagă la 100.']},
+ {q:'Cifra zecilor numărului de trei cifre <code>n</code>.',v:'n',t:[375,908,140,999],f:n=>dg(n)[1],h:['Eliminați ultima cifră, apoi luați ultima dintre cele rămase.','375 div 10 = 37. Ce va da 37 mod 10?']},
+ {q:'Cifra unităților numărului de trei cifre <code>n</code>.',v:'n',t:[375,908,140,999],f:n=>dg(n)[2],h:['Este restul împărțirii la 10.']},
+ {q:'Suma cifrelor numărului de trei cifre <code>n</code>.',v:'n',t:[375,908,100,999],f:n=>dg(n).reduce((a,b)=>a+b),h:['Adunați cele trei expresii din sarcinile precedente.','Pentru 375 trebuie să se obțină 3 + 7 + 5 = 15.']},
+ {q:'<code>t</code> secunde au trecut de la începutul zilei. Câte ore arată ceasul electronic?',v:'t',t:[3725,45296,59,86399],f:t=>Math.trunc(t/3600),h:['Într-o oră sunt 60 · 60 = 3600 de secunde.','De câte ori încape 3600 în t?']},
+ {q:'Aceleași <code>t</code> secunde. Câte minute sunt pe ecran (de la 0 la 59)?',v:'t',t:[3725,45296,59,86399],f:t=>Math.trunc(t%3600/60),h:['Mai întâi eliminați orele întregi: restul împărțirii la 3600.','Din secundele rămase obțineți minutele întregi: div 60.']}
+].map((x,k)=>({...x,id:'e'+k}));
+/* ---------- Mini Pascal interpreter for the program tasks ---------- */
+const P=[
+ {q:'Este dat numărul de trei cifre <code>n</code>. Afișați suma cifrelor lui. Intrare: <code>375</code>, ieșire: <code>15</code>.',
+  tpl:'program DigitSum;\nvar n, s: integer;\nbegin\n  readln(n);\n  \n  writeln(s);\nend.',
+  t:[['375','15'],['908','17'],['100','1'],['999','27']],tol:0,def:'375',
+  h:['Cifrele numărului: n div 100, n div 10 mod 10 și n mod 10.','Între readln și writeln este nevoie de rândul s := … ; cu suma celor trei cifre.'],
+  sol:'program DigitSum;\nvar n, s: integer;\nbegin\n  readln(n);\n  s := n div 100 + n div 10 mod 10 + n mod 10;\n  writeln(s);\nend.'},
+ {q:'Au trecut <code>t</code> secunde de la începutul zilei. Afișați, despărțite prin spațiu, orele, minutele și secundele de pe ecran. Intrare: <code>3725</code>, ieșire: <code>1 2 5</code>.',
+  tpl:"program Clock;\nvar t, h, m, s: integer;\nbegin\n  readln(t);\n  \n  writeln(h, ' ', m, ' ', s);\nend.",
+  t:[['3725','1 2 5'],['45296','12 34 56'],['59','0 0 59'],['86399','23 59 59']],tol:0,def:'3725',
+  h:['Orele: t div 3600. Secundele: t mod 60.','Minutele: mai întâi eliminați orele întregi (t mod 3600), apoi împărțiți întreg la 60.'],
+  sol:"program Clock;\nvar t, h, m, s: integer;\nbegin\n  readln(t);\n  h := t div 3600;\n  m := t mod 3600 div 60;\n  s := t mod 60;\n  writeln(h, ' ', m, ' ', s);\nend."},
+ {q:'Sunt date catetele <code>a</code> și <code>b</code> ale unui triunghi dreptunghic. Afișați ipotenuza cu două cifre după punct. Intrare: <code>3 4</code>, ieșire: <code>5.00</code>.',
+  tpl:'program Hypotenuse;\nvar a, b: integer;\n    c: real;\nbegin\n  readln(a, b);\n  \n  writeln(c:0:2);\nend.',
+  t:[['3 4','5.00'],['5 12','13.00'],['1 1','1.41'],['6 8','10.00']],tol:.006,def:'3 4',
+  h:['După teorema lui Pitagora, c este rădăcina din suma pătratelor catetelor.','c := sqrt(sqr(a) + sqr(b)); variabila c trebuie să fie real, deoarece sqrt dă real.'],
+  sol:'program Hypotenuse;\nvar a, b: integer;\n    c: real;\nbegin\n  readln(a, b);\n  c := sqrt(sqr(a) + sqr(b));\n  writeln(c:0:2);\nend.'}
+].map((x,k)=>({...x,id:'p'+k}));
+function splitTop(str,ch){const out=[];let d=0,q=false,cur='';for(const c of str){if(c==="'")q=!q;if(!q){if(c==='(')d++;if(c===')')d--;if(c===ch&&d===0){out.push(cur);cur='';continue}}cur+=c}out.push(cur);return out}
+function sci(v){const[m,e]=v.toExponential(16).split('e');const n=Number(e);return(v<0?'':' ')+m.toUpperCase()+'E'+(n<0?'-':'+')+String(Math.abs(n)).padStart(3,'0')}
+function usedVars(n,acc=[]){if(!n)return acc;if(n.t==='var')acc.push(n.name);for(const k of[n.l,n.r,n.e,n.a])if(k)usedVars(k,acc);return acc}
+function runPas(src,input){
+ let code=src.replace(/\{[^}]*\}|\(\*[\s\S]*?\*\)|\/\/[^\n]*/g,' ');
+ const fin=code.match(/\bend\s*\.\s*$/i);if(!fin)throw'Programul trebuie să se încheie cu cuvântul end urmat de punct: end.';
+ code=code.slice(0,fin.index);
+ const bi=code.search(/\bbegin\b/i);if(bi<0)throw'Nu s-a găsit cuvântul begin: cu el începe corpul programului.';
+ let head=code.slice(0,bi).replace(/^\s*program\s+[A-Za-z_]\w*\s*;/i,'');
+ const types={};
+ const vm=head.match(/^\s*var\b([\s\S]*)$/i);
+ if(vm){for(const d of vm[1].split(';')){if(!d.trim())continue;const m=d.match(/^\s*([A-Za-z_][\w\s,]*?)\s*:\s*([A-Za-z]+)\s*$/);if(!m)throw`Declararea variabilelor nu este clară: „${d.trim()}”. Scrieți astfel: a, b: integer;`;
+  const ty=m[2].toLowerCase();if(!['integer','longint','real'].includes(ty))throw`Tipul ${m[2]} nu este necesar în această sarcină: folosiți integer sau real.`;
+  for(const nm of m[1].split(',')){const v=nm.trim().toLowerCase();if(!/^[a-z_]\w*$/.test(v))throw`Nume de variabilă nepotrivit „${nm.trim()}”.`;types[v]=ty==='real'?'real':'integer'}}}
+ else if(head.trim())throw`Înainte de begin există un text neclar: „${head.trim().slice(0,30)}”.`;
+ const inp=String(input).trim().split(/\s+/).filter(Boolean);
+ const env={},out=[''];let line=0,ops=0;
+ const ev=e=>{const ast=parse(e);for(const v of usedVars(ast)){if(v==='pi')continue;if(!(v in types))throw`Variabila ${v} nu este declarată în secțiunea var.`;if(!(v in env))throw`Variabila ${v} este folosită, dar încă nu i s-a atribuit o valoare.`}return evalAll(ast,env)};
+ for(let st0 of splitTop(code.slice(bi+5),';')){
+  const stt=st0.trim();if(!stt)continue;
+  if(++ops>200)throw'Prea multe instrucțiuni.';
+  if(/^(if|for|while|repeat|case|begin|end)\b/i.test(stt))throw`În această sarcină sunt suficiente readln, := și writeln. Instrucțiune neclară: „${stt.slice(0,30)}”.`;
+  let m;
+  if(m=stt.match(/^readln?\s*\(([\s\S]*)\)$/i)){
+   for(const nm of m[1].split(',')){const v=nm.trim().toLowerCase();if(!(v in types))throw`readln: variabila ${nm.trim()} nu este declarată.`;
+    if(!inp.length)throw'Programul mai așteaptă date de intrare, dar ele s-au terminat.';const raw=inp.shift();const num=Number(raw);
+    if(!/^-?\d+(\.\d+)?$/.test(raw))throw`În datele de intrare „${raw}” nu este un număr.`;
+    if(types[v]==='integer'&&!Number.isInteger(num))throw`Nu se poate citi ${raw} în variabila ${v} de tipul integer.`;
+    env[v]={v:num,ty:types[v]}}
+  }else if(m=stt.match(/^(writeln|write)\s*(?:\(([\s\S]*)\))?$/i)){
+   for(const a of m[2]!==undefined?splitTop(m[2],','):[]){
+    const arg=a.trim();if(!arg)throw'writeln: argument gol între virgule.';
+    if(/^'.*'$/.test(arg)){out[line]+=arg.slice(1,-1).replace(/''/g,"'");continue}
+    const parts=splitTop(arg,':');const r=ev(parts[0]);const w=parts[1]?Number(parts[1]):0,d=parts[2]!==undefined?Number(parts[2]):null;
+    let txt=r.ty==='boolean'?(r.v?'TRUE':'FALSE'):r.ty==='integer'?String(r.v):d!==null?r.v.toFixed(d):sci(r.v);
+    if(d!==null&&r.ty!=='real')throw'Formatul :w:d (cifre după punct) este doar pentru real.';
+    out[line]+=txt.padStart(w||0);
+   }
+   if(/^writeln/i.test(m[1])){out.push('');line++}
+  }else if(m=stt.match(/^([A-Za-z_]\w*)\s*:=\s*([\s\S]+)$/)){
+   const v=m[1].toLowerCase();if(!(v in types))throw`Variabila ${m[1]} nu este declarată în secțiunea var.`;
+   const r=ev(m[2]);
+   if(r.ty==='boolean')throw`Nu se poate atribui True/False variabilei ${v} de tipul ${types[v]}.`;
+   if(types[v]==='integer'&&r.ty==='real')throw`Nu se poate atribui o valoare de tipul real variabilei ${v} de tipul integer. Folosiți div sau declarați ${v}: real.`;
+   env[v]={v:r.v,ty:types[v]};
+  }else if(/:=/.test(stt)||/\n/.test(stt))throw`Rândul nu este clar: „${stt.replace(/\s+/g,' ').slice(0,40)}”. Poate lipsește punctul și virgula.`;
+  else if(/^[A-Za-z_]\w*\s*=/.test(stt))throw`Atribuirea se scrie :=, nu =. Rândul: „${stt.slice(0,40)}”.`;
+  else throw`Instrucțiunea nu este clară: „${stt.slice(0,40)}”.`;
+ }
+ if(out[out.length-1]==='')out.pop();
+ return out.join('\n');
+}
+function sameOut(got,want,tol){const g=got.trim().split(/\s+/),w=want.trim().split(/\s+/);if(g.length!==w.length)return false;return w.every((x,k)=>{const a=Number(g[k]),b=Number(x);return Number.isNaN(a)?g[k]===x:Math.abs(a-b)<=(tol||0)+1e-9})}
+function rP(){$('#gP').innerHTML=P.map(t=>{const x=g(t.id);const hn=x.hints||0;
+ return`<div class="card pcard${cls(x)}" data-id="${t.id}"><h3>${t.q}</h3>
+ <div><textarea class="ed" id="ed-${t.id}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Textul programului">${esc(x.code??t.tpl)}</textarea></div>
+ <div class="pside">
+  <div class="pin"><input id="pi-${t.id}" value="${esc(x.inp??t.def)}" aria-label="Date de intrare" autocomplete="off"><button data-act="prun">Execută</button><button class="go" data-act="pcheck" ${x.done?'disabled':''}>Verifică</button></div>
+  <div class="con" id="con-${t.id}">${x.con||'<span class="d">Aici va apărea rezultatul programului.</span>'}</div>
+  <div>${x.out||''}</div>
+  ${hn?`<ol class="hints">${t.h.slice(0,hn).map(h=>`<li>${h}</li>`).join('')}</ol>`:''}
+  ${x.done?'':`<div class="row">${hn<t.h.length?`<button class="lnk" data-act="phint">Indiciul ${hn+1} din ${t.h.length}</button>`:''}${(x.tries||0)>=3?'<button class="lnk" data-act="pgive">Arată rezolvarea</button>':''}</div>`}
+ </div></div>`}).join('')}
+function conShow(id,txt,err){const c=$('#con-'+id);g(id).con=c.innerHTML=err?`<span class="e">Eroare: ${esc(txt)}</span>`:(txt?esc(txt):'<span class="d">Programul nu a afișat nimic.</span>')}
+function checkP(t){
+ const x=g(t.id);let all=true,rows='';
+ for(const[i,w]of t.t){let got,okk=false;try{got=runPas(x.code,i);okk=sameOut(got,w,t.tol)}catch(e){x.out=`<p class="fb no">Eroare: ${esc(e)}</p>`;x.tries=(x.tries||0)+1;return}
+  if(!okk)all=false;rows+=`<tr><td>${esc(i)}</td><td>${esc(w)}</td><td>${esc(got.replace(/\n/g,' ↵ '))}</td><td class="${okk?'pass':'fail'}">${okk?'✓':'✗'}</td></tr>`}
+ if(!all)x.tries=(x.tries||0)+1;
+ x.out=(all?'<p class="fb ok">Toate testele au fost trecute! Programul funcționează.</p>':'<p class="fb no">Nu toate testele au fost trecute. Comparați rezultatul cu cel cerut.</p>')+`<div class="scroll"><table class="tests"><thead><tr><th>intrare</th><th>trebuie</th><th>rezultat</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ if(all){x.done=true;x.ok=true}
+}
+document.addEventListener('input',e=>{const m=e.target.id&&e.target.id.match(/^(ed|pi)-(p\d)$/);if(!m)return;const x=g(m[2]);if(m[1]==='ed')x.code=e.target.value;else x.inp=e.target.value;save()});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target.classList&&e.target.classList.contains('ed')&&!e.shiftKey){e.preventDefault();e.target.setRangeText('  ',e.target.selectionStart,e.target.selectionEnd,'end');e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
+const SEC=[['Calculați',A],['Tipul rezultatului',D],['Formule',B],['Greșeli',C],['Proiect',E],['Program',P]];
+const TOTAL=SEC.reduce((s,x)=>s+x[1].length,0);
+
+/* ---------- State ---------- */
+const KEY='pascal-expr-practice-v1';
+let st={};try{st=JSON.parse(pageStore.getItem(KEY))||{}}catch(e){st={}}
+const save=()=>{try{pageStore.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const g=id=>st[id]||(st[id]={});
+const cls=x=>x.done?(x.ok?' ok':' bad'):'';
+
+function rA(){$('#gA').innerHTML=A.map(t=>{const x=g(t.id);const r=evalAll(parse(t.e));
+ return`<div class="card${cls(x)}" data-id="${t.id}"><div class="code">${render(parse(t.e))}</div>
+ <div class="ans"><input id="in-${t.id}" inputmode="decimal" autocomplete="off" placeholder="răspuns" value="${esc(x.val||'')}" ${x.done?'disabled':''}><button data-act="a" ${x.done?'disabled':''}>Verifică</button></div>
+ <p class="fb ${x.done?(x.ok?'ok':'no'):x.tries?'no':''}">${x.done?(x.ok?'Corect! ':'Răspunsul corect: ')+esc(fmt(r))+' ('+r.ty+')':x.tries?'Nu este așa. A rămas o încercare.':''}</p></div>`}).join('')}
+function rD(){$('#gD').innerHTML=D.map(t=>{const x=g(t.id);const r=evalAll(parse(t.e));
+ return`<div class="card${cls(x)}" data-id="${t.id}"><div class="code">${render(parse(t.e))}</div>
+ <div class="tbtn">${['integer','real','boolean'].map(ty=>`<button data-act="d" data-v="${ty}" ${x.done?'disabled':''} class="${x.done&&ty===r.ty?'right':x.done&&ty===x.val?'wrong':''}">${ty}</button>`).join('')}</div>
+ <p class="fb ${x.ok?'ok':'no'}">${x.done?(x.ok?'Corect. ':'Este '+r.ty+'. ')+DWHY[t.e]:''}</p></div>`}).join('')}
+function rOpt(list,el,head){el.innerHTML=list.map(t=>{const x=g(t.id);
+ return`<div class="card${cls(x)}" data-id="${t.id}">${head(t)}
+ <div class="opts${t.code?' txt':''}">${t.o.map((o,k)=>`<button data-act="o" data-v="${k}" ${x.done?'disabled':''} class="${x.done&&k===t.c?'right':x.done&&k===x.val?'wrong':''}">${esc(o)}</button>`).join('')}</div>
+ <p class="fb ${x.ok?'ok':'no'}">${x.done?(x.ok?'Corect. ':'Greșit. ')+esc(t.w):''}</p></div>`}).join('')}
+const hl=s=>esc(s).replace(/\b(var|integer|real|if|then|div|mod|and|or|not)\b|\b(\d+(?:\.\d+)?)\b/g,(m,k,n)=>k?`<b>${k}</b>`:`<span class="n">${n}</span>`);
+function rB(){rOpt(B,$('#gB'),t=>`<div class="math">${t.m}</div>`)}
+function rC(){rOpt(C,$('#gC'),t=>`<div class="code">${hl(t.code)}</div>`)}
+function rE(){$('#gE').innerHTML=E.map(t=>{const x=g(t.id);const hn=x.hints||0;
+ return`<div class="card${x.done?(x.ok?' ok':' bad'):''}" data-id="${t.id}"><h3 style="font-weight:500">${t.q}</h3>
+ <div class="ans"><input id="in-${t.id}" class="ex" spellcheck="false" autocomplete="off" placeholder="expresie cu ${t.v}" value="${esc(x.val||'')}" ${x.done?'disabled':''}><button class="go" data-act="e" ${x.done?'disabled':''}>Verifică</button></div>
+ <div class="res-${t.id}">${x.out||''}</div>
+ ${hn?`<ol class="hints">${t.h.slice(0,hn).map(h=>`<li>${h}</li>`).join('')}</ol>`:''}
+ ${x.done?'':`<div class="row">${hn<t.h.length?`<button class="lnk" data-act="hint">Indiciul ${hn+1} din ${t.h.length}</button>`:''}${(x.tries||0)>=3?'<button class="lnk" data-act="give">Renunț, arată rezolvarea</button>':''}</div>`}
+ </div>`}).join('')}
+const SOL=['n div 100','n div 10 mod 10','n mod 10','n div 100 + n div 10 mod 10 + n mod 10','t div 3600','t mod 3600 div 60'];
+
+function checkE(t,src){
+ const x=g(t.id);x.val=src;
+ let ast;try{ast=parse(src)}catch(e){x.out=`<p class="fb no">Compilatorul: ${esc(e)}</p>`;return}
+ let all=true,rows='';
+ for(const v of t.t){const want=t.f(v);let got,okk=false;
+  try{const r=evalAll(ast,{[t.v]:{v,ty:'integer'}});got=fmt(r);okk=r.ty==='integer'&&r.v===want;if(r.ty!=='integer')got+=' ('+r.ty+')'}catch(e){got='eroare';x.out=`<p class="fb no">${esc(e)}</p>`;return}
+  if(!okk)all=false;
+  rows+=`<tr><td>${t.v} = ${v}</td><td>${want}</td><td>${esc(got)}</td><td class="${okk?'pass':'fail'}">${okk?'✓':'✗'}</td></tr>`}
+ x.tries=(x.tries||0)+(all?0:1);
+ const msg=all?'<p class="fb ok">Toate testele au fost trecute!</p>':/\//.test(src)?'<p class="fb no">Există / , iar ea dă real. Pentru numere întregi folosiți div.</p>':'<p class="fb no">Nu toate testele au fost trecute. Comparați coloanele.</p>';
+ x.out=msg+`<div class="scroll"><table class="tests"><thead><tr><th>test</th><th>trebuie</th><th>obținut</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ if(all){x.done=true;x.ok=true}
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const act=b.dataset.act;
+ const card=b.closest('[data-id]');const id=card.dataset.id;const x=g(id);const before={...x};
+ if(act==='a'){
+  const t=A.find(t=>t.id===id);const inp=$('#in-'+id);const raw=inp.value.trim();
+  if(!raw){card.querySelector('.fb').className='fb no';card.querySelector('.fb').textContent='Mai întâi introduceți răspunsul.';return}
+  const v=Number(raw.replace(',','.'));const r=evalAll(parse(t.e));x.val=raw;
+  if(Math.abs(v-r.v)<1e-9){x.done=true;x.ok=true}else{x.tries=(x.tries||0)+1;if(x.tries>=2){x.done=true;x.ok=false}}
+  rA();
+ }else if(act==='d'){if(x.done)return;const t=D.find(t=>t.id===id);x.val=b.dataset.v;x.done=true;x.ok=evalAll(parse(t.e)).ty===x.val;rD()}
+ else if(act==='o'){if(x.done)return;const t=[...B,...C].find(t=>t.id===id);x.val=+b.dataset.v;x.done=true;x.ok=x.val===t.c;id[0]==='b'?rB():rC()}
+ else if(act==='e'){const t=E.find(t=>t.id===id);checkE(t,$('#in-'+id).value);rE()}
+ else if(act==='hint'){x.hints=(x.hints||0)+1;x.val=$('#in-'+id).value;rE()}
+ else if(act==='prun'){const t=P.find(t=>t.id===id);x.code=$('#ed-'+id).value;x.inp=$('#pi-'+id).value;try{conShow(id,runPas(x.code,x.inp))}catch(err){conShow(id,String(err),1)}save();return}
+ else if(act==='pcheck'){const t=P.find(t=>t.id===id);x.code=$('#ed-'+id).value;checkP(t);rP();try{conShow(id,runPas(x.code,$('#pi-'+id).value))}catch(err){conShow(id,String(err),1)}}
+ else if(act==='phint'){x.code=$('#ed-'+id).value;x.hints=(x.hints||0)+1;rP()}
+ else if(act==='pgive'){const t=P.find(t=>t.id===id);x.done=true;x.ok=false;x.code=t.sol;x.out='<p class="fb no">Iată rezolvarea. Analizați-o și executați-o.</p>';rP()}
+ else if(act==='give'){const k=E.findIndex(t=>t.id===id);x.done=true;x.ok=false;x.out=`<p class="fb no">Rezolvare: <code>${esc(SOL[k])}</code></p>`;rE()}
+ save();upd();fx(id,before);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.id||!e.target.id.startsWith('in-'))return;const b=e.target.closest('.card').querySelector('[data-act="a"],[data-act="e"]');if(b&&!b.disabled)b.click()});
+
+const REFL=['Deosebesc / de div și știu când rezultatul este real','Pun corect parantezele când traduc o formulă în Pascal','Pot obține orice cifră a unui număr cu ajutorul lui div și mod'];
+function rR(){const r=st.refl||{};$('#refl').innerHTML=REFL.map((q,k)=>`<div class="q"><span>${q}</span><div class="tbtn">${['Da, sigur','Aproape','Încă nu'].map((a,j)=>`<button data-r="${k}" data-j="${j}" class="${r[k]===j?'on':''}">${a}</button>`).join('')}</div></div>`).join('')}
+$('#refl').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;st.refl=st.refl||{};st.refl[b.dataset.r]=+b.dataset.j;save();rR()};
+let lastPts=null,lastAns=null;
+const MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(el,n=26){if(!MOTION||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/3;const C=['#ffd43b','#1d2bd0','#08a383','#ff5fa2','#7cf0e6'];
+ for(let k=0;k<n;k++){const d=document.createElement('i');d.className='conf';d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=C[k%C.length];d.style.setProperty('--x',(Math.random()*340-170)+'px');d.style.setProperty('--y',(Math.random()*-220+40)+'px');d.style.setProperty('--r',(Math.random()*720-360)+'deg');document.body.append(d);setTimeout(()=>d.remove(),1300)}}
+function fx(id,b){const x=st[id]||{};const c=document.querySelector(`[data-id="${id}"]`);if(!c)return;
+ const ok=x.ok&&!b.ok,bad=!x.ok&&(((x.tries||0)>(b.tries||0))||(x.done&&!b.done));
+ if(ok){c.classList.add('yay');if(id[0]==='p')burst(c);if(MOTION){const s=document.createElement('span');s.className='plus';s.textContent='+1';c.append(s);setTimeout(()=>s.remove(),1100)}if(id[0]==='e')burst(c)}
+ else if(bad)c.classList.add('nope');}
+function upd(){
+ let pts=0,ans=0;
+ const per=SEC.map(([name,list])=>{let p=0,d=0;for(const t of list){const x=st[t.id]||{};if(x.done)d++;if(x.ok)p++}pts+=p;ans+=d;return{name,p,n:list.length}});
+ $('#score').textContent=`${pts} / ${TOTAL}`;
+ $('#total').innerHTML=`${pts}<span style="font-size:.4em;color:var(--mut)"> din ${TOTAL}</span>`;
+ const pct=pts/TOTAL;
+ $('#verdict').textContent=ans<TOTAL?`Rezolvate ${ans} din ${TOTAL} sarcini. Terminați-le pe toate ca să vedeți nota.`:`Nota pentru atelier: ${pct>=.85?'5, excelent':pct>=.65?'4, bine':pct>=.45?'3, repetați memento-ul':'2, analizați greșelile și parcurgeți lecția din nou'}.`;
+ const mt=$('#meter'),first=!mt.children.length;
+ if(first)mt.innerHTML=per.map(s=>`<span>${s.name}</span><div class="tr"><span style="width:0"></span></div><b></b>`).join('');
+ const apply=()=>{const bs=mt.querySelectorAll('.tr span'),ns=mt.querySelectorAll('b');per.forEach((s,k)=>{bs[k].style.width=s.p/s.n*100+'%';ns[k].textContent=`${s.p} / ${s.n}`})};
+ first?setTimeout(apply,80):apply();
+ const sc=$('#score');if(lastPts!==null&&pts>lastPts){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
+ if(lastAns!==null&&lastAns<TOTAL&&ans===TOTAL)burst($('#total'),60);
+ lastPts=pts;lastAns=ans;
+}
+$('#wipe').onclick=()=>{st={};save();rA();rD();rB();rC();rE();rP();rR();upd();$('#calc').scrollIntoView()};
+
+rA();rD();rB();rC();rE();rP();rR();upd();
+
+/* ---------- Lesson timer (shared: the teacher controls it) ---------- */
+const PLAN=[['memo','Memento',3],['calc','Calculați',7],['types','Tipul',4],['translate','Formule',6],['bugs','Greșeli',6],['project','Proiect',9],['program','Program',7],['finish','Rezultat',3]];
+const DUR=PLAN.reduce((a,p)=>a+p[2],0)*60000;
+let TM={run:false,start:0,acc:0},tmShared=false;
+try{const v=JSON.parse(pageStore.getItem('pascal-timer'));if(v)TM=v}catch(e){}
+const el=()=>TM.acc+(TM.run?Date.now()-TM.start:0);
+const mmss=ms=>{const t=Math.floor(Math.abs(ms)/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function tick(){
+ const e=Math.max(0,el()),left=DUR-e,box=$('#tm');
+ $('#tmTxt').textContent=(left<0?'+':'')+mmss(left);
+ $('#tmBar').style.width=Math.min(100,e/DUR*100)+'%';
+ let acc=0,cur=null;for(const p of PLAN){if(e<(acc+p[2])*60000){cur=p;break}acc+=p[2]}
+ const started=TM.run||TM.acc>0;
+ $('#tmStage').textContent=!started?'lecția nu a început':left<0?'timpul a expirat':`${cur[1]} · încă ${mmss((acc+cur[2])*60000-e)}`;
+ document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('now',started&&left>=0&&a.getAttribute('href')==='#'+cur[0]));
+ box.classList.toggle('late',left>=0&&left<5*60000&&TM.run);box.classList.toggle('over',left<0);
+ $('#tmGo').textContent=TM.run?'❚❚':'▶';$('#tmGo').setAttribute('aria-label',TM.run?'Pauză':'Pornește cronometrul');
+}
+async function setTM(v){TM=v;tick();try{pageStore.setItem('pascal-timer',JSON.stringify(TM))}catch(e){}
+ if(tmShared&&DB){try{await DB.doc('lesson/timer').set(TM)}catch(e){}}}
+$('#tmGo').onclick=()=>setTM(TM.run?{run:false,start:0,acc:el()}:{run:true,start:Date.now(),acc:TM.acc});
+$('#tmReset').onclick=()=>setTM({run:false,start:0,acc:0});
+setInterval(tick,1000);tick();
+
+/* ---------- QR + live class ---------- */
+const LESSON_URL=location.href.split(/[?#]/)[0];
+function drawQR(el,text){
+ if(!text){el.textContent='Linkul lecției va apărea aici după publicare.';return}
+ if(typeof qrcode!=='function'){el.textContent='Codul QR nu s-a încărcat. Folosiți linkul alăturat.';return}
+ const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;
+ el.innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="Codul QR al linkului lecției"><rect width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+drawQR($('#qr'),LESSON_URL);
+$('#urlTxt').textContent=LESSON_URL||'—';
+$('#copyUrl').onclick=async e=>{try{await navigator.clipboard.writeText(LESSON_URL);e.target.textContent='Copiat'}catch(err){e.target.textContent='Selectați linkul și copiați-l'}};
+$('#bigQr').onclick=()=>{drawQR($('#qr2'),LESSON_URL);$('#full').classList.add('on');$('#closeFull').focus()};
+$('#closeFull').onclick=()=>$('#full').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#full').classList.remove('on')});
+
+const RX=[['ok','👍','Clar'],['fire','🔥','Interesant'],['q','🤔','Am o întrebare'],['hard','😵','Dificil'],['help','🆘','Am nevoie de ajutor']];
+const RXM=Object.fromEntries(RX.map(r=>[r[0],r]));
+let DB=null,US=null,UID=null,OWN=false,canW=true,mine={r:'',m:'',pts:0,ans:0},busy=false,again=false,rows=[];
+function rxBtns(){$('#rxBtns').innerHTML=RX.map(([k,e,l])=>`<button class="em${mine.r===k?' on':''}" data-rx="${k}" aria-pressed="${mine.r===k}"><span aria-hidden="true">${e}</span><small>${l}</small></button>`).join('')}
+rxBtns();
+const note=t=>{$('#rxNote').textContent=t};
+async function push(){
+ if(!DB||!UID){note('');return}
+ if(!canW){note('Profesorul nu a oferit încă acces „Contributor”: reacțiile nu se trimit, sarcinile funcționează.');return}
+ if(busy){again=true;return}
+ busy=true;
+ try{await DB.doc('class/'+UID).set({r:mine.r,m:mine.m,pts:mine.pts,ans:mine.ans,at:Date.now()});note('Trimis profesorului.')}
+ catch(e){if(e&&e.code==='invalid_argument'){canW=false;note('Profesorul nu a oferit încă acces „Contributor”: reacțiile nu se trimit, sarcinile funcționează.')}else note('Nu s-a putut trimite, încercați din nou.')}
+ busy=false;if(again){again=false;push()}
+}
+$('#rxBtns').onclick=e=>{const b=e.target.closest('[data-rx]');if(!b)return;const k=b.dataset.rx;mine.r=mine.r===k?'':k;rxBtns();push();
+ if(mine.r&&MOTION){const nb=document.querySelector(`[data-rx="${k}"]`);nb.classList.add('hop');const r=nb.getBoundingClientRect();const f=document.createElement('span');f.className='fly';f.textContent=RXM[k][1];f.style.left=r.left+12+'px';f.style.top=r.top-10+'px';document.body.append(f);setTimeout(()=>f.remove(),1100)}};
+$('#askF').onsubmit=e=>{e.preventDefault();mine.m=$('#ask').value.trim().slice(0,80);push();if(mine.m)note('Întrebarea a fost trimisă.')};
+function progress(){let p=0,a=0;for(const[,list]of SEC)for(const t of list){const x=st[t.id]||{};if(x.done)a++;if(x.ok)p++}return{p,a}}
+let lastSent='';
+function syncProgress(){const{p,a}=progress();const k=p+'/'+a;if(k===lastSent)return;lastSent=k;mine.pts=p;mine.ans=a;if(DB&&UID&&canW)push()}
+document.addEventListener('click',()=>setTimeout(syncProgress,50));
+
+let PA=null;
+async function drawClass(){
+ const live=rows.filter(r=>r.at);
+ const n=live.length;
+ $('#clsState').textContent=n?`${n} ${plural(n,'elev','elevi','elevi')} conectați`:'încă nimeni';
+ const cnt=RX.map(([k,e,l])=>[k,e,l,live.filter(r=>r.r===k).length]);
+ const mx=Math.max(1,...cnt.map(c=>c[3]));
+ $('#cnt').innerHTML=cnt.map(([k,e,l,c])=>`<span aria-hidden="true">${e}</span><div><div style="font-size:14px">${l}</div><div class="tr ${k}"><span style="width:${c/mx*100}%"></span></div></div><b>${c}</b>`).join('');
+ if(!n){$('#who').innerHTML='<p class="empty">Nu s-a conectat încă nimeni. Arătați clasei codul QR.</p>';return}
+ let names={};try{if(US)names=await US.profiles(live.map(r=>r.id))||{}}catch(e){}
+ const sorted=[...live].sort((a,b)=>(b.r==='help')-(a.r==='help')||b.at-a.at);
+ $('#who').innerHTML=`<table class="who stack"><thead><tr><th>Elev</th><th>Reacția</th><th>Progres</th><th>Întrebarea</th><th>Când</th></tr></thead><tbody>${sorted.map(r=>{const pts=Math.max(0,Math.min(TOTAL,Number(r.pts)||0)),ans=Math.max(0,Math.min(TOTAL,Number(r.ans)||0));const m=Math.max(0,Math.round((Date.now()-Number(r.at))/60000));const rx=RXM[r.r];
+  return`<tr class="${PA&&PA[r.id]!==r.at?'fresh':''}"><td>${esc((names[r.id]&&names[r.id].name)||'Elev')}${r.id===UID?' (dumneavoastră)':''}</td><td>${rx?`<span title="${rx[2]}">${rx[1]}</span>`:''}</td><td><span class="pg"><i><s style="width:${ans/TOTAL*100}%"></s></i>${pts} p · ${ans}/${TOTAL}</span></td><td class="msg">${esc(String(r.m||'').slice(0,80))}</td><td class="ago">${m?m+' min în urmă':'acum'}</td></tr>`}).join('')}</tbody></table>`;
+ PA=Object.fromEntries(live.map(r=>[r.id,r.at]));
+}
+$('#clearRx').onclick=async()=>{if(!DB||!OWN)return;for(const r of rows){if(!r.r&&!r.m)continue;try{await DB.doc('class/'+r.id).update({r:'',m:''})}catch(e){}}};
+setInterval(()=>{if(rows.length)drawClass()},60000);
+
+(async()=>{
+ const cl=window.kit;
+ if(!cl||!cl.use){$('#clsState').textContent='';drawClass();return}
+ [US,DB]=await Promise.all([cl.use('user'),cl.use('db')]);
+ if(US){try{OWN=!!(await US.isOwner())}catch(e){}try{UID=await US.id()}catch(e){}try{if(await US.can('data.write')===false&&!OWN)canW=false}catch(e){}}
+ if(US&&!OWN){$('#connect').hidden=true;$('#navConn').hidden=true}
+ if(DB){tmShared=OWN;if(!OWN){$('#tmGo').hidden=true;$('#tmReset').hidden=true}
+  DB.doc('lesson/timer').onSnapshot(d=>{if(d.exists){const v=d.data();TM={run:!!v.run,start:Number(v.start)||0,acc:Number(v.acc)||0};tick()}},()=>{});}
+ $('#clearRx').hidden=!OWN;
+ if(!DB){$('#clsState').textContent='';drawClass();return}
+ if(UID){try{const d=await DB.doc('class/'+UID).get();if(d.exists){const v=d.data();mine.r=String(v.r||'');mine.m=String(v.m||'');$('#ask').value=mine.m;rxBtns()}}catch(e){}}
+ if(!OWN)syncProgress();
+ const tm=setTimeout(()=>{$('#clsState').textContent='reacțiile nu s-au încărcat încă'},10000);
+ DB.collection('class').onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);rows=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));drawClass()},()=>{clearTimeout(tm);$('#clsState').textContent='reacțiile nu sunt disponibile'});
+})();
+}
+</script>
+</body>
+</html>

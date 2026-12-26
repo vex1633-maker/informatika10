@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='lex:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лексические единицы языка программирования</title>
+<meta name="description" content="Интерактивный урок информатики для 10 класса: лексические единицы языка Pascal. Ученик изучает плакат с программой и выполняет самостоятельную работу трёх уровней с автоматической проверкой.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#eef2f6;--paper:#fbfcfd;--ink:#14213d;--mute:#5b6679;--line:#cfd8e3;--ok:#157347;--bad:#b42318;
+--sym:#c2410c;--kw:#1d4ed8;--id:#15803d;--sep:#7c3aed;--num:#b91c1c;--str:#a16207;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--paper:#162238;--ink:#e8eefb;--mute:#9aa8c2;--line:#2b3b57;--ok:#4ade80;--bad:#f87171;
+--sym:#fb923c;--kw:#60a5fa;--id:#4ade80;--sep:#c4b5fd;--num:#f87171;--str:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0e1626;--paper:#162238;--ink:#e8eefb;--mute:#9aa8c2;--line:#2b3b57;--ok:#4ade80;--bad:#f87171;
+--sym:#fb923c;--kw:#60a5fa;--id:#4ade80;--sep:#c4b5fd;--num:#f87171;--str:#fbbf24}
+*{box-sizing:border-box;font-variant-ligatures:none}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Golos Text",system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 12px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:20px;margin-bottom:22px;box-shadow:6px 6px 0 var(--line)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:2px solid var(--c);color:var(--c);background:transparent;border-radius:999px;padding:5px 13px;font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--c);color:var(--paper)}
+.chip:focus-visible,.tok:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--kw);outline-offset:2px}
+.code{background:var(--bg);border-left:6px solid var(--ink);padding:14px 16px;font-size:clamp(15px,3.6vw,22px);line-height:2.1;overflow-x:auto;white-space:pre;border-radius:4px}
+.tok{color:var(--c);cursor:pointer;border-bottom:3px solid transparent;border-radius:2px}
+.tok:hover{border-bottom-color:var(--c)}
+.tok.on{background:var(--c);color:var(--paper)}
+.dim .tok:not(.hl){opacity:.18}
+.gap.show{background:radial-gradient(circle,var(--sep) 2px,transparent 2.5px) center/100% 100% no-repeat}
+.info{margin-top:14px;padding:14px 16px;border:2px dashed var(--c,var(--line));border-radius:6px;min-height:92px}
+.info b{color:var(--c)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.btn{font:600 16px "Golos Text",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+.lvl{border-left:8px solid var(--c);padding-left:16px;margin:0 0 26px}
+.lvl h3{margin:0 0 4px;font-size:20px}
+.lr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lr .mono{min-width:120px;font-size:19px}
+.lr select,.lr input{font:500 17px "JetBrains Mono",monospace;padding:7px 9px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink)}
+.lr input{width:150px}.lr select{font-family:"Golos Text",sans-serif;font-weight:600}
+.lr.r-ok select,.lr.r-ok input{border-color:var(--ok)}.lr.r-bad select,.lr.r-bad input{border-color:var(--bad)}
+.lr .m{font-size:15px;font-weight:600}.r-ok .m{color:var(--ok)}.r-bad .m{color:var(--bad)}
+.res{margin-left:12px;font-weight:800}
+.note{color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Лексические единицы языка программирования</h1>
+<p class="sub">Информатика, 10 класс. Примеры записаны на языке Pascal. Программа состоит из лексических единиц шести видов.</p>
+
+<section class="card" aria-labelledby="h-poster">
+  <h2 id="h-poster">Плакат: из чего состоит программа</h2>
+  <div class="legend" id="legend" role="group" aria-label="Фильтр по виду"></div>
+  <div class="code mono" id="code"></div>
+  <div class="row" style="margin-top:12px"><button class="btn alt" id="gapBtn" aria-pressed="false">Показать пробелы</button><span class="note">Нажмите на любую единицу или на вид выше.</span></div>
+  <div class="info" id="info"><b>Подсказка.</b> Выберите единицу в программе — здесь появится её вид и правило записи.</div>
+</section>
+
+<section class="card" aria-labelledby="h-self">
+  <h2 id="h-self">Самостоятельная работа</h2>
+  <p class="sub">Три задания по возрастанию сложности. Каждое проверяется кнопкой сразу: верные ответы подсвечиваются зелёным, ошибки — красным с пояснением.</p>
+  <div class="lvl" style="--c:var(--id)"><h3>Уровень 1. Базовый: определи вид</h3><p class="note">Выберите вид для каждой единицы.</p><div id="L1"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-chk="1">Проверить</button><span class="res" id="R1"></span></div></div>
+  <div class="lvl" style="--c:var(--kw)"><h3>Уровень 2. Средний: исправь запись</h3><p class="note">Каждая единица записана с ошибкой. Введите правильную запись.</p><div id="L2"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-chk="2">Проверить</button><span class="res" id="R2"></span></div></div>
+  <div class="lvl" style="--c:var(--num)"><h3>Уровень 3. Повышенный: разбери строку</h3>
+   <p class="note">Подсчитайте лексические единицы каждого вида в строке. Пробелы не считайте, комментарий считайте одним разделителем.</p>
+   <div class="code mono" style="line-height:1.6;margin-bottom:8px">if (a&lt;&gt;b) then s:=s+2.5E-1; { итог }</div><div id="L3"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-chk="3">Проверить</button><span class="res" id="R3"></span></div></div>
+</section>
+</main>
+<script>
+var CATS={
+sym:{n:"Специальные символы",d:"Знаки операций и пунктуации из одного или двух символов. Составные символы не разделяют пробелом: := и <> — это одна единица.",e:"+  -  *  /  =  <>  <=  >=  :=  ( )  [ ]  ,  ;  :  .  .."},
+kw:{n:"Ключевые слова",d:"Зарезервированные слова с фиксированным смыслом. Использовать их как имена нельзя.",e:"program  var  begin  end  if  then  for  to  do  while  repeat"},
+id:{n:"Идентификаторы",d:"Имена переменных, констант, процедур. Первый символ — латинская буква или _, дальше буквы и цифры. Пробелов нет. Большие и малые буквы не различаются: Summa и SUMMA — одно имя.",e:"x1  Summa  raza_cercului"},
+sep:{n:"Разделители",d:"Пробел, конец строки и комментарий { … }. Они отделяют соседние единицы: без них begin x превратится в одно слово beginx.",e:"пробел,  конец строки,  { комментарий }"},
+num:{n:"Числа",d:"Целые (125) и вещественные: с десятичной точкой (3.14) или с масштабным множителем (2.5E-3 означает 2,5·10⁻³). Запятой нет, цифры нужны по обе стороны точки.",e:"10  -7  3.14  2.5E-3  1E6"},
+str:{n:"Строки символов",d:"Любые символы в апострофах. Апостроф внутри строки записывается дважды. Пустая строка — два апострофа подряд.",e:"'Привет'  'it''s'  ''"}
+};
+var ORDER=["sym","kw","id","sep","num","str"];
+var PROG=[[["for","kw"],[" ",0],["i","id"],[" ",0],[":=","sym"],[" ",0],["1","num"],[" ",0],["to","kw"],[" ",0],["10","num"],[" ",0],["do","kw"],["\n",0]],
+[["  ",0],["s","id"],[" ",0],[":=","sym"],[" ",0],["s","id"],[" ",0],["+","sym"],[" ",0],["2.5E-3","num"],[";","sym"],[" ",0],["{ сумма }","sep"],["\n",0]],
+[["writeln","id"],["(","sym"],["'Сумма = '","str"],[",","sym"],[" ",0],["s","id"],[")","sym"],[";","sym"]]];
+var $=function(i){return document.getElementById(i)};
+function col(c){return "var(--"+c+")"}
+/* ---------- poster ---------- */
+var sel=null;
+function renderPoster(){
+ var h="";
+ PROG.forEach(function(line){line.forEach(function(t){
+  if(!t[1]){h+='<span class="gap">'+t[0]+'</span>';return}
+  var hl=!sel||sel===t[1];
+  h+='<span class="tok'+(hl?' hl':'')+'" tabindex="0" role="button" data-c="'+t[1]+'" data-t="'+t[0].replace(/"/g,"&quot;")+'" style="--c:'+col(t[1])+'">'+t[0]+'</span>';
+ })});
+ var c=$("code");c.innerHTML=h;c.classList.toggle("dim",!!sel);
+ var lg="";ORDER.forEach(function(k){lg+='<button class="chip" data-k="'+k+'" aria-pressed="'+(sel===k)+'" style="--c:'+col(k)+'">'+CATS[k].n+'</button>'});
+ $("legend").innerHTML=lg;
+}
+function showInfo(k,tok){
+ var i=$("info");i.style.setProperty("--c",col(k));
+ i.innerHTML=(tok?'<span class="mono">'+tok+'</span> — ':'')+'<b>'+CATS[k].n+'.</b> '+CATS[k].d+'<br><span class="note">Примеры:</span> <span class="mono">'+CATS[k].e+'</span>';
+}
+$("code").addEventListener("click",function(e){var t=e.target.closest(".tok");if(!t)return;
+ document.querySelectorAll(".tok.on").forEach(function(x){x.classList.remove("on")});t.classList.add("on");showInfo(t.dataset.c,t.dataset.t)});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var t=e.target.closest(".tok");if(t){e.preventDefault();t.click()}}});
+$("legend").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;
+ sel=sel===b.dataset.k?null:b.dataset.k;renderPoster();if(sel)showInfo(sel,"")});
+$("gapBtn").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);
+ this.textContent=on?"Скрыть пробелы":"Показать пробелы";
+ document.querySelectorAll(".gap").forEach(function(g){if(g.textContent.trim()===""&&g.textContent!=="\n")g.classList.toggle("show",on)});
+ if(on)showInfo("sep","пробел")});
+renderPoster();
+var KW=["program","var","const","type","begin","end","if","then","else","for","to","downto","do","while","repeat","until","case","of","and","or","not","div","mod","procedure","function","array","record","label","in","goto","with","nil","set","packed","file"];
+function idCheck(s){
+ if(!s)return"Поле пустое.";
+ if(/\s/.test(s))return"В идентификаторе не может быть пробелов.";
+ if(/^[0-9]/.test(s))return"Идентификатор не может начинаться с цифры.";
+ if(/[а-яё]/i.test(s))return"Русские буквы не допускаются: только латинские буквы, цифры и _.";
+ if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s))return"Недопустимый символ. Разрешены латинские буквы, цифры и _.";
+ if(KW.indexOf(s.toLowerCase())>=0)return"«"+s+"» — ключевое слово, его нельзя использовать как имя.";
+ return"";}
+var E=/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/,P=/^[+-]?\d+\.\d+$/;
+/* ---------- self-study ---------- */
+var A1=[["end","kw"],["<>","sym"],["Sum2","id"],["7.5E2","num"],["'Hi'","str"],["{ ok }","sep"]];
+var A2=[["2x","Начинается с цифры. Введите допустимое имя, например x2.",function(v){return !idCheck(v)&&/^x/i.test(v)},"Допустимое имя на x."],
+["3,14","В записи числа десятичный разделитель — точка.",function(v){return P.test(v)&&Math.abs(parseFloat(v)-3.14)<1e-9},"Должно быть 3.14."],
+['"Привет"',"Строка ограничивается апострофами, не кавычками.",function(v){return v==="'Привет'"},"Должно быть 'Привет'."],
+[": =","Составной символ пишется слитно.",function(v){return v===":="},"Должно быть :="],
+["1.E5","После точки нужна цифра. Запишите 100000 с множителем.",function(v){return E.test(v)&&Math.abs(parseFloat(v)-100000)<1e-6},"Например 1.0E5."]];
+var A3=[["kw","Ключевые слова",2,"if, then"],["id","Идентификаторы",4,"a, b, s, s"],["sym","Специальные символы",6,"( <> ) := + ;"],["num","Числа",1,"2.5E-1"],["str","Строки символов",0,"нет"],["sep","Разделители",1,"комментарий { итог }"]];
+function row(l,m){return '<div class="lr">'+l+'<span class="m"></span></div>'}
+(function(){var h="",o="";ORDER.forEach(function(k){o+='<option value="'+k+'">'+CATS[k].n+'</option>'});
+ A1.forEach(function(a,i){h+='<div class="lr"><span class="mono">'+a[0]+'</span><select data-i="'+i+'"><option value="">— выберите —</option>'+o+'</select><span class="m"></span></div>'});$("L1").innerHTML=h;
+ h="";A2.forEach(function(a,i){h+='<div class="lr"><span class="mono">'+a[0]+'</span><input data-i="'+i+'" autocomplete="off" spellcheck="false" aria-label="Исправление для '+a[0]+'"><span class="m"></span></div>'});$("L2").innerHTML=h;
+ h="";A3.forEach(function(a,i){h+='<div class="lr"><span style="min-width:190px;color:'+col(a[0])+';font-weight:600">'+a[1]+'</span><input type="number" min="0" data-i="'+i+'" aria-label="'+a[1]+'"><span class="m"></span></div>'});$("L3").innerHTML=h})();
+function setRow(r,good,msg){r.className="lr "+(good?"r-ok":"r-bad");r.querySelector(".m").textContent=(good?"✓ ":"✗ ")+msg}
+document.querySelectorAll("[data-chk]").forEach(function(b){b.onclick=function(){var n=b.dataset.chk,rows=document.querySelectorAll("#L"+n+" .lr"),g=0;
+ rows.forEach(function(r,i){var el=r.querySelector("select,input"),v=el.value.trim(),good,msg;
+  if(n==="1"){good=v===A1[i][1];msg=good?"Верно.":(v?"Это «"+CATS[A1[i][1]].n.toLowerCase()+"».":"Выберите вид.")}
+  else if(n==="2"){good=A2[i][2](v);msg=good?"Верно.":(v?A2[i][1]:"Введите ответ.")}
+  else{good=v!==""&&+v===A3[i][2];msg=good?"Верно.":(v===""?"Введите число.":"Неверно. Проверьте ещё раз.")}
+  if(good)g++;setRow(r,good,msg)});
+ $("R"+n).textContent="Результат: "+g+" из "+rows.length}});
+</script>
+</body>
+</html>

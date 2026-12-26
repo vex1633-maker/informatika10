@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='lext:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><title>Тренажёр лексических единиц</title>
+<meta name="description" content="Тренажёр по лексическим единицам языка Pascal для 10 класса: определить вид единицы и записать её самому, с проверкой и пояснением. На русском и румынском.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap"><style>
+:root{--bg:#eef2f6;--paper:#fbfcfd;--ink:#14213d;--mute:#5b6679;--line:#cfd8e3;--ok:#157347;--bad:#b42318;
+--sym:#c2410c;--kw:#1d4ed8;--id:#15803d;--sep:#7c3aed;--num:#b91c1c;--str:#a16207;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--paper:#162238;--ink:#e8eefb;--mute:#9aa8c2;--line:#2b3b57;--ok:#4ade80;--bad:#f87171;
+--sym:#fb923c;--kw:#60a5fa;--id:#4ade80;--sep:#c4b5fd;--num:#f87171;--str:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0e1626;--paper:#162238;--ink:#e8eefb;--mute:#9aa8c2;--line:#2b3b57;--ok:#4ade80;--bad:#f87171;
+--sym:#fb923c;--kw:#60a5fa;--id:#4ade80;--sep:#c4b5fd;--num:#f87171;--str:#fbbf24}
+*{box-sizing:border-box;font-variant-ligatures:none}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Golos Text",system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 12px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:20px;margin-bottom:22px;box-shadow:6px 6px 0 var(--line)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-weight:500}
+button:focus-visible,input:focus-visible{outline:3px solid var(--kw);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.btn{font:600 16px "Golos Text",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.score{margin-left:auto;font-weight:600}
+.big{font-size:clamp(28px,7vw,44px);text-align:center;padding:18px 8px;margin:10px 0;border:2px solid var(--ink);border-radius:6px;background:var(--bg);overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opts button{font:600 16px "Golos Text",sans-serif;padding:10px;border:2px solid var(--c);color:var(--c);background:transparent;border-radius:6px;cursor:pointer;text-align:left}
+.opts button:hover:not(:disabled){background:var(--c);color:var(--paper)}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.opts button.wrong{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+.opts button:disabled{cursor:default;opacity:.85}
+.fb{min-height:56px;margin-top:12px;padding:10px 14px;border-radius:6px;font-weight:600}
+.fb.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+input.ans{flex:1;min-width:200px;font:500 20px "JetBrains Mono",monospace;padding:10px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink)}
+input.ans.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.task{font-size:19px;font-weight:600}
+
+.lang{display:flex;gap:4px;justify-content:flex-end;margin-bottom:12px}
+.lang button{font:600 14px "Golos Text",sans-serif;min-width:44px;min-height:44px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.btn,.opts button{min-height:44px}[hidden]{display:none!important}
+</style></head><body><main>
+<div class="lang" role="group" aria-label="Язык / Limba"><button type="button" lang="ru">RU</button><button type="button" lang="ro">RO</button></div>
+<h1 id="h"></h1><p class="sub" id="sub"></p>
+<section class="card">
+<div class="tabs"><button type="button" class="btn alt" id="tab1"></button><button type="button" class="btn alt" id="tab2"></button></div>
+<div class="row"><span class="score" id="score" aria-live="polite"></span></div>
+<div id="mode1"><p class="task" id="ask"></p><div class="big mono" id="q1"></div><div class="opts" id="opts"></div><div class="fb" id="fb1" aria-live="polite"></div><button type="button" class="btn" id="next1" style="margin-top:12px" hidden></button></div>
+<div id="mode2" hidden><p class="task" id="q2"></p><div class="row"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn" id="chk"></button></div><div class="fb" id="fb2" aria-live="polite"></div><div class="row" style="margin-top:12px"><button type="button" class="btn alt" id="skip"></button></div></div>
+</section></main><script>{
+const D={ru:(()=>{var ITEMS=[["begin","kw","begin — зарезервированное слово, открывает блок операторов."],[":=","sym","Составной специальный символ присваивания."],["x1","id","Буква и цифра, начинается с буквы: допустимое имя."],["3.14","num","Вещественное число с десятичной точкой."],["'Ответ'","str","Символы в апострофах — строка."],["{ цикл }","sep","Комментарий в фигурных скобках — разделитель."],["while","kw","Ключевое слово цикла с предусловием."],["<=","sym","Составной специальный символ «меньше или равно»."],["Summa","id","Имя, определённое программистом; не является ключевым словом."],["2.5E-3","num","Число с масштабным множителем: 2,5·10⁻³."],["'it''s'","str","Апостроф внутри строки удвоен; строка it's."],[";","sym","Точка с запятой — специальный символ, разделяет операторы."],["var","kw","Ключевое слово: начало раздела описания переменных."],["1E6","num","Масштабный множитель: 1·10⁶ = 1000000."],["raza_cercului","id","Буквы и подчёркивания; допустимое имя."],["..","sym","Составной символ диапазона, например 1..10."],["repeat","kw","Ключевое слово цикла с постусловием."],["''","str","Два апострофа подряд — пустая строка."],["i","id","Одна буква — допустимое имя переменной."],["-7","num","Целое число со знаком."]];
+var KW=["program","var","const","type","begin","end","if","then","else","for","to","downto","do","while","repeat","until","case","of","and","or","not","div","mod","procedure","function","array","record","label","in","goto","with","nil","set","packed","file"];
+function idCheck(s){
+ if(!s)return"Поле пустое.";
+ if(/\s/.test(s))return"В идентификаторе не может быть пробелов.";
+ if(/^[0-9]/.test(s))return"Идентификатор не может начинаться с цифры.";
+ if(/[а-яё]/i.test(s))return"Русские буквы не допускаются: только латинские буквы, цифры и _.";
+ if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s))return"Недопустимый символ. Разрешены латинские буквы, цифры и _.";
+ if(KW.indexOf(s.toLowerCase())>=0)return"«"+s+"» — ключевое слово, его нельзя использовать как имя.";
+ return"";}
+var E=/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/,P=/^[+-]?\d+\.\d+$/;
+var TASKS=[
+{q:"Придумайте идентификатор для переменной «радиус круга».",f:function(s){var r=idCheck(s);return r?[0,r]:[1,"Допустимое имя."]}},
+{q:"Запишите идентификатор, эквивалентный Summa, но написанный иначе.",f:function(s){var r=idCheck(s);if(r)return[0,r];if(s.toLowerCase()!=="summa")return[0,"Это другое имя. Эквивалентны имена, отличающиеся только регистром букв."];if(s==="Summa")return[0,"Это то же написание. Измените регистр хотя бы одной буквы."];return[1,"Верно: регистр букв не различается."]}},
+{q:"Имя 2cos недопустимо. Запишите допустимое имя, которое начинается с cos.",f:function(s){var r=idCheck(s);if(r)return[0,r];return s.toLowerCase().indexOf("cos")===0?[1,"Допустимое имя, начинается с буквы."]:[0,"Имя должно начинаться с cos."]}},
+{q:"Запишите число 12500 как вещественное с масштабным множителем.",f:function(s){if(!E.test(s))return[0,"Нужен вид мантисса E порядок, например 1.5E3, без пробелов."];return Math.abs(parseFloat(s)-12500)<1e-9?[1,"Верно. Значение равно 12500."]:[0,"Форма верная, но значение равно "+parseFloat(s)+"."]}},
+{q:"Запишите 3.7E-4 без масштабного множителя.",f:function(s){if(/,/.test(s))return[0,"В Pascal десятичный разделитель — точка, не запятая."];if(!P.test(s))return[0,"Нужна десятичная точка с цифрами по обе стороны, без E."];return Math.abs(parseFloat(s)-0.00037)<1e-12?[1,"Верно."]:[0,"Значение равно "+parseFloat(s)+". Проверьте количество нулей."]}},
+{q:"Запишите 4,5·10⁻³ с масштабным множителем.",f:function(s){if(!E.test(s))return[0,"Нужен вид 4.5E-3: мантисса, E, порядок."];return Math.abs(parseFloat(s)-0.0045)<1e-12?[1,"Верно: 4.5E-3 = 0.0045."]:[0,"Значение равно "+parseFloat(s)+", а нужно 0.0045."]}},
+{q:"Запишите строку символов: Привет, мир!",f:function(s){if(s==="'Привет, мир!'")return[1,"Верно."];if(s==="Привет, мир!")return[0,"Строку нужно заключить в апострофы."];if(/^".*"$/.test(s))return[0,"Кавычки не подходят: в Pascal строка ограничивается апострофами."];return[0,"Ожидалось: апостроф, текст, апостроф."]}},
+{q:"Запишите строку символов: it's",f:function(s){if(s==="'it''s'")return[1,"Верно: апостроф внутри строки удвоен."];if(s==="'it's'")return[0,"Одиночный апостроф внутри закончит строку. Удвойте его."];return[0,"Ожидалось: апостроф, it, два апострофа, s, апостроф."]}},
+{q:"Введите специальный символ присваивания.",f:function(s){return s===":="?[1,"Верно: двоеточие и равно без пробела."]:s==="="?[0,"Одиночный = — знак сравнения. Присваивание — :="]:[0,"Это составной символ из двоеточия и знака равенства."]}},
+{q:"Введите специальный символ «не равно».",f:function(s){return s==="<>"?[1,"Верно."]:s==="!="||s==="≠"?[0,"В Pascal «не равно» записывается как <>."]:[0,"Составной символ из знаков < и >."]}},
+{q:"Введите ключевое слово, которое открывает блок операторов.",f:function(s){return s.toLowerCase()==="begin"?[1,"Верно. Закрывает блок слово end."]:[0,"Парное слово к end."]}},
+{q:"Введите ключевое слово цикла с предусловием.",f:function(s){return s.toLowerCase()==="while"?[1,"Верно: while условие do ..."]:s.toLowerCase()==="repeat"?[0,"repeat — цикл с постусловием. Нужен тот, где условие проверяется до тела."]:[0,"Подсказка: while … do."]}}
+];
+return{ITEMS,TASKS}})(),
+ro:(()=>{var ITEMS=[["begin","kw","begin este un cuvânt rezervat, deschide blocul de instrucțiuni."],[":=","sym","Simbolul special compus al atribuirii."],["x1","id","O literă și o cifră, începe cu literă: nume admis."],["3.14","num","Număr real cu punct zecimal."],["'Raspuns'","str","Caractere între apostrofuri: șir de caractere."],["{ ciclu }","sep","Comentariul între acolade este un separator."],["while","kw","Cuvântul-cheie al ciclului cu test inițial."],["<=","sym","Simbolul special compus „mai mic sau egal”."],["Summa","id","Nume definit de programator; nu este cuvânt-cheie."],["2.5E-3","num","Număr cu factor de scală: 2,5·10⁻³."],["'it''s'","str","Apostroful din interiorul șirului este dublat; șirul it's."],[";","sym","Punctul și virgula este un simbol special care separă instrucțiunile."],["var","kw","Cuvânt-cheie: începutul secțiunii de declarare a variabilelor."],["1E6","num","Factor de scală: 1·10⁶ = 1000000."],["raza_cercului","id","Litere și liniuță de subliniere; nume admis."],["..","sym","Simbolul compus al subdomeniului, de exemplu 1..10."],["repeat","kw","Cuvântul-cheie al ciclului cu test final."],["''","str","Două apostrofuri alăturate: șirul vid."],["i","id","O singură literă este un nume admis de variabilă."],["-7","num","Număr întreg cu semn."]];
+var KW=["program","var","const","type","begin","end","if","then","else","for","to","downto","do","while","repeat","until","case","of","and","or","not","div","mod","procedure","function","array","record","label","in","goto","with","nil","set","packed","file"];
+function idCheck(s){
+ if(!s)return"Câmpul este gol.";
+ if(/\s/.test(s))return"Identificatorul nu poate conține spații.";
+ if(/^[0-9]/.test(s))return"Identificatorul nu poate începe cu o cifră.";
+ if(/[ăâîșțşţ]/i.test(s))return"Literele cu diacritice nu se admit: doar litere latine simple, cifre și _.";
+ if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s))return"Caracter neadmis. Sunt permise litere latine, cifre și _.";
+ if(KW.indexOf(s.toLowerCase())>=0)return"„"+s+"” este cuvânt-cheie și nu poate fi folosit ca nume.";
+ return"";}
+var E=/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/,P=/^[+-]?\d+\.\d+$/;
+var TASKS=[
+{q:"Propuneți un identificator pentru variabila „raza cercului”.",f:function(s){var r=idCheck(s);return r?[0,r]:[1,"Nume admis."]}},
+{q:"Scrieți un identificator echivalent cu Summa, dar scris altfel.",f:function(s){var r=idCheck(s);if(r)return[0,r];if(s.toLowerCase()!=="summa")return[0,"Este alt nume. Sunt echivalente numele care diferă doar prin litere mari și mici."];if(s==="Summa")return[0,"Este aceeași scriere. Schimbați cel puțin o literă din mare în mică sau invers."];return[1,"Corect: literele mari și mici nu se deosebesc."]}},
+{q:"Numele 2cos nu este admis. Scrieți un nume admis care începe cu cos.",f:function(s){var r=idCheck(s);if(r)return[0,r];return s.toLowerCase().indexOf("cos")===0?[1,"Nume admis, începe cu literă."]:[0,"Numele trebuie să înceapă cu cos."]}},
+{q:"Scrieți numărul 12500 ca număr real cu factor de scală.",f:function(s){if(!E.test(s))return[0,"Este nevoie de forma mantisă E ordin, de exemplu 1.5E3, fără spații."];return Math.abs(parseFloat(s)-12500)<1e-9?[1,"Corect. Valoarea este 12500."]:[0,"Forma este corectă, dar valoarea este "+parseFloat(s)+"."]}},
+{q:"Scrieți 3.7E-4 fără factor de scală.",f:function(s){if(/,/.test(s))return[0,"În Pascal separatorul zecimal este punctul, nu virgula."];if(!P.test(s))return[0,"Este nevoie de punct zecimal cu cifre de ambele părți, fără E."];return Math.abs(parseFloat(s)-0.00037)<1e-12?[1,"Corect."]:[0,"Valoarea este "+parseFloat(s)+". Verificați numărul de zerouri."]}},
+{q:"Scrieți 4,5·10⁻³ cu factor de scală.",f:function(s){if(!E.test(s))return[0,"Este nevoie de forma mantisă, E, ordin, de exemplu 1.5E-2."];return Math.abs(parseFloat(s)-0.0045)<1e-12?[1,"Corect: 4.5E-3 = 0.0045."]:[0,"Valoarea este "+parseFloat(s)+", dar trebuie 0.0045."]}},
+{q:"Scrieți șirul de caractere: Salut, lume!",f:function(s){if(s==="'Salut, lume!'")return[1,"Corect."];if(s==="Salut, lume!")return[0,"Șirul trebuie pus între apostrofuri."];if(/^["„”].*["„”]$/.test(s))return[0,"Ghilimelele nu sunt potrivite: în Pascal șirul se delimitează prin apostrofuri."];return[0,"Se aștepta: apostrof, text, apostrof."]}},
+{q:"Scrieți șirul de caractere: it's",f:function(s){if(s==="'it''s'")return[1,"Corect: apostroful din interiorul șirului este dublat."];if(s==="'it's'")return[0,"Un singur apostrof în interior ar încheia șirul. Dublați-l."];return[0,"Se aștepta: apostrof, it, două apostrofuri, s, apostrof."]}},
+{q:"Introduceți simbolul special al atribuirii.",f:function(s){return s===":="?[1,"Corect: două puncte și egal, fără spațiu."]:s==="="?[0,"Un singur = este semnul de comparație. Atribuirea are două caractere."]:[0,"Este un simbol compus din două puncte și semnul egal."]}},
+{q:"Introduceți simbolul special „diferit de”.",f:function(s){return s==="<>"?[1,"Corect."]:s==="!="||s==="≠"?[0,"În Pascal „diferit de” se scrie <>."]:[0,"Simbol compus din semnele < și >."]}},
+{q:"Introduceți cuvântul-cheie care deschide blocul de instrucțiuni.",f:function(s){return s.toLowerCase()==="begin"?[1,"Corect. Blocul se închide cu end."]:[0,"Este perechea cuvântului end."]}},
+{q:"Introduceți cuvântul-cheie al ciclului cu test inițial.",f:function(s){return s.toLowerCase()==="while"?[1,"Corect: while condiție do ..."]:s.toLowerCase()==="repeat"?[0,"repeat este ciclul cu test final. Este nevoie de cel în care condiția se verifică înaintea corpului."]:[0,"Indiciu: … condiție do."]}}
+];
+return{ITEMS,TASKS}})()};
+const N=[["Специальные символы", "Simboluri speciale"], ["Ключевые слова", "Cuvinte-cheie"], ["Идентификаторы", "Identificatori"], ["Разделители", "Separatori"], ["Числа", "Numere"], ["Строки символов", "Șiruri de caractere"]],ORDER=["sym","kw","id","sep","num","str"];
+const $=i=>document.getElementById(i);let lang='ru';try{lang=pageStore.getItem('inf10-lang')=='ro'?'ro':'ru'}catch{}
+const t=(a,b)=>lang=='ro'?b:a,nm=k=>t(...N[ORDER.indexOf(k)]),pick=(n,o)=>{let i;do i=Math.floor(Math.random()*n);while(i===o);return i};
+let ok=0,tot=0,mode=1,i1=-1,a1=null,i2=-1,r2=null;
+const mark=g=>{tot++;if(g)ok++;score()},score=()=>$('score').textContent=t('Верно: ','Corect: ')+ok+t(' из ',' din ')+tot;
+const fb=(e,g,s)=>{e.className='fb'+(g==null?'':g?' ok':' bad');e.textContent=s};
+function draw1(){const q=D[lang].ITEMS[i1];$('q1').textContent=q[0];
+ $('opts').innerHTML=ORDER.map(k=>`<button type="button" data-k="${k}" style="--c:var(--${k})"${a1?' disabled':''} class="${a1&&k==q[1]?'right':a1==k?'wrong':''}">${nm(k)}</button>`).join('');
+ $('next1').hidden=!a1;if(!a1)fb($('fb1'),null,'');else{const g=a1==q[1];fb($('fb1'),g,(g?t('Верно. ','Corect. '):t('Неверно: это «','Greșit: tipul corect este „')+nm(q[1]).toLowerCase()+t('». ','”. '))+q[2])}}
+const newQ=()=>{i1=pick(D.ru.ITEMS.length,i1);a1=null;draw1()};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||a1)return;a1=b.dataset.k;mark(a1==D.ru.ITEMS[i1][1]);draw1();$('next1').focus()};$('next1').onclick=newQ;
+const val=()=>$('ans').value.trim().replace(/[‘’]/g,"'");
+function draw2(){if(i2<0)return;$('q2').textContent=D[lang].TASKS[i2].q;const d=r2===true;$('ans').disabled=d;$('ans').classList.toggle('good',d);
+ if(r2==null)return fb($('fb2'),null,'');const m=D[lang].TASKS[i2].f(val());
+ if(d)fb($('fb2'),true,m[0]?m[1]:t('Верно.','Corect.'));else fb($('fb2'),false,m[1])}
+const next=()=>{i2=pick(D.ru.TASKS.length,i2);r2=null;$('ans').value='';draw2();$('ans').focus()};
+const verify=()=>{if(r2===true)return next();r2=!!D[lang].TASKS[i2].f(val())[0];mark(r2);draw2();if(r2)$('skip').focus()};
+$('ans').oninput=()=>{r2=null;fb($('fb2'),null,'')};$('ans').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();verify()}};$('chk').onclick=verify;$('skip').onclick=next;
+const tab=n=>{mode=n;for(const k of[1,2]){$('mode'+k).hidden=k!=n;$('tab'+k).ariaPressed=k==n;$('tab'+k).setAttribute('aria-selected',k==n)}if(n==2&&i2<0)next()};$('tab1').onclick=()=>tab(1);$('tab2').onclick=()=>tab(2);
+function setLang(l){if(l!='ru'&&l!='ro')return;const was=lang;lang=l;document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.ariaPressed=b.lang==l);
+ document.title=$('h').textContent=t('Тренажёр лексических единиц','Antrenament: unități lexicale');$('sub').textContent=t('Определите вид единицы или запишите её сами. Ответ проверяется сразу.','Determinați tipul unității sau scrieți-o singuri. Răspunsul se verifică imediat.');
+ $('tab1').textContent=t('Определи вид','Determină tipul');$('tab2').textContent=t('Запиши сам','Scrie singur');$('ask').textContent=t('К какому виду относится единица?','Cărui tip îi aparține unitatea?');$('next1').textContent=t('Дальше','Mai departe');$('chk').textContent=t('Проверить','Verifică');$('skip').textContent=t('Другое задание','Altă sarcină');$('ans').ariaLabel=t('Ваш ответ','Răspunsul dumneavoastră');
+ if(was!=l&&r2===false)r2=null;score();draw1();draw2()}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b){try{pageStore.setItem('inf10-lang',b.lang)}catch{}setLang(b.lang)}};
+i1=pick(D.ru.ITEMS.length,-1);tab(1);setLang(lang);
+(async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>{if(i?.lang)setLang(i.lang)};f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
+}</script></body></html>

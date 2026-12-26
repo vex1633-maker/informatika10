@@ -1,0 +1,803 @@
+<!doctype html><html lang="ro"><head><meta charset=utf8><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='por-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(min-width:1300px){body{zoom:1.2}}@media(min-width:1700px){body{zoom:1.45}}</style></head><body>
+<title>Tipuri ordinale și subdomeniu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  /* */
+  --bg: #ECEFF5;
+  --surface: #FFFFFF;
+  --surface-2: #E3E8F2;
+  --ink: #101A33;
+  --ink-2: #4B5878;
+  --line: #C6CEDF;
+  --accent: #2D4BE0;
+  --accent-ink: #FFFFFF;
+  --mark: #F3E04B;
+  --mark-ink: #101A33;
+  --good: #0F7A57;
+  --good-soft: #DDF3EA;
+  --bad: #B8323A;
+  --bad-soft: #F9E0E2;
+  --warn: #8F5A00;
+  --warn-soft: #FBEBC8;
+  --code-bg: #0F1830;
+  --code-fg: #DCE4FF;
+  --code-key: #8FA8FF;
+  --code-type: #7EE0B8;
+  --code-num: #FFB86B;
+  --code-com: #8190B8;
+  --code-str: #F3E04B;
+  --code-err: rgba(255, 107, 120, 0.24);
+  --font-display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+  --font-body: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1226; --surface: #121C38; --surface-2: #1A2750; --ink: #E8EDFB; --ink-2: #9AA7C8; --line: #2A3860;
+    --accent: #7C93FF; --accent-ink: #0B1226;
+    --good: #4FD1A0; --good-soft: #12362D; --bad: #FF8A93; --bad-soft: #3B1A22; --warn: #F0B54A; --warn-soft: #3A2D0F;
+    --code-bg: #080E1F; --code-err: rgba(255, 107, 120, 0.28);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1226; --surface: #121C38; --surface-2: #1A2750; --ink: #E8EDFB; --ink-2: #9AA7C8; --line: #2A3860;
+  --accent: #7C93FF; --accent-ink: #0B1226;
+  --good: #4FD1A0; --good-soft: #12362D; --bad: #FF8A93; --bad-soft: #3B1A22; --warn: #F0B54A; --warn-soft: #3A2D0F;
+  --code-bg: #080E1F; --code-err: rgba(255, 107, 120, 0.28);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); }
+code { font-size: 0.9em; background: var(--surface-2); padding: 0.05em 0.35em; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Hero ---------- */
+.hero { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5.2vw, 3.5rem); line-height: 1.08; letter-spacing: -0.01em; margin-top: 10px; }
+h1 .hl { background: linear-gradient(transparent 60%, var(--mark) 60% 92%, transparent 92%); padding: 0 0.08em; }
+.lead { font-size: 1.1rem; color: var(--ink-2); max-width: 62ch; margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { font: inherit; font-weight: 500; font-size: 0.92rem; display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip b { font-family: var(--font-mono); color: var(--accent); }
+.chip:hover { border-color: var(--accent); }
+
+.hero-ruler { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 16px 14px; }
+.hr-grid { display: grid; grid-template-columns: repeat(13, minmax(20px, 1fr)); row-gap: 8px; font-family: var(--font-mono); }
+.hr-cell { text-align: center; padding: 14px 0 8px; font-size: 0.95rem; font-weight: 600; border-left: 1px solid var(--line); position: relative; }
+.hr-cell:last-of-type { border-right: 1px solid var(--line); }
+.hr-cell::before { content: ""; position: absolute; left: -1px; top: 0; width: 1px; height: 8px; background: var(--ink); }
+.hr-cell.in { background: var(--mark); color: var(--mark-ink); }
+.hr-int { border: 2px solid var(--accent); border-top: 0; text-align: center; font-size: 0.8rem; padding: 4px 4px 6px; color: var(--accent); font-weight: 600; }
+.hr-base { border-top: 1px solid var(--ink-2); text-align: center; font-size: 0.78rem; padding-top: 6px; color: var(--ink-2); }
+.hero-ruler figcaption { margin-top: 14px; font-size: 0.92rem; color: var(--ink-2); }
+
+/* ---------- Sections ---------- */
+.sec-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.sec-tag { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.35rem, 3.4vw, 2.1rem); line-height: 1.15; }
+.rule { height: 12px; margin-top: 4px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 60px) bottom / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 12px) bottom / 100% 6px no-repeat;
+}
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+.theory { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.theory p { max-width: 62ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; min-width: 0; }
+.panel-title { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 14px; }
+
+.defs { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+.defs > div { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.defs dt { font-family: var(--font-mono); font-weight: 600; font-size: 0.88rem; }
+.defs dd { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+.defs.fn dt { color: var(--accent); }
+.note { font-size: 0.95rem; padding: 10px 14px; border-radius: 6px; background: var(--warn-soft); color: var(--ink); border: 1px solid var(--line); }
+.note b { color: var(--warn); }
+.bullets { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 8px; }
+.bullets li::marker { color: var(--accent); }
+
+/* ---------- Controls ---------- */
+.btn, .tab { font: inherit; font-size: 0.92rem; font-weight: 500; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.btn:hover, .tab:hover { border-color: var(--accent); }
+.tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.mono { font-family: var(--font-mono); font-size: 0.86rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row.sp { justify-content: space-between; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Code ---------- */
+.code { margin: 0; background: var(--code-bg); color: var(--code-fg); font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.6; border-radius: 6px; padding: 12px 0; overflow-x: auto; white-space: pre; }
+.code .ln { display: block; min-height: 1.6em; padding: 0 14px; }
+.code .ln.err { background: var(--code-err); box-shadow: inset 3px 0 0 #FF6B78; }
+.code .k { color: var(--code-key); font-weight: 600; }
+.code .t { color: var(--code-type); }
+.code .n { color: var(--code-num); }
+.code .c { color: var(--code-com); font-style: italic; }
+.code .s { color: var(--code-str); }
+
+/* ---------- Explorer ---------- */
+.ruler { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; align-items: stretch; }
+.cell { flex: 1 0 52px; font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 10px 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cell .v { font-family: var(--font-mono); font-weight: 600; font-size: 1rem; }
+.cell .o { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-2); }
+.cell:hover { border-color: var(--accent); }
+.cell[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.cell[aria-pressed="true"] .v, .cell[aria-pressed="true"] .o { color: var(--accent-ink); }
+.gap { flex: 0 0 auto; align-self: center; color: var(--ink-2); font-family: var(--font-mono); padding: 0 2px; }
+.out { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.out-row { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.9rem; background: var(--surface); }
+.out-row:last-child { border-bottom: 0; }
+.out-row .e { color: var(--ink-2); }
+.out-row .r { font-weight: 600; }
+.out-row.bad .r { color: var(--bad); }
+.out-row.muted { background: var(--surface-2); }
+.status { min-height: 1.5em; font-size: 0.92rem; color: var(--ink-2); }
+.status.bad { color: var(--bad); }
+
+/* ---------- Interval lab ---------- */
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.82rem; color: var(--ink-2); }
+.field input[type="number"] { font: inherit; font-family: var(--font-mono); width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.nudge { display: flex; gap: 6px; }
+.nudge .btn { padding: 4px 10px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.track { position: relative; height: 64px; margin: 30px 22px 30px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--line); transform: translateY(-1px); }
+.seg { position: absolute; top: calc(50% - 8px); height: 16px; background: var(--accent); border-radius: 3px; min-width: 4px; }
+.mark { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: var(--good); transition: left 0.25s; }
+.mark.out { background: var(--bad); }
+.mark span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; white-space: nowrap; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; background: var(--good); color: var(--bg); padding: 1px 7px; border-radius: 4px; }
+.mark.out span { background: var(--bad); }
+.lab { position: absolute; top: calc(50% + 14px); transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.result { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--line); font-size: 0.95rem; }
+.result.good { background: var(--good-soft); border-color: var(--good); }
+.result.bad { background: var(--bad-soft); border-color: var(--bad); }
+.result.warn { background: var(--warn-soft); border-color: var(--warn); }
+.result b { font-family: var(--font-mono); }
+.info { font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink-2); }
+
+/* ---------- Anonymous vs named ---------- */
+.an-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.props { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.props li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.props .pl { font-size: 0.8rem; color: var(--ink-2); }
+.props .pv { font-weight: 500; font-size: 0.95rem; }
+.props li.good { background: var(--good-soft); border-color: var(--good); }
+.props li.bad { background: var(--bad-soft); border-color: var(--bad); }
+.compile { font-family: var(--font-mono); font-size: 0.86rem; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); }
+.compile.good { background: var(--good-soft); border-color: var(--good); color: var(--ink); }
+.compile.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--ink); }
+.compile.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--ink); }
+
+/* ---------- Quiz ---------- */
+.quiz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.q-text { font-weight: 600; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; font-size: 0.93rem; text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.opt:hover:not([aria-disabled="true"]) { border-color: var(--accent); }
+.opt[aria-disabled="true"] { cursor: default; }
+.opt.ok { background: var(--good-soft); border-color: var(--good); }
+.opt.no { background: var(--bad-soft); border-color: var(--bad); }
+.why { font-size: 0.92rem; color: var(--ink-2); }
+.why b { color: var(--ink); }
+.score { font-family: var(--font-mono); font-size: 0.9rem; }
+
+/* ---------- Summary ---------- */
+.sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.sum > div { padding: 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.sum > div:last-child { border-right: 0; }
+.sum h3 { font-family: var(--font-mono); font-size: 0.84rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.sum p { font-size: 0.94rem; }
+.foot { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-2); }
+
+@media (max-width: 880px) {
+  .split, .an-grid { grid-template-columns: minmax(0, 1fr); }
+  .quiz { grid-template-columns: minmax(0, 1fr); }
+  .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sum > div:nth-child(2) { border-right: 0; }
+  .sum > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  .wrap { gap: 44px; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .defs > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .sum { grid-template-columns: minmax(0, 1fr); }
+  .sum > div { border-right: 0; border-bottom: 1px solid var(--line); }
+  .sum > div:last-child { border-bottom: 0; }
+  .panel { padding: 16px; }
+  .track { margin-inline: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Informatica · clasa a X-a · limbajul Pascal</div>
+      <h1>Tipuri de date ordinale și <span class="hl">subdomeniu</span> </h1>
+      <p class="lead">Cum sunt organizate tipurile ale căror valori stau în șir, cum decupăm din acest șir bucata necesară și de ce uneori tipul trebuie să primească un nume.</p>
+      <div class="chips" role="group" aria-label="Treceți la temă">
+        <button type="button" class="chip" data-go="ordinal"><b>1</b>Tipuri ordinale</button>
+        <button type="button" class="chip" data-go="interval"><b>2</b>Tipuri subdomeniu</button>
+        <button type="button" class="chip" data-go="named"><b>3</b>Tipuri anonime și explicite</button>
+        <button type="button" class="chip" data-go="quiz"><b>4</b>Verificați-vă</button>
+      </div>
+    </div>
+    <figure class="hero-ruler">
+      <div class="ruler" style="padding:0;overflow:visible"><div class="hr-grid" id="heroRuler" style="width:100%"></div></div>
+      <figcaption>Subdomeniul <code>3..8</code> ia șase valori consecutive din șirul <code>integer</code>. Celelalte valori nu îi aparțin.</figcaption>
+    </figure>
+  </header>
+
+  <section id="ordinal" aria-labelledby="h-ordinal">
+    <div class="sec-head">
+      <span class="sec-tag">Tema 1</span>
+      <h2 id="h-ordinal">Tipuri ordinale</h2>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+    <div class="split">
+      <div class="theory">
+        <p>Valorile unui tip ordinal sunt așezate în șir. Fiecare valoare are un număr de ordine, iar majoritatea au vecini: valoarea precedentă și cea următoare.</p>
+        <dl class="defs">
+          <div><dt>integer</dt><dd>Numere întregi. Numărul de ordine este egal cu numărul însuși.</dd></div>
+          <div><dt>char</dt><dd>Caractere. Numărul de ordine este codul caracterului: pentru <code>'A'</code> el este 65.</dd></div>
+          <div><dt>boolean</dt><dd>Tipul logic. <code>False</code> are numărul 0, <code>True</code> numărul 1.</dd></div>
+          <div><dt>enumerare</dt><dd>Valorile sunt numite în secțiunea type. Numerele încep de la zero, în ordinea enumerării.</dd></div>
+        </dl>
+        <p class="note"><b>Nu este ordinal:</b> <code>real</code>. Între 1.0 și 1.1 există o infinitate de numere, de aceea nu există o valoare următoare.</p>
+        <dl class="defs fn">
+          <div><dt>Ord(x)</dt><dd>numărul de ordine al valorii</dd></div>
+          <div><dt>Pred(x)</dt><dd>valoarea precedentă</dd></div>
+          <div><dt>Succ(x)</dt><dd>valoarea următoare</dd></div>
+          <div><dt>Low(T), High(T)</dt><dd>prima și ultima valoare a tipului</dd></div>
+        </dl>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Laborator · șirul ordinal</div>
+        <div class="stack">
+          <div class="row" id="exTabs" role="group" aria-label="Tipul de date">
+            <button type="button" class="tab" data-kind="integer" aria-pressed="false">integer</button>
+            <button type="button" class="tab" data-kind="char" aria-pressed="false">char</button>
+            <button type="button" class="tab" data-kind="boolean" aria-pressed="false">boolean</button>
+            <button type="button" class="tab" data-kind="enum" aria-pressed="true">enumerare</button>
+            <button type="button" class="tab" data-kind="real" aria-pressed="false">real</button>
+          </div>
+          <pre class="code" id="exDecl"></pre>
+          <div>
+            <div class="info" style="margin-bottom:6px">Apăsați pe o valoare ca să o atribuiți variabilei x</div>
+            <div class="ruler" id="exRuler"></div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn mono" id="exBack">x := Pred(x)</button>
+            <button type="button" class="btn mono" id="exFwd">x := Succ(x)</button>
+          </div>
+          <div class="status" id="exStatus" role="status" aria-live="polite"></div>
+          <div class="out" id="exOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="interval" aria-labelledby="h-interval">
+    <div class="sec-head">
+      <span class="sec-tag">Tema 2</span>
+      <h2 id="h-interval">Tipuri subdomeniu</h2>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+    <div class="split">
+      <div class="theory">
+        <p>Tipul subdomeniu ia o parte din valorile altui tip ordinal. Limitele se scriu cu două puncte alăturate.</p>
+        <pre class="code" id="intSyntax"></pre>
+        <ul class="bullets">
+          <li>Tipul de bază este ordinal: <code>integer</code>, <code>char</code> sau o enumerare. Pentru <code>real</code> nu se poate defini un subdomeniu.</li>
+          <li>Limita inferioară nu este mai mare decât cea superioară.</li>
+          <li>Variabila păstrează doar valori din subdomeniu. Când verificarea <code>{$R+}</code> este activată, altă valoare oprește programul.</li>
+          <li>Toate operațiile și funcțiile tipului de bază funcționează: <code>Ord</code>, <code>Pred</code>, <code>Succ</code>.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Laborator · verificarea intervalului</div>
+        <div class="stack">
+          <div class="row" id="presets" role="group" aria-label="Exemple gata pregătite"></div>
+          <div class="fields">
+            <div class="field"><label for="lo">Limita inferioară</label><input type="number" id="lo" value="1" step="1"></div>
+            <div class="field"><label for="hi">Limita superioară</label><input type="number" id="hi" value="12" step="1"></div>
+            <div class="field"><label for="val">Atribuim x :=</label>
+              <div class="nudge">
+                <input type="number" id="val" value="13" step="1">
+                <button type="button" class="btn mono" id="vMinus" aria-label="Micșorează valoarea cu 1">−1</button>
+                <button type="button" class="btn mono" id="vPlus" aria-label="Mărește valoarea cu 1">+1</button>
+              </div>
+            </div>
+          </div>
+          <label class="check" for="rchk"><input type="checkbox" id="rchk" checked> Verificarea intervalului este activată, directiva <code>{$R+}</code></label>
+          <pre class="code" id="intCode"></pre>
+          <div id="intTrackBox">
+            <div class="track" id="intTrack" aria-hidden="true">
+              <div class="seg" id="seg"></div>
+              <div class="mark" id="mark"><span id="markLab"></span></div>
+              <div class="lab" id="labLo"></div>
+              <div class="lab" id="labHi"></div>
+            </div>
+          </div>
+          <div class="result" id="intRes" role="status" aria-live="polite"></div>
+          <div class="info" id="intInfo"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="named" aria-labelledby="h-named">
+    <div class="sec-head">
+      <span class="sec-tag">Tema 3</span>
+      <h2 id="h-named">Tipuri anonime și tipuri definite explicit</h2>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+    <div class="theory" style="margin-bottom:22px">
+      <p><b>Tipul anonim</b> se descrie direct în declararea variabilei. El nu are nume, de aceea în alt loc trebuie scris din nou. <b>Tipul definit explicit</b> primește mai întâi un nume în secțiunea <code>type</code>, iar apoi se folosește după nume.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Laborator · compararea declarărilor</div>
+      <div class="stack">
+        <div class="row sp">
+          <div class="row" id="anEx" role="group" aria-label="Exemplu">
+            <button type="button" class="tab" data-ex="month" aria-pressed="true">Luna, subdomeniul 1..12</button>
+            <button type="button" class="tab" data-ex="color" aria-pressed="false">Culoarea, enumerare</button>
+          </div>
+          <div class="row" id="anMode" role="group" aria-label="Modul de declarare">
+            <button type="button" class="tab" data-mode="anon" aria-pressed="true">Tipul anonim</button>
+            <button type="button" class="tab" data-mode="named" aria-pressed="false">Tip explicit</button>
+          </div>
+        </div>
+        <div class="an-grid">
+          <div class="stack" style="min-width:0">
+            <pre class="code" id="anCode"></pre>
+            <div class="compile" id="anCompile" role="status" aria-live="polite"></div>
+          </div>
+          <ul class="props" id="anProps"></ul>
+        </div>
+        <p class="info">Tipul anonim este potrivit când variabila este una singură și tipul nu mai este necesar nicăieri. Când de același tip au nevoie mai multe variabile, este bine să-i dăm un nume.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" aria-labelledby="h-quiz">
+    <div class="sec-head">
+      <span class="sec-tag">Tema 4</span>
+      <h2 id="h-quiz">Verificați-vă</h2>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+    <div class="stack">
+      <div class="row sp">
+        <div class="score" id="score" role="status" aria-live="polite"></div>
+        <button type="button" class="btn" id="quizReset" hidden>Parcurge din nou</button>
+      </div>
+      <div class="quiz" id="quizBox"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-sum">
+    <div class="sec-head">
+      <span class="sec-tag">Rezultatul lecției</span>
+      <h2 id="h-sum">Esențialul în patru fraze</h2>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+    <div class="sum">
+      <div><h3>Tip ordinal</h3><p>Valorile stau în șir și au numere de ordine. Funcționează Ord, Pred, Succ.</p></div>
+      <div><h3>Tip subdomeniu</h3><p>O parte din șirul unui tip ordinal, între două limite: <code>1..12</code>.</p></div>
+      <div><h3>Tipul anonim</h3><p>Este descris direct în var, nu are nume. Pentru altă variabilă trebuie scris din nou.</p></div>
+      <div><h3>Tip explicit</h3><p>Primește un nume în secțiunea type. Limitele se schimbă într-un singur loc, numele este valabil peste tot.</p></div>
+    </div>
+    <p class="foot" style="margin-top:18px">Informatica, clasa a X-a · Pascal · Free Pascal și Turbo Pascal</p>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* */
+  var TOK = /(\{[^}]*\})|(\b(?:var|type|procedure|function|begin|end|const)\b)|(\b(?:integer|char|boolean|real|writeln|Ord|Pred|Succ|Low|High)\b)|(\b\d+\b)|('[^']*')/gi;
+  function hl(line) {
+    return esc(line).replace(TOK, function (m, c, k, t, n, s) {
+      if (c) return '<span class="c">' + m + '</span>';
+      if (k) return '<span class="k">' + m + '</span>';
+      if (t) return '<span class="t">' + m + '</span>';
+      if (n) return '<span class="n">' + m + '</span>';
+      return '<span class="s">' + m + '</span>';
+    });
+  }
+  function codeHtml(lines, errs) {
+    errs = errs || [];
+    return lines.map(function (l, i) {
+      return '<span class="ln' + (errs.indexOf(i) >= 0 ? ' err' : '') + '">' + hl(l) + '</span>';
+    }).join('');
+  }
+
+  /* */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.getAttribute('data-go'));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  (function heroRuler() {
+    var h = '';
+    for (var i = 0; i <= 12; i++) h += '<div class="hr-cell' + (i >= 3 && i <= 8 ? ' in' : '') + '">' + i + '</div>';
+    h += '<div class="hr-int" style="grid-column:4 / 10">subdomeniul 3..8</div>';
+    h += '<div class="hr-base" style="grid-column:1 / 14">tipul de bază integer: … 0 1 2 3 4 5 6 7 8 9 …</div>';
+    $('#heroRuler').innerHTML = h;
+  })();
+  $('#intSyntax').innerHTML = codeHtml([
+    'type',
+    '  TDay = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);',
+    'var',
+    '  month: 1..12;',
+    "  letter: 'a'..'z';",
+    '  workday: Mon..Fri;'
+  ]);
+
+  /* */
+  var TYPES = {
+    integer: { decl: ['var x: integer;'], unb: true, count: 7, init: 2, lh: 'depind de compilator',
+      label: function (o) { return String(o); } },
+    char: { decl: ['var x: char;'], unb: true, count: 8, init: 66, lh: '#0 … #255',
+      label: function (o) { return "'" + String.fromCharCode(o) + "'"; } },
+    boolean: { decl: ['var x: boolean;'], names: ['False', 'True'], init: 1, lh: 'False … True' },
+    enum: { decl: ['type TDay = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);', 'var x: TDay;'],
+      names: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], init: 2, lh: 'Mon … Sun' },
+    real: { decl: ['var x: real;'], vals: ['1.0', '1.1', '1.2', '1.3'], init: 0 }
+  };
+  var kind = 'enum';
+  var sel = TYPES.enum.init;
+  var winStart = { integer: -3, char: 65 };
+  var exRuler = $('#exRuler'), exOut = $('#exOut'), exStatus = $('#exStatus');
+
+  function lab(o) {
+    var t = TYPES[kind];
+    return t.names ? t.names[o] : t.label(o);
+  }
+  function has(o) {
+    var t = TYPES[kind];
+    return t.names ? (o >= 0 && o < t.names.length) : true;
+  }
+  function cellHtml(o, label, sub) {
+    return '<button type="button" class="cell" data-o="' + o + '" aria-pressed="' + (o === sel) + '">' +
+      '<span class="v">' + esc(label) + '</span><span class="o">' + esc(sub) + '</span></button>';
+  }
+  function setStatus(msg, bad) {
+    exStatus.textContent = msg || '';
+    exStatus.className = 'status' + (bad ? ' bad' : '');
+  }
+  function renderExplorer(refocus) {
+    var t = TYPES[kind], h = '', i;
+    $('#exDecl').innerHTML = codeHtml(t.decl);
+    if (kind === 'real') {
+      for (i = 0; i < t.vals.length; i++) {
+        if (i > 0) h += '<span class="gap" aria-hidden="true">…</span>';
+        h += cellHtml(i, t.vals[i], 'nr. ?');
+      }
+    } else if (t.names) {
+      for (i = 0; i < t.names.length; i++) h += cellHtml(i, t.names[i], 'nr. ' + i);
+    } else {
+      if (sel < winStart[kind]) winStart[kind] = sel;
+      if (sel > winStart[kind] + t.count - 1) winStart[kind] = sel - t.count + 1;
+      h += '<span class="gap" aria-hidden="true">…</span>';
+      for (i = 0; i < t.count; i++) {
+        var o = winStart[kind] + i;
+        h += cellHtml(o, t.label(o), 'nr. ' + o);
+      }
+      h += '<span class="gap" aria-hidden="true">…</span>';
+    }
+    exRuler.innerHTML = h;
+    if (refocus) {
+      var f = exRuler.querySelector('.cell[aria-pressed="true"]');
+      if (f) f.focus();
+    }
+
+    var rows = [];
+    if (kind === 'real') {
+      var v = t.vals[sel];
+      rows.push(['Ord(' + v + ')', 'eroare: real nu este tip ordinal', true]);
+      rows.push(['Pred(' + v + ')', 'nedefinit, nu există vecin', true]);
+      rows.push(['Succ(' + v + ')', 'nedefinit, nu există vecin', true]);
+    } else {
+      var l = lab(sel);
+      rows.push(['Ord(' + l + ')', String(sel), false]);
+      rows.push(['Pred(' + l + ')', has(sel - 1) ? lab(sel - 1) : 'nu există valoare precedentă', !has(sel - 1)]);
+      rows.push(['Succ(' + l + ')', has(sel + 1) ? lab(sel + 1) : 'nu există valoare următoare', !has(sel + 1)]);
+      rows.push(['Low … High', t.lh, false, true]);
+    }
+    exOut.innerHTML = rows.map(function (r) {
+      return '<div class="out-row' + (r[2] ? ' bad' : '') + (r[3] ? ' muted' : '') + '"><span class="e">' + esc(r[0]) +
+        '</span><span class="r">' + (r[2] ? '→ ' : '= ') + esc(r[1]) + '</span></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#exTabs .tab'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-kind') === kind));
+    });
+  }
+  $('#exTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab');
+    if (!b) return;
+    kind = b.getAttribute('data-kind');
+    sel = TYPES[kind].init;
+    setStatus('');
+    renderExplorer(false);
+  });
+  exRuler.addEventListener('click', function (e) {
+    var b = e.target.closest('.cell');
+    if (!b) return;
+    sel = Number(b.getAttribute('data-o'));
+    setStatus('');
+    renderExplorer(true);
+  });
+  function step(d) {
+    var name = d < 0 ? 'Pred' : 'Succ';
+    if (kind === 'real') {
+      setStatus('Pentru real pasul ' + (d < 0 ? 'înapoi' : 'înainte') + ' nu este definit: valoarea nu are vecin.', true);
+      return;
+    }
+    if (!has(sel + d)) {
+      setStatus('Pasul nu a fost executat: pentru valoarea ' + lab(sel) + ' nu există ' + (d < 0 ? 'valoare precedentă' : 'valoare următoare') + '.', true);
+      return;
+    }
+    var before = lab(sel);
+    sel += d;
+    renderExplorer(false);
+    setStatus('x := ' + name + '(' + before + ') dă x = ' + lab(sel));
+  }
+  $('#exBack').addEventListener('click', function () { step(-1); });
+  $('#exFwd').addEventListener('click', function () { step(1); });
+  renderExplorer(false);
+
+  /* */
+  var lo = $('#lo'), hi = $('#hi'), val = $('#val'), rchk = $('#rchk');
+  var PRESETS = [['luna', 1, 12], ['nota', 1, 5], ['ziua', 1, 31], ['vârsta', 0, 120]];
+  $('#presets').innerHTML = PRESETS.map(function (p, i) {
+    return '<button type="button" class="btn" data-p="' + i + '">' + p[0] + ' ' + p[1] + '..' + p[2] + '</button>';
+  }).join('');
+  $('#presets').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-p]');
+    if (!b) return;
+    var p = PRESETS[Number(b.getAttribute('data-p'))];
+    lo.value = p[1]; hi.value = p[2]; val.value = p[2] + 1;
+    renderInterval();
+  });
+  function pct(x, a, b) { return ((x - a) / (b - a)) * 100; }
+  function okNum(el) {
+    var s = el.value.trim();
+    if (s === '') return false;
+    var n = Number(s);
+    return Number.isInteger(n) && Math.abs(n) <= 1000000;
+  }
+  function renderInterval() {
+    var res = $('#intRes'), info = $('#intInfo'), box = $('#intTrackBox');
+    if (!okNum(lo) || !okNum(hi) || !okNum(val)) {
+      $('#intCode').innerHTML = codeHtml(['{ introduceți numere întregi }']);
+      box.hidden = true;
+      res.className = 'result bad';
+      res.textContent = 'Introduceți numere întregi, nu mai mari de 1 000 000 în modul.';
+      info.textContent = '';
+      return;
+    }
+    var L = Number(lo.value), H = Number(hi.value), V = Number(val.value), R = rchk.checked;
+    var inside = V >= L && V <= H;
+    var lines = ['{$R' + (R ? '+' : '-') + '}', 'var x: ' + L + '..' + H + ';', 'begin', '  x := ' + V + ';', 'end.'];
+    $('#intCode').innerHTML = codeHtml(lines, (L <= H && !inside && R) ? [3] : []);
+    if (L > H) {
+      box.hidden = true;
+      res.className = 'result bad';
+      res.innerHTML = 'Limita inferioară <b>' + L + '</b> este mai mare decât cea superioară <b>' + H + '</b>. Un astfel de tip nu poate fi descris, compilatorul va semnala o eroare.';
+      info.textContent = '';
+      return;
+    }
+    box.hidden = false;
+    var vmin = Math.min(L, V), vmax = Math.max(H, V);
+    var pad = Math.max((vmax - vmin) * 0.15, 1);
+    var a = vmin - pad, b = vmax + pad;
+    var seg = $('#seg'), mark = $('#mark');
+    seg.style.left = pct(L, a, b) + '%';
+    seg.style.width = (pct(H, a, b) - pct(L, a, b)) + '%';
+    mark.style.left = pct(V, a, b) + '%';
+    mark.className = 'mark' + (inside ? '' : ' out');
+    $('#markLab').textContent = 'x = ' + V;
+    var labLo = $('#labLo'), labHi = $('#labHi');
+    if (L === H) {
+      labLo.style.left = pct(L, a, b) + '%';
+      labLo.textContent = L + '..' + H;
+      labHi.style.display = 'none';
+    } else {
+      labHi.style.display = '';
+      labLo.style.left = pct(L, a, b) + '%'; labLo.textContent = L;
+      labHi.style.left = pct(H, a, b) + '%'; labHi.textContent = H;
+    }
+    if (inside) {
+      res.className = 'result good';
+      res.innerHTML = 'Atribuirea este admisă: <b>' + V + '</b> aparține subdomeniului <b>' + L + '..' + H + '</b>.';
+    } else if (R) {
+      res.className = 'result bad';
+      res.innerHTML = 'Ieșire din interval: <b>' + V + '</b> nu aparține subdomeniului <b>' + L + '..' + H + '</b>. Programul se va opri cu o eroare de execuție (Range check error).';
+    } else {
+      res.className = 'result warn';
+      res.innerHTML = 'Verificarea este dezactivată. Programul nu se va opri, dar x va primi valoarea <b>' + V + '</b>, care nu există în tip. Mai departe rezultatele vor fi greșite.';
+    }
+    info.textContent = 'Valori în tip: ' + (H - L + 1) + ' (Ord de la ' + L + ' la ' + H + ')';
+  }
+  [lo, hi, val, rchk].forEach(function (el) { el.addEventListener('input', renderInterval); el.addEventListener('change', renderInterval); });
+  $('#vMinus').addEventListener('click', function () { if (okNum(val)) { val.value = Number(val.value) - 1; } renderInterval(); });
+  $('#vPlus').addEventListener('click', function () { if (okNum(val)) { val.value = Number(val.value) + 1; } renderInterval(); });
+  renderInterval();
+
+  /* */
+  var EX = {
+    month: {
+      anon: {
+        lines: ['var', '  month: 1..12;  { tip fără nume }', '  last: 1..12;   { scris a doua oară }', '  next: 1..12;   { scris a treia oară }'],
+        err: [],
+        cls: 'warn',
+        msg: 'Compilare: reușită. Dar limitele 1..12 sunt scrise de trei ori.'
+      },
+      named: {
+        lines: ['type', '  TMonth = 1..12;  { tip cu nume }', '', 'var', '  month: TMonth;', '  last: TMonth;', '  next: TMonth;'],
+        err: []
+      },
+      name: 'TMonth',
+      rep: 'limitele trebuie scrise din nou pentru fiecare variabilă',
+      change: 'trebuie corectată fiecare declarare',
+      changeNamed: 'se corectează un singur rând în secțiunea type'
+    },
+    color: {
+      anon: {
+        lines: ['var', '  color: (red, green, blue);', '  back: (red, green, blue);'],
+        err: [2],
+        cls: 'bad',
+        msg: 'Compilare: eroare în rândul 3. Numele red, green, blue sunt deja declarate în rândul 2.'
+      },
+      named: {
+        lines: ['type', '  TColor = (red, green, blue);', '', 'var', '  color: TColor;', '  back: TColor;'],
+        err: []
+      },
+      name: 'TColor',
+      rep: 'nu se poate: numele red, green, blue s-ar declara a doua oară',
+      change: 'valorile trebuie enumerate din nou în fiecare declarare',
+      changeNamed: 'valoarea se adaugă într-un singur rând în secțiunea type'
+    }
+  };
+  var anEx = 'month', anMode = 'anon';
+  function renderAnon() {
+    var e = EX[anEx], m = e[anMode];
+    $('#anCode').innerHTML = codeHtml(m.lines, m.err);
+    var c = $('#anCompile');
+    if (anMode === 'anon') {
+      c.className = 'compile ' + m.cls;
+      c.textContent = m.msg;
+    } else {
+      c.className = 'compile good';
+      c.textContent = 'Compilare: reușită.';
+    }
+    var rows = anMode === 'anon' ? [
+      ['Numele tipului', 'nu există', 'bad'],
+      ['Mai multe variabile', e.rep, 'bad'],
+      ['Schimbarea tipului', e.change, 'bad']
+    ] : [
+      ['Numele tipului', e.name, 'good'],
+      ['Mai multe variabile', 'este suficient să scrieți numele tipului în fiecare declarare', 'good'],
+      ['Schimbarea tipului', e.changeNamed, 'good']
+    ];
+    $('#anProps').innerHTML = rows.map(function (r) {
+      return '<li class="' + r[2] + '"><span class="pl">' + esc(r[0]) + '</span><span class="pv">' + esc(r[1]) + '</span></li>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#anEx .tab'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-ex') === anEx));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#anMode .tab'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === anMode));
+    });
+  }
+  $('#anEx').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    anEx = b.getAttribute('data-ex'); renderAnon();
+  });
+  $('#anMode').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    anMode = b.getAttribute('data-mode'); renderAnon();
+  });
+  renderAnon();
+
+  /* */
+  var Q = [
+    { t: 'Care dintre aceste tipuri nu este ordinal?',
+      o: ['<code>integer</code>', '<code>char</code>', '<code>boolean</code>', '<code>real</code>'], a: 3,
+      w: 'O valoare real nu are următoare: între 1.0 și 1.1 există o infinitate de numere.' },
+    { t: 'Este dat <code>type TDay = (Mon, Tue, Wed, Thu);</code> Cu ce este egal <code>Ord(Wed)</code>?',
+      o: ['1', '2', '3', 'Wed'], a: 1,
+      w: 'Numerele încep de la zero: Mon este 0, Tue este 1, Wed este 2.' },
+    { t: 'Este declarat <code>var x: 1..12; n: integer;</code> Se execută <code>n := 13; x := n;</code> cu verificarea activată <code>{$R+}</code>. Ce se întâmplă?',
+      o: ['x devine egal cu 12', 'x devine egal cu 1', 'Programul se oprește cu eroare de ieșire din interval', 'Compilatorul înlocuiește 13 cu cea mai apropiată valoare admisă'], a: 2,
+      w: 'Valoarea 13 nu aparține subdomeniului 1..12, de aceea la verificarea intervalului apare o eroare de execuție.' },
+    { t: 'Este declarat <code>var color: (red, green, blue); back: (red, green, blue);</code> Ce va semnala compilatorul?',
+      o: ['Totul este corect, ambele variabile sunt de același tip', 'Eroare: numele red, green, blue sunt declarate de două ori', 'Avertisment: memorie insuficientă', 'Eroare: enumerarea nu poate fi definită în var'], a: 1,
+      w: 'Fiecare enumerare creează propriile nume, ele nu pot fi repetate. Soluția: <code>type TColor = (red, green, blue);</code> și <code>var color, back: TColor;</code>.' },
+    { t: 'Ce oferă tipul definit explicit în comparație cu cel anonim?',
+      o: ['Un nume care poate fi scris în orice declarări și schimbarea limitelor într-un singur loc', 'Un consum mai mic de memorie pentru o variabilă', 'Posibilitatea de a păstra valori fracționare', 'Verificarea automată a numerelor de tipul real'], a: 0,
+      w: 'Numele tipului poate fi scris oriunde este nevoie de acest tip, iar limitele sau lista valorilor se schimbă într-un singur rând.' }
+  ];
+  var answers = [];
+  var quizBox = $('#quizBox'), scoreEl = $('#score'), resetBtn = $('#quizReset');
+  function renderQuiz() {
+    var h = '';
+    Q.forEach(function (q, i) {
+      h += '<div class="q" role="group" aria-labelledby="qt' + i + '"><p class="q-text" id="qt' + i + '">' + (i + 1) + '. ' + q.t + '</p><div class="opts">';
+      q.o.forEach(function (t, j) {
+        var cls = 'opt', ans = answers[i];
+        if (ans !== undefined) {
+          if (j === q.a) cls += ' ok';
+          else if (j === ans) cls += ' no';
+        }
+        h += '<button type="button" class="' + cls + '" data-q="' + i + '" data-j="' + j + '"' + (ans !== undefined ? ' aria-disabled="true"' : '') + '>' + t + '</button>';
+      });
+      h += '</div>';
+      if (answers[i] !== undefined) {
+        h += '<p class="why"><b>' + (answers[i] === q.a ? 'Corect.' : 'Greșit.') + '</b> ' + q.w + '</p>';
+      }
+      h += '</div>';
+    });
+    quizBox.innerHTML = h;
+    var done = answers.filter(function (a) { return a !== undefined; }).length;
+    var right = answers.filter(function (a, i) { return a === Q[i].a; }).length;
+    scoreEl.textContent = done === 0 ? 'Întrebări: ' + Q.length + '. Alegeți un răspuns la fiecare.' :
+      'Răspunsuri date: ' + done + ' din ' + Q.length + ' · corecte: ' + right;
+    resetBtn.hidden = done < Q.length;
+  }
+  quizBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b) return;
+    var i = Number(b.getAttribute('data-q')), j = Number(b.getAttribute('data-j'));
+    if (answers[i] !== undefined) return;
+    answers[i] = j;
+    renderQuiz();
+  });
+  resetBtn.addEventListener('click', function () { answers = []; renderQuiz(); });
+  renderQuiz();
+})();
+</script>
+
+</body></html>

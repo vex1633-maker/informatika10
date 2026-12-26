@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='lab:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><title>Лаборатория записи</title>
+<meta name="description" content="Практическая работа по информатике для 10 класса на русском и румынском: лексические единицы Pascal. Шесть заданий трёх уровней: числа и строки, эквивалентные имена, масштабный множитель, имена величин из физики, математики и химии. Автопроверка и критерии на 20 баллов.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<style>:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0e1626);--card:light-dark(#fbfcfd,#162238);--ink:light-dark(#14213d,#e8eefb);--mute:light-dark(#566175,#9aa8c2);--line:light-dark(#d5dde7,#22304a);--grn:light-dark(#157347,#4ade80);--red:light-dark(#b42318,#f87171);--blue:light-dark(#1d4ed8,#7fb0ff);--bx:#1d4ed8;--yel:#ffd43b;--yi:#14213d;
+--sym:light-dark(#b93a08,#fb923c);--kw:light-dark(#1d4ed8,#7fb0ff);--id:light-dark(#147a37,#4ade80);--sep:light-dark(#7c3aed,#c4b5fd);--num:light-dark(#b91c1c,#f87171);--str:light-dark(#8a5a08,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none}[hidden]{display:none!important}*{font-variant-ligatures:none!important}
+body{margin:0;background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;color:var(--ink);font:400 17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:clamp(29px,5vw,46px);line-height:1.1;font-weight:800;margin:0;text-wrap:balance}h2{font-size:clamp(22px,3vw,27px);line-height:1.2;margin:0;font-weight:800;text-wrap:balance}h3{font-size:18px;margin:0}p,ul,ol{margin:0}ul,ol{padding-left:1.3em}
+a{color:var(--blue);font-weight:600}.sub{margin:12px 0 24px;padding-right:max(0px,calc(100% - 44em))}
+.lang{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}.lang button{border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 15px "Golos Text",sans-serif;width:48px;min-height:44px;border-radius:6px;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:clamp(16px,3vw,24px);margin-bottom:24px}.card>*+*{margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.chip{font:600 16px "Golos Text",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--card);border-radius:6px;padding:8px 15px;min-height:44px;cursor:pointer}.btn.g,.chip{background:none;color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--card)}.btn:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.f,code,.tx{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;overflow-wrap:anywhere}.f{font-size:16px;line-height:1.8}.nt{color:var(--blue);font-weight:700}.mt{color:var(--red);font-weight:700}.tm{background:var(--yel);color:var(--yi);border-radius:4px;padding:0 5px}
+.tx{font-size:17px;line-height:1.6;width:100%;border:2px solid var(--ink);border-radius:6px;padding:9px 12px;min-height:46px;background:var(--bg);color:var(--ink)}
+.dg{overflow-x:auto;padding:4px 0}.rr{display:block;font:500 14px "JetBrains Mono",monospace}.rr text{text-anchor:middle}.trk{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}.ah{fill:var(--ink)}
+.bx rect{stroke:var(--ink);stroke-width:2}.bx.T rect{fill:var(--yel)}.bx.T text{fill:var(--yi)}.bx.N rect{fill:var(--bx)}.bx.N text{fill:#fff}
+.msg{padding:11px 14px;border-radius:6px;background:var(--bg);font-weight:500;min-height:48px}.msg.ok{box-shadow:inset 0 0 0 2px var(--grn)}.msg.no{box-shadow:inset 0 0 0 2px var(--red)}
+.s{font-size:15px;color:var(--mute)}
+.rx{margin-top:18px;padding-top:14px;border-top:1px dashed currentColor}.rx p{margin:0 0 8px;font-weight:600}.fc{display:flex;flex-wrap:wrap;gap:8px}
+.fc button{display:flex;align-items:center;gap:8px;font:600 15px "Golos Text",sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:30px;padding:4px 14px 4px 5px;min-height:46px;cursor:pointer}
+.face{width:34px;height:34px;flex:none;overflow:visible}.face circle:first-child{fill:#ffd43b}.face *{stroke:#1b1b1b;stroke-width:1.8;stroke-linecap:round;fill:none}.face .e{fill:#1b1b1b;stroke:none}.face .m1{fill:#1b1b1b}
+.fc button:hover .face{animation:rxw .5s}.fc [aria-pressed=true]{background:#ffd43b;color:#1b1b1b;border-color:#1b1b1b}.fc [aria-pressed=true] .face{animation:rxp .6s}
+.rx .say{margin:10px 0 0;font-weight:400;min-height:1.5em}.say.on{animation:rxi .35s}
+.cn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:8px 0}.sg{display:flex;flex-wrap:wrap}.sg button{font:600 14px "Golos Text",sans-serif;min-height:44px;padding:4px 11px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;margin-left:-2px}.sg [aria-pressed=true]{background:#ffd43b;color:#1b1b1b}
+.rt{width:100%;font:400 16px/1.5 "Golos Text",sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:6px;padding:10px 12px;margin:0 0 10px}
+.rb{font:700 16px "Golos Text",sans-serif;min-height:46px;padding:8px 18px;border:2px solid #1b1b1b;background:#ffd43b;color:#1b1b1b;border-radius:6px;cursor:pointer}
+@keyframes rxw{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@keyframes rxp{0%{transform:scale(.5)}55%{transform:scale(1.4) rotate(10deg)}}@keyframes rxi{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:620px){.cn{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.lv{margin:34px 0 12px}.hd{display:flex;justify-content:space-between;gap:12px}.hd b{white-space:nowrap;flex:none}
+.l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;margin:0!important}label.o{display:inline-flex;gap:7px;align-items:center;min-height:44px;margin-right:14px;cursor:pointer}input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--bx);flex:none}
+.in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;align-items:center}
+.k button{font:500 15px "JetBrains Mono",monospace;min-height:44px;min-width:44px;padding:4px 10px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+#res{background:var(--ink);color:var(--card);border-radius:6px;padding:20px;margin-top:18px}#res .n{font-size:52px;font-weight:800;line-height:1.1}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td:last-child,th:last-child{text-align:right;width:5em}
+@media(max-width:560px){.in{grid-template-columns:minmax(0,1fr);gap:4px}.in .tx{margin-bottom:8px}}
+</style></head><body><div class="wrap">
+<div class="lang" role="group" aria-label="Язык / Limba"><button type="button" lang="ru">RU</button><button type="button" lang="ro">RO</button></div>
+<div id="w"></div></div>
+<script>
+/* Движок БНФ: по образцу урока «БНФ и синтаксические диаграммы» */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+let lang='ru';try{lang=pageStore.getItem('inf10-lang')||'ru'}catch{}
+const t=(ru,ro)=>lang=='ro'?ro:ru;
+const NAMES={D:['Цифра','Cifră'],L:['Буква','Literă'],S:['Знак','Semn'],R:['Римская','Romană'],X:['Правило','Regulă']};
+const loc=s=>s.replace(/<([DLSRX])>/g,(m,k)=>'<'+NAMES[k][lang=='ro'?1:0]+'>');
+const conv=(s,to)=>{for(const k in NAMES)s=s.replaceAll('<'+NAMES[k][to=='ro'?0:1]+'>','<'+NAMES[k][to=='ro'?1:0]+'>');return s};
+let NID=0;const NTRE=/^<([\p{L}_][^<>]*)>/u;
+function tokenize(src){const out=[];let i=0;while(i<src.length){const c=src[i];if(/\s/.test(c)){i++;continue}if('|{}[]'.includes(c)){out.push({k:c});i++;continue}
+ if(c=='<'){const m=src.slice(i).match(NTRE);if(m){out.push({k:'N',v:m[1].trim()});i+=m[0].length;continue}}
+ let j=i;while(j<src.length&&!/\s/.test(src[j])&&!'|{}[]'.includes(src[j])&&!(j>i&&src[j]=='<'&&NTRE.test(src.slice(j))))j++;out.push({k:'T',v:src.slice(i,j)});i=j}return out}
+function parseExpr(src){const tk=tokenize(src);let p=0;const fail=m=>{throw new Error(m)};
+ const alt=()=>{const xs=[seq()];while(tk[p]&&tk[p].k=='|'){p++;xs.push(seq())}return xs.length>1?{t:'A',xs,id:++NID}:xs[0]};
+ const seq=()=>{const xs=[];while(tk[p]&&!'|}]'.includes(tk[p].k))xs.push(fac());if(!xs.length)fail(t('Пустое место в формуле: рядом с «|», «{ }» или «[ ]» должно что-то стоять.','Loc gol în formulă: lângă „|”, „{ }” sau „[ ]” trebuie să fie ceva.'));return xs.length>1?{t:'S',xs,id:++NID}:xs[0]};
+ const fac=()=>{const k=tk[p++];if(k.k=='N')return{t:'N',v:k.v,id:++NID};if(k.k=='T'){const r=k.v.match(/^(.)\.\.(.)$/u);return r?{t:'C',a:r[1],b:r[2],id:++NID}:{t:'T',v:k.v,id:++NID}}
+  const cl=k.k=='{'?'}':']',x=alt();if(!tk[p]||tk[p].k!=cl)fail(t('Не хватает закрывающей скобки ','Lipsește paranteza de închidere ')+cl);p++;return{t:cl=='}'?'R':'O',x,id:++NID}};
+ if(!tk.length)fail(t('Формула пустая.','Formula este goală.'));const r=alt();if(p<tk.length)fail(t('Лишняя закрывающая скобка ','Paranteză de închidere în plus ')+tk[p].k);return r}
+function parseG(src){const rules={},order=[];src.split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const m=l.match(/^<([^<>]+)>\s*::=\s*(.*)$/);if(!m)throw new Error(t(`Строка ${i+1}: правило должно выглядеть так: <Имя> ::= …`,`Rândul ${i+1}: regula trebuie să arate așa: <Nume> ::= …`));const n=m[1].trim();rules[n]=parseExpr(m[2]);order.push(n)});if(!order.length)throw new Error(t('Напишите хотя бы одно правило.','Scrieți cel puțin o regulă.'));return{rules:{...LIB,...rules},start:order[0],order}}
+let LIB={};{const r={};for(const[k,v]of[['D','0..9'],['L','a..z | A..Z | _'],['S','+ | -']])for(const n of NAMES[k])r[n]=parseExpr(v);r['Cifra']=r['Cifră'];r['Litera']=r['Literă'];LIB=r}
+const gram=(tree,extra={})=>({rules:{...LIB,...extra,'?':tree},start:'?'});
+const unknown=v=>new Error(t('Понятие <','Noțiunea <')+v+t('> нигде не описано.','> nu este definită nicăieri.'));
+const hard=()=>new Error(t('Правило слишком сложное: возможно, понятие ссылается само на себя.','Regula este prea complexă: poate că o noțiune se referă la ea însăși.'));
+function check(g,s){let far=-1,ex=new Set(),dep=0,st=0;const fail=(p,l)=>{if(p>far){far=p;ex=new Set()}if(p==far)ex.add(l)};
+ const run=(n,p)=>{if(++st>200000)throw hard();switch(n.t){
+  case'T':if(s.startsWith(n.v,p))return[p+n.v.length];fail(p,n.v);return[];
+  case'C':if(s[p]!==undefined&&s[p]>=n.a&&s[p]<=n.b)return[p+1];fail(p,n.a+'…'+n.b);return[];
+  case'N':{const d=g.rules[n.v];if(!d)throw unknown(n.v);if(dep>40)return[];dep++;const r=run(d,p);dep--;return r}
+  case'S':{let a=[p];for(const x of n.xs){a=[...new Set(a.flatMap(q=>run(x,q)))];if(!a.length)break}return a}
+  case'A':return[...new Set(n.xs.flatMap(x=>run(x,p)))];
+  case'O':return[...new Set([p,...run(n.x,p)])];
+  case'R':{const all=new Set([p]);let fr=[p];while(fr.length)fr=[...new Set(fr.flatMap(q=>run(n.x,q)))].filter(q=>!all.has(q)&&all.add(q));return[...all]}}};
+ const r=run(g.rules[g.start],0);if(r.includes(s.length))return{ok:true};const best=Math.max(-1,...r);return{ok:false,err:Math.max(far,best)}}
+function gen(g){let b=0;const go=(n,d)=>{if(++b>4000)throw hard();switch(n.t){case'T':return n.v;case'C':{const a=n.a.charCodeAt(0);return String.fromCharCode(a+rnd(n.b.charCodeAt(0)-a+1))}
+  case'N':{const r=g.rules[n.v];if(!r)throw unknown(n.v);if(d>14)throw hard();return go(r,d+1)}case'S':return n.xs.map(x=>go(x,d)).join('');case'A':return go(pick(n.xs),d);case'O':return rnd(2)?go(n.x,d):'';case'R':{let k=pick([0,0,1,1,2,3]),s='';while(k--)s+=go(n.x,d);return s}}};return go(g.rules[g.start],0)}
+/* сравнение двух правил: ищем строку, которую принимает только одно */
+function equiv(mine,target){for(let i=0;i<400;i++){const a=gen(target);if(!check(mine,a).ok)return{ok:false,k:'miss',s:a};const b=gen(mine);if(!check(target,b).ok)return{ok:false,k:'extra',s:b}}return{ok:true}}
+const empt=()=>t('пустую строку','șirul vid');
+const say=r=>r.k=='miss'?t(`По правилу «${r.s}» верно, а ваш вариант это не принимает.`,`Conform regulii, „${r.s}” este corect, dar varianta dumneavoastră nu îl acceptă.`).replace('«»',empt()).replace('„”',empt()):t(`Ваш вариант разрешает «${r.s}», а по правилу так нельзя.`,`Varianta dumneavoastră permite „${r.s}”, dar regula nu.`).replace('«»',empt()).replace('„”',empt());
+const fmt=src=>src.split('\n').filter(x=>x.trim()).map(l=>{const i=l.indexOf('::='),h=i<0?'':`<span class="nt">${esc(l.slice(0,i).trim())}</span> <span class="mt">::=</span> `;return h+tokenize(i<0?l:l.slice(i+3)).map(k=>k.k=='N'?`<span class="nt">&lt;${esc(k.v)}&gt;</span>`:k.k=='T'?`<span class="tm">${esc(k.v)}</span>`:`<span class="mt">${k.k}</span>`).join(' ')}).join('<br>');
+/* рисование */
+const R=10,GAP=18,tri=(x,y,d)=>`<path class="ah" d="M${x-5*d} ${y-5}L${x+5*d} ${y}L${x-5*d} ${y+5}z"/>`,ln=(a,y,b,ar)=>`<path class="trk" d="M${a} ${y}H${b}"/>`+(ar&&b-a>12?tri(b-6,y,1):'');
+function lay(n,sel){switch(n.t){
+ case'T':case'C':case'N':{const l=n.t=='T'?n.v:n.t=='C'?n.a+'…'+n.b:n.v,w=Math.max(38,Math.round(l.length*8.6+24));return{w,up:17,dn:17,d:(x,y)=>`<g class="bx ${n.t=='N'?'N':'T'}${sel?.has(n.id)?' sel':''}" data-id="${n.id}"><rect x="${x}" y="${y-15}" width="${w}" height="30" rx="${n.t=='N'?4:15}"/><text x="${x+w/2}" y="${y+5}">${esc(l)}</text></g>`}}
+ case'S':{const it=n.xs.map(x=>lay(x,sel));return{w:it.reduce((a,b)=>a+b.w,0)+GAP*(it.length-1),up:Math.max(...it.map(i=>i.up)),dn:Math.max(...it.map(i=>i.dn)),d:(x,y)=>it.map((i,k)=>{let s=i.d(x,y);x+=i.w;if(k<it.length-1){s+=ln(x,y,x+GAP,1);x+=GAP}return s}).join('')}}
+ case'A':{const it=n.xs.map(x=>lay(x,sel)),W=Math.max(...it.map(i=>i.w)),o=[0];for(let k=1;k<it.length;k++)o.push(o[k-1]+it[k-1].dn+14+it[k].up);return{w:W+4*R,up:it[0].up,dn:o.at(-1)+it.at(-1).dn,d:(x,y)=>it.map((i,k)=>{const Y=y+o[k],b=x+2*R,e=b+W;return(k?`<path class="trk" d="M${x} ${y}q${R} 0 ${R} ${R}V${Y-R}q0 ${R} ${R} ${R}M${e} ${Y}q${R} 0 ${R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`:ln(x,y,b)+ln(e,y,e+2*R))+i.d(b,Y)+ln(b+i.w,Y,e)}).join('')}}
+ default:{const i=lay(n.x,sel),h=i.up+12,q=i.dn+12;return{w:i.w+4*R,up:h+3,dn:n.t=='R'?q+4:i.dn,d:(x,y)=>{const b=x+2*R,e=b+i.w;return ln(x,y,b)+i.d(b,y)+ln(e,y,e+2*R)+`<path class="trk" d="M${x} ${y}q${R} 0 ${R} ${-R}V${y-h+R}q0 ${-R} ${R} ${-R}H${e}q${R} 0 ${R} ${R}V${y-R}q0 ${R} ${R} ${R}"/>`+tri((b+e)/2,y-h,1)+(n.t=='R'?`<path class="trk" d="M${e} ${y}q${R} 0 ${R} ${R}V${y+q-R}q0 ${R} ${-R} ${R}H${b}q${-R} 0 ${-R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`+tri((b+e)/2,y+q,-1):'')}}}}}
+function draw(el,tree,sel){const L=tree?lay(tree,sel):{w:120,up:17,dn:17,d:(x,y)=>ln(x,y,x+120)},W=L.w+84,H=L.up+L.dn+24,y=L.up+12;el.innerHTML=`<svg class="rr" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Синтаксическая диаграмма','Diagramă sintactică')}"><path class="trk" d="M12 ${y-10}v20M${W-17} ${y-10}v20M${W-12} ${y-10}v20"/>${ln(12,y,42,1)}${L.d(42,y)}${ln(42+L.w,y,W-17,1)}</svg>`}
+const LESSON='../index.html#urok-bnf';
+function setLang(l){if(l!='ru'&&l!='ro')return;const was=lang;lang=l;document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.ariaPressed=b.lang==l);document.querySelectorAll('[data-ru]').forEach(e=>e.innerHTML=e.dataset[l]);render(was)}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b){try{pageStore.setItem('inf10-lang',b.lang)}catch{}setLang(b.lang)}};
+/* внутри сайта язык приходит от переключателя RU / RO */
+(async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>{if(i?.lang)setLang(i.lang)};f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
+const KW='program var const type begin end if then else for to downto do while repeat until case of and or not div mod procedure function array record label in goto with nil set packed file'.split(' ');
+const CATS={sym:['Специальный символ','Simbol special'],kw:['Ключевое слово','Cuvânt-cheie'],id:['Идентификатор','Identificator'],sep:['Разделитель','Separator'],num:['Число','Număr'],str:['Строка символов','Șir de caractere'],bad:['Ошибка','Eroare']};
+const cat=k=>CATS[k][lang=='ro'?1:0];
+/* разбор строки на лексические единицы */
+function lex(s){const o=[];let i=0;const add=(k,n,why)=>{o.push({k,v:s.slice(i,i+n),why});i+=n};
+ while(i<s.length){const r=s.slice(i);let m;const prev=o.findLast(x=>x.k!='gap'&&x.k!='sep');
+  if(m=r.match(/^\s+/)){add('gap',m[0].length);continue}
+  if(m=r.match(/^(\{[^}]*\}|\(\*[^]*?\*\)|\/\/.*)/)){add('sep',m[0].length);continue}
+  if(r[0]=='{'){add('bad',r.length,t('Комментарий не закрыт: нужна скобка }.','Comentariul nu este închis: lipsește acolada }.'));continue}
+  if(m=r.match(/^'([^']|'')*'/)){add('str',m[0].length);continue}
+  if(r[0]=="'"){add('bad',r.length,t('Строка не закрыта: нужен апостроф в конце.','Șirul nu este închis: lipsește apostroful la sfârșit.'));continue}
+  if((m=r.match(/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?/))&&(/\d/.test(r[0])||!prev||prev.k=='kw'||(prev.k=='sym'&&!/[)\]]/.test(prev.v)))){const n=m[0].length;
+   if(/^[\p{L}_]/u.test(r.slice(n))){const w=r.match(/^[+-]?[\p{L}\d_.]+/u)[0];add('bad',Math.max(n,w.length),t('После числа сразу стоит буква: имя не может начинаться с цифры.','După număr urmează imediat o literă: numele nu poate începe cu o cifră.'));continue}
+   if(/^,\d/.test(r.slice(n))&&!/[([,]/.test(o.filter(x=>x.k=='sym').map(x=>x.v).join('')))
+    {add('bad',r.match(/^[+-]?\d+(\.\d+)?,\d+/)[0].length,t('В числе стоит запятая: дробную часть отделяют точкой.','În număr este virgulă: partea fracționară se separă prin punct.'));continue}
+   add('num',n);continue}
+  if(m=r.match(/^[\p{L}_][\p{L}\d_]*/u)){const w=m[0];if(/[^A-Za-z0-9_]/.test(w)){const c=[...w].find(x=>/[^A-Za-z0-9_]/.test(x));add('bad',w.length,t(`Буквы «${c}» нет в алфавите языка. Проверьте раскладку клавиатуры.`,`Litera „${/[а-яё]/i.test(c)?'chirilică':c}” nu face parte din alfabetul limbajului. Verificați tastatura.`))}else add(KW.includes(w.toLowerCase())?'kw':'id',w.length);continue}
+  if(m=r.match(/^(:=|<>|<=|>=|\.\.|[+\-*\/=<>()\[\].,:;^@$#])/)){add('sym',m[0].length);continue}
+  add('bad',String.fromCodePoint(r.codePointAt(0)).length,t(`Символа «${[...r][0]}» нет в алфавите языка.`,`Caracterul „${[...r][0]}” nu face parte din alfabetul limbajului.`))}
+ return o}
+const idErr=s=>!s?t('Имя не введено.','Numele nu este introdus.'):/\s/.test(s)?t('В имени не может быть пробела.','Numele nu poate conține spații.'):/^\d/.test(s)?t('Имя не может начинаться с цифры.','Numele nu poate începe cu o cifră.'):/[а-яё]/i.test(s)?t('В имени есть русская буква.','În nume există o literă chirilică.'):!/^[A-Za-z_]\w*$/.test(s)?t('Допустимы только латинские буквы, цифры и _.','Se admit doar litere latine simple, cifre și _.'):KW.includes(s.toLowerCase())?t('Это ключевое слово, оно занято.','Este cuvânt-cheie, deja rezervat.'):'';
+const LEXL='../index.html#urok-'+'lex',LEXR='../index.html#urok-lex';
+const lexLink=()=>t(`<a href="${LEXL}">«Лексические единицы языка»</a>`,`<a href="${LEXR}">„Unitățile lexicale ale limbajului”</a>`);
+/* реакции и рефлексия: хранятся только на устройстве ученика */
+const RXF=[['Легко','Ușor','M10 19q6 6 12 0',0],['Интересно','Interesant','M9 18q7 11 14 0z',1],['Пришлось подумать','A trebuit să mă gândesc','M11 21h10',0],['Нужна помощь','Am nevoie de ajutor','M10 23q6-6 12 0',0]];
+const rxFace=i=>`<svg class="face" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle class="e" cx="11" cy="13" r="2"/><circle class="e" cx="21" cy="13" r="2"/><path class="m${RXF[i][3]}" d="${RXF[i][2]}"/></svg>`;
+const rxE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rxLoad=k=>{try{return JSON.parse(pageStore.getItem('rx-'+k))||{}}catch{return{}}};
+function mkRx(key,o={}){let S=rxLoad(key);S.r??={};S.c??={};S.q??='';
+ const save=()=>{try{pageStore.setItem('rx-'+key,JSON.stringify(S))}catch{}o.change?.(S)};
+ const rep=i=>[t('Отлично! Объясните это соседу по парте: так запоминается лучше.','Excelent! Explicați-i colegului de bancă: așa se reține mai bine.'),t('Здорово! Придумайте похожее задание для класса.','Minunat! Inventați o sarcină asemănătoare pentru clasă.'),t('Это хороший знак: когда думаешь, учишься. Повторите трудное место ещё раз.','Este un semn bun: când gândim, învățăm. Repetați încă o dată partea dificilă.'),t('Спасибо за честность. Вернитесь к примерам выше или спросите учителя.','Mulțumim pentru sinceritate. Reveniți la exemplele de mai sus sau întrebați profesorul.')][i];
+ const L=()=>[t('Уверенно','Sigur'),t('С подсказкой','Cu ajutor'),t('Пока нет','Încă nu')];
+ const bar=(id,q)=>`<div class="rx" data-r="${id}"><p>${q||t('Как прошло задание?','Cum a mers sarcina?')}</p><div class="fc">${RXF.map((f,i)=>`<button type="button" data-f="${i}" aria-pressed="${S.r[id]===i}">${rxFace(i)}${t(f[0],f[1])}</button>`).join('')}</div><p class="say" aria-live="polite">${id in S.r?rep(S.r[id]):''}</p></div>`;
+ const panel=()=>`<div class="rp"><p>${t('Отметьте честно: это не оценка.','Răspundeți sincer: nu este o notă.')}</p>${o.can().map((c,i)=>`<div class="cn"><span>${c}</span><span class="sg" data-c="${i}">${L().map((l,j)=>`<button type="button" data-l="${j}" aria-pressed="${S.c[i]===j}">${l}</button>`).join('')}</span></div>`).join('')}<p style="margin:14px 0 6px"><label for="rq-${key}">${t('Самым полезным было… Остался вопрос…','Cel mai util a fost… Mi-a rămas o întrebare…')}</label></p><textarea class="rt" id="rq-${key}" rows="2" maxlength="400" data-q="1">${rxE(S.q)}</textarea><button type="button" class="rb" data-sum="1">${t('Собрать итог для учителя','Pregătește rezumatul pentru profesor')}</button><div class="ro" aria-live="polite"></div></div>`;
+ const text=()=>{const n=o.names(),a=[o.title()];if(o.extra?.())a.push(o.extra());for(const k in n)if(k in S.r)a.push(n[k]+': '+t(...RXF[S.r[k]]));o.can().forEach((c,i)=>{if(i in S.c)a.push(c+': '+L()[S.c[i]].toLowerCase())});if(S.q.trim())a.push(t('Мой комментарий: ','Comentariul meu: ')+S.q.trim());return a.join('\n')};
+ const on=root=>{root.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.rx'),c=b.closest('.sg');
+  if(r&&b.dataset.f){S.r[r.dataset.r]=+b.dataset.f;r.querySelectorAll('button').forEach(x=>x.ariaPressed=x==b);const s=r.querySelector('.say');s.textContent=rep(+b.dataset.f);s.classList.remove('on');void s.offsetWidth;s.classList.add('on');save()}
+  else if(c){S.c[c.dataset.c]=+b.dataset.l;c.querySelectorAll('button').forEach(x=>x.ariaPressed=x==b);save()}
+  else if(b.dataset.sum){const d=b.parentNode.querySelector('.ro');d.innerHTML=`<p style="margin:14px 0 6px">${t('Скопируйте и отправьте учителю. Имя допишите сами, если учитель попросит.','Copiați și trimiteți profesorului. Adăugați numele doar dacă vă cere profesorul.')}</p><textarea class="rt" readonly rows="7" aria-label="${t('Итог','Rezumat')}"></textarea><button type="button" class="rb" data-copy="1">${t('Скопировать','Copiază')}</button>`;d.querySelector('textarea').value=text()}
+  else if(b.dataset.copy){const x=b.previousElementSibling;x.select();let ok=false;try{await navigator.clipboard.writeText(x.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}b.textContent=ok?t('Скопировано','Copiat'):t('Текст выделен: нажмите Ctrl+C','Textul este selectat: apăsați Ctrl+C')}});
+  root.addEventListener('input',e=>{if(e.target.dataset?.q){S.q=e.target.value;save()}})};
+ return{bar,panel,on,get S(){return S}}}
+
+const Q1=[['6.02E23',1,'число с масштабным множителем','număr cu factor de scală'],['9,8',0,'в числе нужна точка, а не запятая','în număr se scrie punct, nu virgulă'],["'O''Brien'",1,'апостроф внутри строки удвоен','apostroful din interiorul șirului este dublat'],['5.',0,'после точки нужна хотя бы одна цифра','după punct este nevoie de cel puțin o cifră']];
+const Q2=[['massa_tela','masa_corp'],[['MASSA_TELA','MASA_CORP',1],['MassaTela','MasaCorp',0],['Massa_Tela','Masa_Corp',1],['massa-tela','masa-corp',0],['massa_tela1','masa_corp1',0],['massa_TELA','masa_CORP',1]]];
+const Q3=[['Скорость света: 300000000 м/с → с множителем E','Viteza luminii: 300000000 m/s → cu factorul E',3e8,1],['Длина волны: 0.0000005 м → с множителем E','Lungimea de undă: 0.0000005 m → cu factorul E',5e-7,1],['Радиус Земли: 6.4E6 м → без E','Raza Pământului: 6.4E6 m → fără E',6.4e6,0],['Масса капли: 5.2E-2 г → без E','Masa unei picături: 5.2E-2 g → fără E',.052,0]];
+const S=[['Физика','Fizică',[['скорость автомобиля','viteza automobilului'],['время в пути','timpul de mers'],['пройденный путь','distanța parcursă']]],['Математика','Matematică',[['длина прямоугольника','lungimea dreptunghiului'],['ширина прямоугольника','lățimea dreptunghiului'],['площадь прямоугольника','aria dreptunghiului']]],['Химия','Chimie',[['масса вещества','masa substanței'],['объём раствора','volumul soluției'],['плотность раствора','densitatea soluției']]],['Тексты и изображения','Texte și imagini',[['число слов в тексте','numărul de cuvinte din text'],['ширина изображения','lățimea imaginii'],['высота изображения','înălțimea imaginii']]]];
+const GOOD=['2E5','1.5E3','12.75E-4'],BAD=['E5','1.5E','.5E3','1,5E3'];
+let A={},tries=0;try{A=JSON.parse(pageStore.getItem('m3-pr'))||{}}catch{}A.s??=0;
+const y=()=>lang=='ro'?1:0,V=id=>$('#'+id).value.trim();
+const keep=()=>{document.querySelectorAll('#w .tx').forEach(e=>A[e.id]=e.value);document.querySelectorAll('#w input[type=radio]:checked').forEach(e=>A[e.name]=e.value);document.querySelectorAll('#w input[type=checkbox]').forEach(e=>A[e.id]=e.checked);A.lang=lang;try{pageStore.setItem('m3-pr',JSON.stringify(A))}catch{}};
+const inp=(id,l)=>`<input class="tx" id="${id}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${esc(l)}" value="${esc(A[id]||'')}">`;
+const q=(n,p,h,b)=>`<section class="card"><div class="hd"><h3>${n}. ${h}</h3><b>${p} ${t('балла','puncte')}</b></div>${b}<p class="msg" id="m${n}" aria-live="polite" hidden></p></section>`;
+function render(){if(A.lang&&A.lang!=lang&&A.a5)A.a5=conv(A.a5,lang).replace(lang=='ro'?/<Число>/g:/<Număr>/g,lang=='ro'?'<Număr>':'<Число>');A.lang=lang;const s=S[A.s],head=`<${t('Число','Număr')}> ::= `;
+$('#w').innerHTML=`<h1>${t('Практическая работа: лаборатория записи','Lucrare practică: laboratorul de scriere')}</h1><p class="sub">${t('Модуль 2. Физик, химик и математик передают данные программе. Запишите их величины так, чтобы Pascal всё понял. Перед работой повторите урок','Modulul 2. Un fizician, un chimist și un matematician transmit date unui program. Scrieți mărimile lor astfel încât Pascal să le înțeleagă. Înainte de lucru repetați lecția')} ${lexLink()}. ${t('Имя вводить не нужно.','Numele nu trebuie introdus.')}</p>
+<h2 class="lv">${t('Уровень 1. Проверяю','Nivelul 1. Verific')}</h2>`+
+q(1,4,t('Верно ли записано число или строка?','Este scris corect numărul sau șirul?'),`<div>${Q1.map((x,i)=>`<div class="l"><code>${esc(x[0])}</code><span>${[['1',t('да','da')],['0',t('нет','nu')]].map(([v,l])=>`<label class="o" style="margin:0 0 0 12px"><input type="radio" name="r${i}" id="r${i}_${v}" value="${v}" ${A['r'+i]==v?'checked':''}>${l}</label>`).join('')}</span></div>`).join('')}</div>`)+
+q(2,3,t('Найдите все имена, эквивалентные данному','Găsiți toate numele echivalente cu cel dat'),`<p>${t('Дано имя','Este dat numele')} <code><b>${Q2[0][y()]}</b></code></p><div class="row">${Q2[1].map((x,i)=>`<label class="o"><input type="checkbox" id="c${i}" ${A['c'+i]?'checked':''}><code>${x[y()]}</code></label>`).join('')}</div>`)+
+`<h2 class="lv">${t('Уровень 2. Записываю','Nivelul 2. Scriu')}</h2>`+
+q(3,4,t('Перепишите числа из науки','Rescrieți numere din știință'),`<div class="in">${Q3.map((x,i)=>`<label for="n${i}">${x[y()]}</label>${inp('n'+i,x[y()])}`).join('')}</div>`)+
+q(4,3,t('Придумайте имена для величин','Alegeți nume pentru mărimi'),`<div class="row">${S.map((x,i)=>`<label class="o"><input type="radio" name="s" id="s${i}" value="${i}" ${A.s==i?'checked':''}>${x[y()]}</label>`).join('')}</div><div class="in">${s[2].map((x,i)=>`<label for="v${A.s}${i}">${x[y()]}</label>${inp('v'+A.s+i,x[y()])}`).join('')}</div><p class="s">${t('Имя должно подсказывать, что в нём хранится. Все три имени должны быть разными для Pascal.','Numele trebuie să sugereze ce păstrează. Pentru Pascal toate cele trei nume trebuie să fie diferite.')}</p>`)+
+`<h2 class="lv">${t('Уровень 3. Описываю','Nivelul 3. Descriu')}</h2>`+
+q(5,4,t('Составьте формулу БНФ для числа с масштабным множителем','Alcătuiți formula BNF pentru un număr cu factor de scală'),`<p>${t('Знак перед числом не нужен, а в порядке он может быть.','Semnul din fața numărului nu este necesar, dar în ordin poate apărea.')}<br>${t('Верно','Corect')}: <code>${GOOD.join(' &nbsp; ')}</code><br>${t('Неверно','Greșit')}: <code>${BAD.join(' &nbsp; ')}</code></p><textarea class="tx" id="a5" rows="3" spellcheck="false" autocapitalize="off" aria-label="${t('Формула','Formula')}">${esc(A.a5||head)}</textarea><div class="row k">${['<D>','<S>','{ }','[ ]','|','E','.'].map(k=>`<button type="button">${esc(loc(k))}</button>`).join('')}</div><div id="d5"></div><p class="s" id="e5"></p>`)+
+q(6,2,t('Объясните запись учителю','Explicați scrierea profesorului'),`<p>${t('Напишите в тетради один оператор присваивания с именами из задания 4 и числом из задания 3. Подпишите вид каждой лексической единицы и объясните, почему выбрали такие имена. Это задание оценивает учитель.','Scrieți în caiet o instrucțiune de atribuire cu numele din sarcina 4 și un număr din sarcina 3. Notați tipul fiecărei unități lexicale și explicați de ce ați ales aceste nume. Această sarcină este evaluată de profesor.')}</p>`)+
+`<div class="row"><button class="btn" type="button" id="go">${t('Проверить работу','Verifică lucrarea')}</button><button class="btn g" type="button" id="cl">${t('Очистить ответы','Șterge răspunsurile')}</button></div><div id="res" hidden aria-live="polite"></div>
+<h2 class="lv">${t('Критерии оценивания','Criterii de evaluare')}</h2><div class="card"><table><thead><tr><th>${t('Задание и умение','Sarcina și competența')}</th><th>${t('Баллы','Puncte')}</th></tr></thead><tbody>${[[t('1. Проверяет запись чисел и строк: 1 балл за строку','1. Verifică scrierea numerelor și a șirurilor: 1 punct pentru fiecare rând'),4],[t('2. Находит эквивалентные имена: 1 балл за каждое, лишняя отметка снимает 1 балл','2. Găsește nume echivalente: 1 punct pentru fiecare, o bifă în plus scade 1 punct'),3],[t('3. Записывает числа с множителем и без него: 1 балл за число','3. Scrie numere cu și fără factor de scală: 1 punct pentru fiecare număr'),4],[t('4. Составляет допустимые имена: 1 балл за имя','4. Formează nume admise: 1 punct pentru fiecare nume'),3],[t('5. Описывает число формулой: 2 балла, если приняты все верные примеры, и ещё 2, если отклонены все неверные','5. Descrie numărul prin formulă: 2 puncte dacă sunt acceptate toate exemplele corecte și încă 2 dacă sunt respinse toate cele greșite'),4],[t('6. Определяет виды единиц и объясняет выбор имён (учитель)','6. Determină tipurile unităților și explică alegerea numelor (profesorul)'),2],[t('Всего','Total'),20]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div><div id="rfx" style="margin-top:28px"></div>`;
+live();$('#go').onclick=test;$('#cl').onclick=()=>{A={s:0};tries=0;try{pageStore.removeItem('m3-pr')}catch{}render()}}
+let sc=null;const LV=()=>[t('Уровень 1','Nivelul 1'),t('Уровень 2','Nivelul 2'),t('Уровень 3','Nivelul 3')];
+const rx=mkRx('lab',{title:()=>t('Практическая «Лаборатория записи»','Lucrarea „Laboratorul de scriere”'),names:()=>Object.fromEntries(LV().map((x,i)=>['l'+i,x])),can:()=>[t('Вижу ошибки в числах и строках','Văd erorile din numere și șiruri'),t('Записываю числа с множителем E','Scriu numere cu factorul E'),t('Придумываю понятные имена','Aleg nume sugestive')],extra:()=>sc==null?'':t(`Автопроверка: ${sc} из 18`,`Verificare automată: ${sc} din 18`)});
+const after=s=>{sc=s;const d=$('#rfx');d.innerHTML=`<h2>${t('Рефлексия','Reflecție')}</h2><section class="card">${LV().map((x,i)=>rx.bar('l'+i,x+t(': как прошло?',': cum a mers?'))).join('')}${rx.panel()}</section>`;const n=document.querySelector('#res .n');if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now(),f=q=>{const k=Math.min(1,(q-t0)/700);n.textContent=Math.round(s*k)+' / 18';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}};
+function live(){$('#d5').innerHTML='';try{const g=parseG($('#a5').value);g.order.forEach(n=>{const d=document.createElement('div');d.className='dg';$('#d5').append(d);draw(d,g.rules[n])});$('#e5').textContent=t('Диаграмма рисуется по вашей формуле.','Diagrama se desenează după formula dumneavoastră.')}catch(e){$('#e5').textContent=e.message}}
+function mark(n,p,max,s){const m=$('#m'+n);m.hidden=false;m.className='msg '+(p==max?'ok':'no');m.textContent=`${p} ${t('из','din')} ${max}. ${s}`;return p}
+function num(s,v,e){if(!s)return t('ответа нет','nu există răspuns');if(/,/.test(s))return t('нужна точка, а не запятая','este nevoie de punct, nu de virgulă');if(/[еЕ]/.test(s))return t('буква E набрана на русской раскладке','litera E este scrisă cu tastatura chirilică');
+ if(e?!/^\d+(\.\d+)?[eE][+-]?\d+$/.test(s):!/^\d+(\.\d+)?$/.test(s))return e?t('нужна форма вида 1.5E3','este nevoie de forma 1.5E3'):t('запишите обычное число без E и пробелов','scrieți un număr obișnuit, fără E și spații');
+ return Math.abs(parseFloat(s)/v-1)<1e-9?'':t('форма верна, но значение другое: ','forma este corectă, dar valoarea este alta: ')+parseFloat(s)}
+function test(){keep();tries++;let s=0;
+ const w1=Q1.map((x,i)=>A['r'+i]===undefined?t('нет ответа','fără răspuns'):+A['r'+i]==x[1]?'':x[2+y()]),b1=w1.findIndex(Boolean);s+=mark(1,w1.filter(x=>!x).length,4,b1<0?t('Все записи проверены верно.','Toate scrierile sunt verificate corect.'):`${Q1[b1][0]}: ${w1[b1]}.`);
+ const hit=Q2[1].filter((x,i)=>x[2]&&A['c'+i]).length,ex=Q2[1].filter((x,i)=>!x[2]&&A['c'+i]);s+=mark(2,Math.max(0,hit-ex.length),3,ex.length?t(`Имя ${ex[0][0]} отличается не только размером букв.`,`Numele ${ex[0][1]} diferă nu doar prin litere mari și mici.`):hit<3?t('Найдены не все имена.','Nu au fost găsite toate numele.'):t('Верно: различается только размер букв.','Corect: diferă doar literele mari și mici.'));
+ const w3=Q3.map((x,i)=>num(V('n'+i),x[2],x[3])),b3=w3.findIndex(Boolean);s+=mark(3,w3.filter(x=>!x).length,4,b3<0?t('Все числа записаны верно.','Toate numerele sunt scrise corect.'):`${t('Строка','Rândul')} ${b3+1}: ${w3[b3]}.`);
+ const n4=[0,1,2].map(i=>V('v'+A.s+i)),w4=n4.map((v,i)=>idErr(v)||(n4.slice(0,i).some(u=>u.toLowerCase()==v.toLowerCase())?t('Такое имя уже есть: Pascal не различает большие и малые буквы.','Acest nume există deja: Pascal nu deosebește literele mari și mici.'):'')),b4=w4.findIndex(Boolean);s+=mark(4,w4.filter(x=>!x).length,3,b4<0?t('Все имена допустимы.','Toate numele sunt admise.'):`${t('Строка','Rândul')} ${b4+1}: ${w4[b4]}`);
+ try{const g=parseG(V('a5')),no=GOOD.filter(x=>!check(g,x).ok),ye=BAD.filter(x=>check(g,x).ok),p=no.length==GOOD.length?0:(no.length?0:2)+(ye.length?0:2);s+=mark(5,p,4,no.length?t('Формула не принимает верную запись ','Formula nu acceptă scrierea corectă ')+no[0]:ye.length?t('Формула пропускает неверную запись ','Formula acceptă scrierea greșită ')+ye[0]:t('Формула различает все примеры.','Formula deosebește toate exemplele.'))}catch(e){s+=mark(5,0,4,e.message)}
+ $('#res').hidden=false;$('#res').innerHTML=`<div class="n">${s} / 18</div><p>${t(`Ещё до 2 баллов поставит учитель за задание 6. Проверок: ${tries}. Ответы можно исправить и проверить снова.`,`Încă până la 2 puncte acordă profesorul pentru sarcina 6. Verificări: ${tries}. Răspunsurile pot fi corectate și verificate din nou.`)}</p>`;after(s)}
+$('#w').addEventListener('input',e=>{if(e.target.name=='s'){keep();render();$('#s'+A.s).focus();return}if(e.target.id=='a5')live();keep()});
+$('#w').addEventListener('click',e=>{const b=e.target.closest('.k button');if(!b)return;const i=$('#a5'),s=b.textContent,p=i.selectionStart,z=/^[{[] /.test(s);i.setRangeText(s+(z?'':' '),p,i.selectionEnd,'end');if(z)i.selectionStart=i.selectionEnd=p+1;i.focus();i.dispatchEvent(new Event('input',{bubbles:true}))});
+rx.on($('#w'));setLang(lang);
+</script></body></html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='tam:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><title>Таможня типов</title>
+<meta name="description" content="Тренажёр по информатике для 10 класса на русском и румынском: простые типы данных Pascal. Четыре поста: идентичные и совместимые типы, множество значений и операции, ord, pred и succ на ленте значений, маршрут описания const, type и var по синтаксической диаграмме.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<style>:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0e1626);--card:light-dark(#fbfcfd,#162238);--ink:light-dark(#14213d,#e8eefb);--mute:light-dark(#566175,#9aa8c2);--line:light-dark(#d5dde7,#22304a);--grn:light-dark(#157347,#4ade80);--red:light-dark(#b42318,#f87171);--blue:light-dark(#1d4ed8,#7fb0ff);--bx:#1d4ed8;--yel:#ffd43b;--yi:#14213d;
+--sym:light-dark(#b93a08,#fb923c);--kw:light-dark(#1d4ed8,#7fb0ff);--id:light-dark(#147a37,#4ade80);--sep:light-dark(#7c3aed,#c4b5fd);--num:light-dark(#b91c1c,#f87171);--str:light-dark(#8a5a08,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none}[hidden]{display:none!important}*{font-variant-ligatures:none!important}
+body{margin:0;background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;color:var(--ink);font:400 17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:clamp(29px,5vw,46px);line-height:1.1;font-weight:800;margin:0;text-wrap:balance}h2{font-size:clamp(22px,3vw,27px);line-height:1.2;margin:0;font-weight:800;text-wrap:balance}h3{font-size:18px;margin:0}p,ul,ol{margin:0}ul,ol{padding-left:1.3em}
+a{color:var(--blue);font-weight:600}.sub{margin:12px 0 24px;padding-right:max(0px,calc(100% - 44em))}
+.lang{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}.lang button{border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 15px "Golos Text",sans-serif;width:48px;min-height:44px;border-radius:6px;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:clamp(16px,3vw,24px);margin-bottom:24px}.card>*+*{margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.chip{font:600 16px "Golos Text",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--card);border-radius:6px;padding:8px 15px;min-height:44px;cursor:pointer}.btn.g,.chip{background:none;color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--card)}.btn:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.f,code,.tx{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;overflow-wrap:anywhere}.f{font-size:16px;line-height:1.8}.nt{color:var(--blue);font-weight:700}.mt{color:var(--red);font-weight:700}.tm{background:var(--yel);color:var(--yi);border-radius:4px;padding:0 5px}
+.tx{font-size:17px;line-height:1.6;width:100%;border:2px solid var(--ink);border-radius:6px;padding:9px 12px;min-height:46px;background:var(--bg);color:var(--ink)}
+.dg{overflow-x:auto;padding:4px 0}.rr{display:block;font:500 14px "JetBrains Mono",monospace}.rr text{text-anchor:middle}.trk{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}.ah{fill:var(--ink)}
+.bx rect{stroke:var(--ink);stroke-width:2}.bx.T rect{fill:var(--yel)}.bx.T text{fill:var(--yi)}.bx.N rect{fill:var(--bx)}.bx.N text{fill:#fff}
+.msg{padding:11px 14px;border-radius:6px;background:var(--bg);font-weight:500;min-height:48px}.msg.ok{box-shadow:inset 0 0 0 2px var(--grn)}.msg.no{box-shadow:inset 0 0 0 2px var(--red)}
+.s{font-size:15px;color:var(--mute)}
+.rx{margin-top:18px;padding-top:14px;border-top:1px dashed currentColor}.rx p{margin:0 0 8px;font-weight:600}.fc{display:flex;flex-wrap:wrap;gap:8px}
+.fc button{display:flex;align-items:center;gap:8px;font:600 15px "Golos Text",sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:30px;padding:4px 14px 4px 5px;min-height:46px;cursor:pointer}
+.face{width:34px;height:34px;flex:none;overflow:visible}.face circle:first-child{fill:#ffd43b}.face *{stroke:#1b1b1b;stroke-width:1.8;stroke-linecap:round;fill:none}.face .e{fill:#1b1b1b;stroke:none}.face .m1{fill:#1b1b1b}
+.fc button:hover .face{animation:rxw .5s}.fc [aria-pressed=true]{background:#ffd43b;color:#1b1b1b;border-color:#1b1b1b}.fc [aria-pressed=true] .face{animation:rxp .6s}
+.rx .say{margin:10px 0 0;font-weight:400;min-height:1.5em}.say.on{animation:rxi .35s}
+.cn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:8px 0}.sg{display:flex;flex-wrap:wrap}.sg button{font:600 14px "Golos Text",sans-serif;min-height:44px;padding:4px 11px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;margin-left:-2px}.sg [aria-pressed=true]{background:#ffd43b;color:#1b1b1b}
+.rt{width:100%;font:400 16px/1.5 "Golos Text",sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:6px;padding:10px 12px;margin:0 0 10px}
+.rb{font:700 16px "Golos Text",sans-serif;min-height:46px;padding:8px 18px;border:2px solid #1b1b1b;background:#ffd43b;color:#1b1b1b;border-radius:6px;cursor:pointer}
+@keyframes rxw{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@keyframes rxp{0%{transform:scale(.5)}55%{transform:scale(1.4) rotate(10deg)}}@keyframes rxi{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:620px){.cn{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#po{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}#po button{text-align:left;font:600 16px/1.3 "Golos Text",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;min-height:92px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px}#po [aria-current]{background:var(--ink);color:var(--card)}
+.pt{display:flex;gap:4px}.pt i{flex:1;height:9px;border:2px solid currentColor;border-radius:2px;position:relative;overflow:hidden}.pt i::after{content:"";position:absolute;inset:-1px;background:#ffd43b;transform:scaleX(0);transform-origin:left;transition:transform .5s}.pt .d::after{transform:none}
+pre{margin:0;font:500 17px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.gate{display:grid;grid-template-columns:1fr 70px 1fr;align-items:end;gap:8px;max-width:560px;height:128px;position:relative}.cell{border:2px solid var(--ink);border-radius:6px;background:var(--bg);text-align:center;font:700 17px "JetBrains Mono",monospace;height:86px;display:flex;flex-direction:column;justify-content:center;gap:2px}.cell small{font-size:14px;font-weight:500}
+.bar{height:128px;position:relative}.bar::before{content:"";position:absolute;left:31px;bottom:0;width:8px;height:72px;background:var(--ink)}.bar i{position:absolute;left:35px;bottom:64px;width:64px;height:10px;margin-left:-64px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--red) 0 12px,var(--card) 12px 24px);transform-origin:right center;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}.gate.go .bar i{transform:rotate(76deg)}
+.bx1{position:absolute;right:calc(25% - 32px);top:0;width:36px;height:30px;background:#ffd43b;border:2px solid #1b1b1b;border-radius:4px;color:#1b1b1b;font:700 15px/26px "JetBrains Mono",monospace;text-align:center}.gate.go .bx1{animation:drv 1s .3s forwards}.gate.st .bx1{animation:stp .8s}
+@keyframes drv{to{right:calc(75% - 0px)}}@keyframes stp{40%,60%{right:calc(50% - 6px)}70%{right:calc(50% + 0px)}}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pop{0%{opacity:0;transform:translateY(-14px) scale(.6)}70%{transform:translateY(2px) scale(1.06)}}@keyframes hop{50%{transform:translateY(-16px)}}
+.vs{display:flex;flex-wrap:wrap;gap:8px}.vs button,.tp button{font:500 17px "JetBrains Mono",monospace;min-height:46px;min-width:48px;padding:6px 13px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.vs button{animation:pop .35s backwards;animation-delay:calc(var(--i)*45ms)}.vs [aria-pressed=true]{background:#ffd43b;color:#1b1b1b}.vs .r,.tp .r{background:var(--grn);color:var(--card)}.vs .w,.tp .w{border-color:var(--red);color:var(--red);animation:shk .4s}
+.tp{display:flex;flex-wrap:wrap;gap:0;padding-top:18px;row-gap:10px}.tp button{border-radius:0;margin-left:-2px;padding:6px 11px}.tp .c{background:#ffd43b;color:#1b1b1b}.tp .r{animation:hop .5s}.big{font:700 26px "JetBrains Mono",monospace}
+.ln{display:flex;flex-wrap:wrap;gap:6px}.ln span{font:500 18px "JetBrains Mono",monospace;padding:5px 9px;border:2px solid var(--line);border-radius:5px}.ln .p{border-color:var(--grn);color:var(--grn)}.ln .n{background:#ffd43b;color:#1b1b1b;border-color:#1b1b1b}
+#dg .bx{cursor:pointer}#dg .sel rect{stroke:var(--grn);stroke-width:5}#dg .sh{animation:shk .4s}
+@media(max-width:700px){#po{grid-template-columns:repeat(2,minmax(0,1fr))}#po button{min-height:84px}}
+</style></head><body><div class="wrap">
+<div class="lang" role="group" aria-label="Язык / Limba"><button type="button" lang="ru">RU</button><button type="button" lang="ro">RO</button></div>
+<div id="w"><div id="hd"></div><div id="po"></div><section class="card" id="c"></section><section class="card" id="rf"></section></div></div>
+<script>
+/* Движок БНФ: по образцу урока «БНФ и синтаксические диаграммы» */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+let lang='ru';try{lang=pageStore.getItem('inf10-lang')||'ru'}catch{}
+const t=(ru,ro)=>lang=='ro'?ro:ru;
+const NAMES={D:['Цифра','Cifră'],L:['Буква','Literă'],S:['Знак','Semn'],R:['Римская','Romană'],X:['Правило','Regulă']};
+const loc=s=>s.replace(/<([DLSRX])>/g,(m,k)=>'<'+NAMES[k][lang=='ro'?1:0]+'>');
+const conv=(s,to)=>{for(const k in NAMES)s=s.replaceAll('<'+NAMES[k][to=='ro'?0:1]+'>','<'+NAMES[k][to=='ro'?1:0]+'>');return s};
+let NID=0;const NTRE=/^<([\p{L}_][^<>]*)>/u;
+function tokenize(src){const out=[];let i=0;while(i<src.length){const c=src[i];if(/\s/.test(c)){i++;continue}if('|{}[]'.includes(c)){out.push({k:c});i++;continue}
+ if(c=='<'){const m=src.slice(i).match(NTRE);if(m){out.push({k:'N',v:m[1].trim()});i+=m[0].length;continue}}
+ let j=i;while(j<src.length&&!/\s/.test(src[j])&&!'|{}[]'.includes(src[j])&&!(j>i&&src[j]=='<'&&NTRE.test(src.slice(j))))j++;out.push({k:'T',v:src.slice(i,j)});i=j}return out}
+function parseExpr(src){const tk=tokenize(src);let p=0;const fail=m=>{throw new Error(m)};
+ const alt=()=>{const xs=[seq()];while(tk[p]&&tk[p].k=='|'){p++;xs.push(seq())}return xs.length>1?{t:'A',xs,id:++NID}:xs[0]};
+ const seq=()=>{const xs=[];while(tk[p]&&!'|}]'.includes(tk[p].k))xs.push(fac());if(!xs.length)fail(t('Пустое место в формуле: рядом с «|», «{ }» или «[ ]» должно что-то стоять.','Loc gol în formulă: lângă „|”, „{ }” sau „[ ]” trebuie să fie ceva.'));return xs.length>1?{t:'S',xs,id:++NID}:xs[0]};
+ const fac=()=>{const k=tk[p++];if(k.k=='N')return{t:'N',v:k.v,id:++NID};if(k.k=='T'){const r=k.v.match(/^(.)\.\.(.)$/u);return r?{t:'C',a:r[1],b:r[2],id:++NID}:{t:'T',v:k.v,id:++NID}}
+  const cl=k.k=='{'?'}':']',x=alt();if(!tk[p]||tk[p].k!=cl)fail(t('Не хватает закрывающей скобки ','Lipsește paranteza de închidere ')+cl);p++;return{t:cl=='}'?'R':'O',x,id:++NID}};
+ if(!tk.length)fail(t('Формула пустая.','Formula este goală.'));const r=alt();if(p<tk.length)fail(t('Лишняя закрывающая скобка ','Paranteză de închidere în plus ')+tk[p].k);return r}
+function parseG(src){const rules={},order=[];src.split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const m=l.match(/^<([^<>]+)>\s*::=\s*(.*)$/);if(!m)throw new Error(t(`Строка ${i+1}: правило должно выглядеть так: <Имя> ::= …`,`Rândul ${i+1}: regula trebuie să arate așa: <Nume> ::= …`));const n=m[1].trim();rules[n]=parseExpr(m[2]);order.push(n)});if(!order.length)throw new Error(t('Напишите хотя бы одно правило.','Scrieți cel puțin o regulă.'));return{rules:{...LIB,...rules},start:order[0],order}}
+let LIB={};{const r={};for(const[k,v]of[['D','0..9'],['L','a..z | A..Z | _'],['S','+ | -']])for(const n of NAMES[k])r[n]=parseExpr(v);r['Cifra']=r['Cifră'];r['Litera']=r['Literă'];LIB=r}
+const gram=(tree,extra={})=>({rules:{...LIB,...extra,'?':tree},start:'?'});
+const unknown=v=>new Error(t('Понятие <','Noțiunea <')+v+t('> нигде не описано.','> nu este definită nicăieri.'));
+const hard=()=>new Error(t('Правило слишком сложное: возможно, понятие ссылается само на себя.','Regula este prea complexă: poate că o noțiune se referă la ea însăși.'));
+function check(g,s){let far=-1,ex=new Set(),dep=0,st=0;const fail=(p,l)=>{if(p>far){far=p;ex=new Set()}if(p==far)ex.add(l)};
+ const run=(n,p)=>{if(++st>200000)throw hard();switch(n.t){
+  case'T':if(s.startsWith(n.v,p))return[p+n.v.length];fail(p,n.v);return[];
+  case'C':if(s[p]!==undefined&&s[p]>=n.a&&s[p]<=n.b)return[p+1];fail(p,n.a+'…'+n.b);return[];
+  case'N':{const d=g.rules[n.v];if(!d)throw unknown(n.v);if(dep>40)return[];dep++;const r=run(d,p);dep--;return r}
+  case'S':{let a=[p];for(const x of n.xs){a=[...new Set(a.flatMap(q=>run(x,q)))];if(!a.length)break}return a}
+  case'A':return[...new Set(n.xs.flatMap(x=>run(x,p)))];
+  case'O':return[...new Set([p,...run(n.x,p)])];
+  case'R':{const all=new Set([p]);let fr=[p];while(fr.length)fr=[...new Set(fr.flatMap(q=>run(n.x,q)))].filter(q=>!all.has(q)&&all.add(q));return[...all]}}};
+ const r=run(g.rules[g.start],0);if(r.includes(s.length))return{ok:true};const best=Math.max(-1,...r);return{ok:false,err:Math.max(far,best)}}
+function gen(g){let b=0;const go=(n,d)=>{if(++b>4000)throw hard();switch(n.t){case'T':return n.v;case'C':{const a=n.a.charCodeAt(0);return String.fromCharCode(a+rnd(n.b.charCodeAt(0)-a+1))}
+  case'N':{const r=g.rules[n.v];if(!r)throw unknown(n.v);if(d>14)throw hard();return go(r,d+1)}case'S':return n.xs.map(x=>go(x,d)).join('');case'A':return go(pick(n.xs),d);case'O':return rnd(2)?go(n.x,d):'';case'R':{let k=pick([0,0,1,1,2,3]),s='';while(k--)s+=go(n.x,d);return s}}};return go(g.rules[g.start],0)}
+/* сравнение двух правил: ищем строку, которую принимает только одно */
+function equiv(mine,target){for(let i=0;i<400;i++){const a=gen(target);if(!check(mine,a).ok)return{ok:false,k:'miss',s:a};const b=gen(mine);if(!check(target,b).ok)return{ok:false,k:'extra',s:b}}return{ok:true}}
+const empt=()=>t('пустую строку','șirul vid');
+const say=r=>r.k=='miss'?t(`По правилу «${r.s}» верно, а ваш вариант это не принимает.`,`Conform regulii, „${r.s}” este corect, dar varianta dumneavoastră nu îl acceptă.`).replace('«»',empt()).replace('„”',empt()):t(`Ваш вариант разрешает «${r.s}», а по правилу так нельзя.`,`Varianta dumneavoastră permite „${r.s}”, dar regula nu.`).replace('«»',empt()).replace('„”',empt());
+const fmt=src=>src.split('\n').filter(x=>x.trim()).map(l=>{const i=l.indexOf('::='),h=i<0?'':`<span class="nt">${esc(l.slice(0,i).trim())}</span> <span class="mt">::=</span> `;return h+tokenize(i<0?l:l.slice(i+3)).map(k=>k.k=='N'?`<span class="nt">&lt;${esc(k.v)}&gt;</span>`:k.k=='T'?`<span class="tm">${esc(k.v)}</span>`:`<span class="mt">${k.k}</span>`).join(' ')}).join('<br>');
+/* рисование */
+const R=10,GAP=18,tri=(x,y,d)=>`<path class="ah" d="M${x-5*d} ${y-5}L${x+5*d} ${y}L${x-5*d} ${y+5}z"/>`,ln=(a,y,b,ar)=>`<path class="trk" d="M${a} ${y}H${b}"/>`+(ar&&b-a>12?tri(b-6,y,1):'');
+function lay(n,sel){switch(n.t){
+ case'T':case'C':case'N':{const l=n.t=='T'?n.v:n.t=='C'?n.a+'…'+n.b:n.v,w=Math.max(38,Math.round(l.length*8.6+24));return{w,up:17,dn:17,d:(x,y)=>`<g class="bx ${n.t=='N'?'N':'T'}${sel?.has(n.id)?' sel':''}" data-id="${n.id}"><rect x="${x}" y="${y-15}" width="${w}" height="30" rx="${n.t=='N'?4:15}"/><text x="${x+w/2}" y="${y+5}">${esc(l)}</text></g>`}}
+ case'S':{const it=n.xs.map(x=>lay(x,sel));return{w:it.reduce((a,b)=>a+b.w,0)+GAP*(it.length-1),up:Math.max(...it.map(i=>i.up)),dn:Math.max(...it.map(i=>i.dn)),d:(x,y)=>it.map((i,k)=>{let s=i.d(x,y);x+=i.w;if(k<it.length-1){s+=ln(x,y,x+GAP,1);x+=GAP}return s}).join('')}}
+ case'A':{const it=n.xs.map(x=>lay(x,sel)),W=Math.max(...it.map(i=>i.w)),o=[0];for(let k=1;k<it.length;k++)o.push(o[k-1]+it[k-1].dn+14+it[k].up);return{w:W+4*R,up:it[0].up,dn:o.at(-1)+it.at(-1).dn,d:(x,y)=>it.map((i,k)=>{const Y=y+o[k],b=x+2*R,e=b+W;return(k?`<path class="trk" d="M${x} ${y}q${R} 0 ${R} ${R}V${Y-R}q0 ${R} ${R} ${R}M${e} ${Y}q${R} 0 ${R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`:ln(x,y,b)+ln(e,y,e+2*R))+i.d(b,Y)+ln(b+i.w,Y,e)}).join('')}}
+ default:{const i=lay(n.x,sel),h=i.up+12,q=i.dn+12;return{w:i.w+4*R,up:h+3,dn:n.t=='R'?q+4:i.dn,d:(x,y)=>{const b=x+2*R,e=b+i.w;return ln(x,y,b)+i.d(b,y)+ln(e,y,e+2*R)+`<path class="trk" d="M${x} ${y}q${R} 0 ${R} ${-R}V${y-h+R}q0 ${-R} ${R} ${-R}H${e}q${R} 0 ${R} ${R}V${y-R}q0 ${R} ${R} ${R}"/>`+tri((b+e)/2,y-h,1)+(n.t=='R'?`<path class="trk" d="M${e} ${y}q${R} 0 ${R} ${R}V${y+q-R}q0 ${R} ${-R} ${R}H${b}q${-R} 0 ${-R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`+tri((b+e)/2,y+q,-1):'')}}}}}
+function draw(el,tree,sel){const L=tree?lay(tree,sel):{w:120,up:17,dn:17,d:(x,y)=>ln(x,y,x+120)},W=L.w+84,H=L.up+L.dn+24,y=L.up+12;el.innerHTML=`<svg class="rr" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Синтаксическая диаграмма','Diagramă sintactică')}"><path class="trk" d="M12 ${y-10}v20M${W-17} ${y-10}v20M${W-12} ${y-10}v20"/>${ln(12,y,42,1)}${L.d(42,y)}${ln(42+L.w,y,W-17,1)}</svg>`}
+const LESSON='../index.html#urok-bnf';
+function setLang(l){if(l!='ru'&&l!='ro')return;const was=lang;lang=l;document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.ariaPressed=b.lang==l);document.querySelectorAll('[data-ru]').forEach(e=>e.innerHTML=e.dataset[l]);render(was)}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b){try{pageStore.setItem('inf10-lang',b.lang)}catch{}setLang(b.lang)}};
+/* внутри сайта язык приходит от переключателя RU / RO */
+(async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>{if(i?.lang)setLang(i.lang)};f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
+/* уроки модуля 4 и разбор описаний const / type / var */
+const LS={dan:['dan','Концепция данных','Conceptul de date'],sov:['sov','Идентичные, совместимые и перечисляемые типы','Tipuri identice, compatibile și enumerare'],por:['por','Порядковые и интервальные типы','Tipuri ordinale și subdomeniu'],kon:['kon','Константы, типы, переменные','Constante, tipuri, variabile']};
+const ll=k=>`<a href="../index.html#urok-${LS[k][0]}">${t('«'+LS[k][1]+'»','„'+LS[k][2]+'”')}</a>`;
+const PKW='program var const type begin end if then else for to downto do while repeat until case of and or not div mod procedure function array record label in goto with nil set packed file'.split(' ');
+const PST={integer:{k:'int'},real:{k:'real'},char:{k:'char'},boolean:{k:'bool'},string:{k:'str'}};
+const pv=(ty,v)=>{const b=ty.b||ty;return b.k=='enum'?b.v[v]:b.k=='char'?`'${String.fromCharCode(v)}'`:b.k=='bool'?String(!!v):b.k=='str'?`'${v}'`:String(v)};
+const tn=ty=>ty.n||(ty.k=='enum'?`(${ty.v.join(', ')})`:ty.k=='rng'?pv(ty.b,ty.lo)+'..'+pv(ty.b,ty.hi):{int:'integer',real:'real',char:'char',bool:'boolean',str:'string'}[ty.k]);
+function decl(src){const D=[],sc={},fail=m=>{throw new Error(m)};let line=1;
+ for(const k in PST)sc[k]={c:'type',ty:PST[k]};sc.true={c:'const',ty:PST.boolean,v:1};sc.false={c:'const',ty:PST.boolean,v:0};
+ const T=[];let p=0;
+ const cyr=t('В имени есть русская буква: проверьте раскладку клавиатуры.','În nume este o literă care nu face parte din alfabetul limbajului.');
+ try{let i=0;while(i<src.length){const r=src.slice(i);let m;if(r[0]=='\n'){line++;i++;continue}if(m=r.match(/^[^\S\n]+|^\{[^}]*\}|^\/\/.*/)){line+=m[0].split('\n').length-1;i+=m[0].length;continue}
+   if(m=r.match(/^'((?:[^'\n]|'')*)'/)){T.push({k:'s',v:m[1].replaceAll("''","'"),l:line});i+=m[0].length;continue}
+   if(r[0]=="'")fail(t('Строка не закрыта апострофом.','Șirul nu este închis cu apostrof.'));
+   if(m=r.match(/^\d+(\.\d+)?([eE][+-]?\d+)?/)){i+=m[0].length;if(/^[\p{L}_]/u.test(src.slice(i)))fail(t('Имя не может начинаться с цифры.','Numele nu poate începe cu o cifră.'));T.push({k:'n',v:+m[0],re:/[.eE]/.test(m[0]),l:line});continue}
+   if(m=r.match(/^[\p{L}_][\p{L}\d_]*/u)){if(/[^A-Za-z0-9_]/.test(m[0]))fail(cyr);T.push({k:'i',v:m[0],w:m[0].toLowerCase(),l:line});i+=m[0].length;continue}
+   if(m=r.match(/^(:=|\.\.|[=;:,()+\-])/)){T.push({k:m[0],v:m[0],l:line});i+=m[0].length;continue}
+   if('"«“„'.includes(r[0]))fail(t('Строки пишут в апострофах, а не в кавычках.','Șirurile se scriu între apostrofuri, nu între ghilimele.'));
+   fail(t('Здесь недопустимый символ ','Caracter nepermis: ')+[...r][0])}
+  T.push({k:'end',v:t('конец текста','sfârșitul textului'),l:line});
+  const nx=()=>{const x=T[p++];line=x.l;return x},pk=()=>T[p],need=(k,h)=>{const x=pk();if(x.k!=k){line=k==';'&&p?T[p-1].l:x.l;fail(h||t(`Ожидается «${k}», а стоит «${x.v}».`,`Se așteaptă „${k}”, dar este „${x.v}”.`))}nx()};
+  const name=()=>{const x=nx();if(x.k!='i')fail(t(`Ожидается имя, а стоит «${x.v}».`,`Se așteaptă un nume, dar este „${x.v}”.`));if(PKW.includes(x.w))fail(t(`«${x.v}» — ключевое слово, его нельзя взять как имя.`,`„${x.v}” este cuvânt-cheie și nu poate fi folosit ca nume.`));if(sc[x.w])fail(t(`Имя ${x.v} уже занято.`,`Numele ${x.v} este deja folosit.`));return x};
+  const con=()=>{let g=0,x=nx();if(x.k=='+'||x.k=='-'){g=x.k;x=nx();if(x.k!='n')fail(t('После знака нужно число.','După semn este nevoie de un număr.'))}
+   if(x.k=='n')return{ty:x.re?PST.real:PST.integer,v:g=='-'?-x.v:x.v};if(x.k=='s')return x.v.length==1?{ty:PST.char,v:x.v.charCodeAt(0)}:{ty:PST.string,v:x.v};
+   if(x.k=='i'){const e=sc[x.w];if(e?.c=='const')return{ty:e.ty,v:e.v};fail(e?t(`${x.v} — не константа.`,`${x.v} nu este o constantă.`):t(`Имя ${x.v} нигде не описано.`,`Numele ${x.v} nu este descris nicăieri.`))}
+   fail(t(`Ожидается значение, а стоит «${x.v}».`,`Se așteaptă o valoare, dar este „${x.v}”.`))};
+  const type=()=>{const x=pk();if(x.k=='('){nx();const v=[],ty={k:'enum',v};for(;;){const n=name();sc[n.w]={c:'const',ty,v:v.length};v.push(n.v);if(pk().k==','){nx();continue}break}need(')');return ty}
+   if(x.k=='i'&&sc[x.w]?.c=='type'){nx();return sc[x.w].ty}
+   if(x.k=='i'&&!sc[x.w]){line=x.l;fail(t(`Тип ${x.v} нигде не описан.`,`Tipul ${x.v} nu este descris nicăieri.`))}
+   const a=con();need('..',t('Границы интервала разделяют двумя точками: 1..10.','Limitele subdomeniului se separă prin două puncte consecutive: 1..10.'));const b=con(),B=y=>y.b||y;
+   if(a.ty.k=='real'||b.ty.k=='real')fail(t('Интервал строят только из порядкового типа, а real не порядковый.','Subdomeniul se formează doar dintr-un tip ordinal, iar real nu este ordinal.'));
+   if(a.ty.k=='str'||b.ty.k=='str'||B(a.ty)!=B(b.ty))fail(t('Границы интервала должны быть одного порядкового типа.','Limitele subdomeniului trebuie să fie de același tip ordinal.'));
+   if(a.v>b.v)fail(t('Нижняя граница больше верхней.','Limita inferioară este mai mare decât cea superioară.'));return{k:'rng',b:B(a.ty),lo:a.v,hi:b.v}};
+  const end=()=>need(';',pk().k==','&&T[p-1].k=='n'?t('Дробную часть отделяют точкой, а не запятой.','Partea fracționară se separă prin punct, nu prin virgulă.'):t('В конце описания нужна точка с запятой.','La sfârșitul descrierii trebuie punct și virgulă.'));
+  while(pk().k!='end'){const h=nx();if(!['const','type','var'].includes(h.w))fail(t(`Раздел начинается словом const, type или var, а стоит «${h.v}».`,`Secțiunea începe cu const, type sau var, dar este „${h.v}”.`));
+   do{const ns=[name()];if(h.w=='var'){while(pk().k==','){nx();ns.push(name())}need(':',t('В разделе var после имени ставят двоеточие.','În secțiunea var după nume se pun două puncte.'));const ty=type();end();for(const n of ns){if(sc[n.w])fail(t(`Имя ${n.v} повторяется.`,`Numele ${n.v} se repetă.`));sc[n.w]={c:'var',ty};D.push({c:'var',n:n.v,ty})}}
+    else{need('=',t(`В разделе ${h.w} после имени ставят знак =.`,`În secțiunea ${h.w} după nume se pune semnul =.`));const n=ns[0];if(h.w=='const'){const c=con();end();sc[n.w]={c:'const',...c};D.push({c:'const',n:n.v,...c})}else{const ty=type();end();ty.n??=PST[n.w]?undefined:Object.values(PST).includes(ty)?undefined:n.v;sc[n.w]={c:'type',ty};D.push({c:'type',n:n.v,ty})}}
+   }while(pk().k=='i'&&!['const','type','var','begin'].includes(pk().w));if(pk().w=='begin')break}
+  return{D}}catch(e){return{D,err:t('Строка ','Rândul ')+line+'. '+e.message}}}
+/* реакции и рефлексия: хранятся только на устройстве ученика */
+const RXF=[['Легко','Ușor','M10 19q6 6 12 0',0],['Интересно','Interesant','M9 18q7 11 14 0z',1],['Пришлось подумать','A trebuit să mă gândesc','M11 21h10',0],['Нужна помощь','Am nevoie de ajutor','M10 23q6-6 12 0',0]];
+const rxFace=i=>`<svg class="face" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle class="e" cx="11" cy="13" r="2"/><circle class="e" cx="21" cy="13" r="2"/><path class="m${RXF[i][3]}" d="${RXF[i][2]}"/></svg>`;
+const rxE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rxLoad=k=>{try{return JSON.parse(pageStore.getItem('rx-'+k))||{}}catch{return{}}};
+function mkRx(key,o={}){let S=rxLoad(key);S.r??={};S.c??={};S.q??='';
+ const save=()=>{try{pageStore.setItem('rx-'+key,JSON.stringify(S))}catch{}o.change?.(S)};
+ const rep=i=>[t('Отлично! Объясните это соседу по парте: так запоминается лучше.','Excelent! Explicați-i colegului de bancă: așa se reține mai bine.'),t('Здорово! Придумайте похожее задание для класса.','Minunat! Inventați o sarcină asemănătoare pentru clasă.'),t('Это хороший знак: когда думаешь, учишься. Повторите трудное место ещё раз.','Este un semn bun: când gândim, învățăm. Repetați încă o dată partea dificilă.'),t('Спасибо за честность. Вернитесь к примерам выше или спросите учителя.','Mulțumim pentru sinceritate. Reveniți la exemplele de mai sus sau întrebați profesorul.')][i];
+ const L=()=>[t('Уверенно','Sigur'),t('С подсказкой','Cu ajutor'),t('Пока нет','Încă nu')];
+ const bar=(id,q)=>`<div class="rx" data-r="${id}"><p>${q||t('Как прошло задание?','Cum a mers sarcina?')}</p><div class="fc">${RXF.map((f,i)=>`<button type="button" data-f="${i}" aria-pressed="${S.r[id]===i}">${rxFace(i)}${t(f[0],f[1])}</button>`).join('')}</div><p class="say" aria-live="polite">${id in S.r?rep(S.r[id]):''}</p></div>`;
+ const panel=()=>`<div class="rp"><p>${t('Отметьте честно: это не оценка.','Răspundeți sincer: nu este o notă.')}</p>${o.can().map((c,i)=>`<div class="cn"><span>${c}</span><span class="sg" data-c="${i}">${L().map((l,j)=>`<button type="button" data-l="${j}" aria-pressed="${S.c[i]===j}">${l}</button>`).join('')}</span></div>`).join('')}<p style="margin:14px 0 6px"><label for="rq-${key}">${t('Самым полезным было… Остался вопрос…','Cel mai util a fost… Mi-a rămas o întrebare…')}</label></p><textarea class="rt" id="rq-${key}" rows="2" maxlength="400" data-q="1">${rxE(S.q)}</textarea><button type="button" class="rb" data-sum="1">${t('Собрать итог для учителя','Pregătește rezumatul pentru profesor')}</button><div class="ro" aria-live="polite"></div></div>`;
+ const text=()=>{const n=o.names(),a=[o.title()];if(o.extra?.())a.push(o.extra());for(const k in n)if(k in S.r)a.push(n[k]+': '+t(...RXF[S.r[k]]));o.can().forEach((c,i)=>{if(i in S.c)a.push(c+': '+L()[S.c[i]].toLowerCase())});if(S.q.trim())a.push(t('Мой комментарий: ','Comentariul meu: ')+S.q.trim());return a.join('\n')};
+ const on=root=>{root.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.rx'),c=b.closest('.sg');
+  if(r&&b.dataset.f){S.r[r.dataset.r]=+b.dataset.f;r.querySelectorAll('button').forEach(x=>x.ariaPressed=x==b);const s=r.querySelector('.say');s.textContent=rep(+b.dataset.f);s.classList.remove('on');void s.offsetWidth;s.classList.add('on');save()}
+  else if(c){S.c[c.dataset.c]=+b.dataset.l;c.querySelectorAll('button').forEach(x=>x.ariaPressed=x==b);save()}
+  else if(b.dataset.sum){const d=b.parentNode.querySelector('.ro');d.innerHTML=`<p style="margin:14px 0 6px">${t('Скопируйте и отправьте учителю. Имя допишите сами, если учитель попросит.','Copiați și trimiteți profesorului. Adăugați numele doar dacă vă cere profesorul.')}</p><textarea class="rt" readonly rows="7" aria-label="${t('Итог','Rezumat')}"></textarea><button type="button" class="rb" data-copy="1">${t('Скопировать','Copiază')}</button>`;d.querySelector('textarea').value=text()}
+  else if(b.dataset.copy){const x=b.previousElementSibling;x.select();let ok=false;try{await navigator.clipboard.writeText(x.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}b.textContent=ok?t('Скопировано','Copiat'):t('Текст выделен: нажмите Ctrl+C','Textul este selectat: apăsați Ctrl+C')}});
+  root.addEventListener('input',e=>{if(e.target.dataset?.q){S.q=e.target.value;save()}})};
+ return{bar,panel,on,get S(){return S}}}
+
+const slow=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=[6,5,6,5];let cur=0,S=[0,0,0,0],Tk=[],ok=0,last=[];try{const x=JSON.parse(pageStore.getItem('m4-tr'));if(Array.isArray(x)&&x.length==4)S=x}catch{}
+const PN=()=>[t('Пост 1. Пропуск','Punctul 1. Trecerea'),t('Пост 2. Багаж типа','Punctul 2. Bagajul tipului'),t('Пост 3. Лента значений','Punctul 3. Banda valorilor'),t('Пост 4. Маршрут','Punctul 4. Traseul')];
+const rx=mkRx('tam',{title:()=>t('Тренажёр «Таможня типов»','Antrenamentul „Vama tipurilor”'),names:()=>Object.fromEntries(PN().map((x,i)=>['p'+i,x])),can:()=>[t('Отличаю идентичные типы от совместимых','Deosebesc tipurile identice de cele compatibile'),t('Называю значения и операции типа','Numesc valorile și operațiile unui tip'),t('Нахожу ord, pred и succ','Găsesc ord, pred și succ'),t('Читаю диаграммы const, type и var','Citesc diagramele const, type și var')],extra:()=>PN().map((x,i)=>`${x}: ${Math.min(S[i],G[i])} ${t('из','din')} ${G[i]}`).join('\n')});
+/* пост 1: можно ли a := b. I идентичны, C совместимы, N нельзя */
+const DEN=()=>t('(pn, vt, sr, cht, pt, sb, vs)','(lu, ma, mi, jo, vi, sa, du)'),SEZ=()=>t('(zima, vesna, leto, osen)','(iarna, primavara, vara, toamna)');
+const V=(a,b,ty)=>(ty?'type '+ty.join('\n     ')+'\n':'')+`var a: ${a};\n    b: ${b};`;
+const P1=[
+ [()=>V('TNota','TNota',['TNota = 1..10;']),'I',()=>t('У обеих переменных одно и то же имя типа.','Ambele variabile au același nume de tip.')],
+ [()=>V('TNota','TBall',['TNota = 1..10;','TBall = TNota;']),'I',()=>t('TBall — второе имя типа TNota, новый тип не создан.','TBall este al doilea nume al tipului TNota, nu se creează un tip nou.')],
+ [()=>'var a, b: 1..31;','I',()=>t('Переменные описаны в одном списке, поэтому тип у них один.','Variabilele sunt descrise într-o singură listă, deci au același tip.')],
+ [()=>V('TVarsta','integer',['TVarsta = integer;']).replaceAll('TVarsta',t('TVozrast','TVarsta')),'I',()=>t('Это integer под другим именем.','Este integer sub alt nume.')],
+ [()=>V('TDen','TDay',['TDen = '+DEN()+';','TDay = TDen;']).replaceAll('TDen',t('TDen','TZi')),'I',()=>t('TDay объявлен через имя TDen, это один и тот же тип.','TDay este declarat prin numele TZi, este același tip.')],
+ [()=>V('1..10','1..10'),'C',()=>t('Записи похожи, но это два отдельных анонимных типа. Базовый тип общий, поэтому присвоить можно.','Scrierile seamănă, dar sunt două tipuri anonime separate. Tipul de bază este comun, deci atribuirea este posibilă.')],
+ [()=>V('TKurs','integer',['TKurs = 1..12;']).replaceAll('TKurs',t('TKlass','TClasa')),'C',()=>t('Интервал и его базовый тип совместимы. Если b выйдет за 1..12, ошибка возникнет при выполнении.','Subdomeniul și tipul său de bază sunt compatibile. Dacă b iese din 1..12, eroarea apare la execuție.')],
+ [()=>V('real','integer'),'C',()=>t('Целое значение автоматически становится вещественным.','Valoarea întreagă devine automat reală.')],
+ [()=>V('TRab','TDen',['TDen = '+DEN()+';','TRab = '+t('pn..pt','lu..vi')+';']).replaceAll('TDen',t('TDen','TZi')).replaceAll('TRab',t('TRab','TLucru')),'C',()=>t('Интервал взят из перечисления TDen: базовый тип общий.','Subdomeniul este luat din enumerarea TZi: tipul de bază este comun.')],
+ [()=>V('char',"'A'..'Z'"),'C',()=>t('Интервал символов совместим со своим базовым типом char.','Subdomeniul de caractere este compatibil cu tipul de bază char.')],
+ [()=>V('0..100','1..10'),'C',()=>t('Это разные интервалы одного базового типа integer.','Sunt subdomenii diferite ale aceluiași tip de bază integer.')],
+ [()=>V('integer','real'),'N',()=>t('Дробная часть не поместится. Нужно round(b) или trunc(b).','Partea fracționară nu încape. Este nevoie de round(b) sau trunc(b).')],
+ [()=>V('TDen','integer',['TDen = '+DEN()+';']).replaceAll('TDen',t('TDen','TZi')),'N',()=>t('Число несовместимо с перечисляемым типом.','Numărul nu este compatibil cu tipul enumerare.')],
+ [()=>V('integer','TSezon',['TSezon = '+SEZ()+';']).replaceAll('TSezon',t('TSezon','TAnotimp')),'N',()=>t('Значение перечисления не число. Номер даёт ord(b).','Valoarea enumerării nu este un număr. Numărul de ordine îl dă ord(b).')],
+ [()=>V('char','integer'),'N',()=>t('Код символа не символ. Нужно chr(b).','Codul caracterului nu este caracter. Este nevoie de chr(b).')],
+ [()=>V('boolean','integer'),'N',()=>t('У boolean только два значения: false и true.','Tipul boolean are doar două valori: false și true.')],
+ [()=>V('TDen','TSezon',['TDen = '+DEN()+';','TSezon = '+SEZ()+';']).replaceAll('TDen',t('TDen','TZi')).replaceAll('TSezon',t('TSezon','TAnotimp')),'N',()=>t('Это два разных перечисления, общего базового типа нет.','Sunt două enumerări diferite, fără tip de bază comun.')],
+ [()=>V('1..5','real'),'N',()=>t('Интервал построен на integer, а real в integer не помещается.','Subdomeniul are la bază integer, iar real nu încape în integer.')]];
+/* пост 2: значения и операции */
+const RS={dr:()=>t('это вещественное число','este un număr real'),sy:()=>t('в апострофах записан символ или строка','între apostrofuri este un caracter sau un șir'),nu:()=>t('это число','este un număr'),st:()=>t('здесь больше одного символа','aici este mai mult de un caracter'),id:()=>t('без апострофов это имя','fără apostrofuri este un nume'),bo:()=>t('это логическое значение','este o valoare logică'),ou:()=>t('значение вне границ','valoarea este în afara limitelor'),
+ oi:()=>t('операция определена только для целых','operația este definită doar pentru întregi'),or:()=>t('тип не порядковый, у значения нет номера и соседей','tipul nu este ordinal, valoarea nu are număr de ordine și vecini'),oa:()=>t('арифметики для этого типа нет','pentru acest tip nu există aritmetică'),oc:()=>t('сравнивать можно только совместимые значения','se pot compara doar valori compatibile'),ob:()=>t('логические операции работают только с boolean','operațiile logice lucrează doar cu boolean')};
+const P2=[
+ ['v','integer',['25','-7','0','1200'],[['3.14','dr'],["'5'",'sy'],['5.0','dr'],['2E3','dr'],['true','bo']]],
+ ['v','real',['2.5','1.5E3','-0.1','7.0'],[["'2.5'",'sy'],['true','bo'],["'E'",'sy'],['false','bo']]],
+ ['v','char',["'A'","'7'","' '","'+'"],[["'ab'",'st'],['65','nu'],['A','id'],['true','bo']]],
+ ['v','boolean',['true','false'],[['1','nu'],["'true'",'sy'],['0','nu'],['0.5','dr']]],
+ ['v','1..10',['1','10','7'],[['0','ou'],['11','ou'],['2.5','dr'],["'3'",'sy']]],
+ ['v',"'a'..'f'",["'a'","'f'","'c'"],[["'g'",'ou'],["'A'",'ou'],['a','id'],['1','nu']]],
+ ['v',()=>t('sr..sb','mi..sa'),()=>[t('sr','mi'),t('pt','vi'),t('sb','sa')],()=>[[t('pn','lu'),'ou'],[t('vs','du'),'ou'],[t("'sr'","'mi'"),'sy'],['3','nu']],1],
+ ['o','integer',['x div 2','x mod 10','x + 1','odd(x)','x / 4'],[["x = '5'",'oc'],['x or true','ob'],['x < false','oc']]],
+ ['o','real',['x / 2','x * 3','trunc(x)','x > 0.5'],[['x mod 2','oi'],['succ(x)','or'],['x div 2','oi'],['ord(x)','or']]],
+ ['o','char',['ord(x)','succ(x)',"x < 'z'",'pred(x)'],[['x * 2','oa'],['x div 2','oa'],['x > 5','oc'],['x and true','ob']]],
+ ['o','boolean',['not x','x and true','ord(x)','x = false'],[['x + 1','oa'],['x / 2','oa'],['sqrt(x)','oa'],['x = 1','oc']]],
+ ['o',DEN,()=>['succ(x)','ord(x)',t('x < pt','x < vi'),t('x = vs','x = du')],()=>[['x + 1','oa'],['x div 2','oa'],[t("x = 'pn'","x = 'lu'"),'oc'],['x > 3','oc']]]];
+const f=v=>typeof v=='function'?v():v;
+/* пост 3 */
+const TP=[()=>[t('TDen','TZi'),DEN().slice(1,-1).split(', '),1],()=>[t('TSezon','TAnotimp'),SEZ().slice(1,-1).split(', '),1],()=>[t('TEtap','TEtapa'),t('start, trassa, gorka, most, finish','start, traseu, deal, pod, finis').split(', '),1],()=>['3..9',[3,4,5,6,7,8,9].map(String),0],()=>['-2..4',[-2,-1,0,1,2,3,4].map(String),0],()=>["'c'..'i'",[...'cdefghi'].map(c=>`'${c}'`),0]];
+/* пост 4: диаграммы с возвратом «один или больше раз», как в уроке 12 */
+const lay0=lay;lay=function(n,sel){if(n.t!='P')return lay0(n,sel);const i=lay(n.x,sel),s=n.s&&lay(n.s,sel),q=i.dn+12+(s?s.up:0);return{w:Math.max(i.w,(s?s.w+30:0))+4*R,up:i.up,dn:q+(s?s.dn:4),d:(x,y)=>{const W=Math.max(i.w,s?s.w+30:0),b=x+2*R,e=b+W,m=(b+e)/2;return ln(x,y,b)+i.d(b,y)+ln(b+i.w,y,e+2*R)+`<path class="trk" d="M${e} ${y}q${R} 0 ${R} ${R}V${y+q-R}q0 ${R} ${-R} ${R}H${s?m+s.w/2:b}${s?`M${m-s.w/2} ${y+q}H${b}`:''}q${-R} 0 ${-R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`+(s?s.d(m-s.w/2,y+q)+tri(b+4,y+q,-1):tri(m,y+q,-1))}}};
+const n_=(k,v)=>({t:k,v,id:++NID}),s_=(...xs)=>({t:'S',xs,id:++NID}),p_=(x,s)=>({t:'P',x,s,id:++NID});
+const IM=()=>t('Имя','Nume'),KO=()=>t('Константа','Constantă'),TI=()=>t('Тип','Tip');
+const D4=[()=>s_(n_('T','const'),p_(s_(n_('N',IM()),n_('T','='),n_('N',KO()),n_('T',';')))),()=>s_(n_('T','type'),p_(s_(n_('N',IM()),n_('T','='),n_('N',TI()),n_('T',';')))),()=>s_(n_('T','var'),p_(s_(p_(n_('N',IM()),n_('T',',')),n_('T',':'),n_('N',TI()),n_('T',';')))),()=>s_(n_('T','('),p_(n_('N',IM()),n_('T',',')),n_('T',')')),()=>s_(n_('N',KO()),n_('T','..'),n_('N',KO()))];
+const P4=[[2,()=>t('Описание переменной','Descrierea unei variabile'),()=>['var','I:x',':','T:real',';']],[0,()=>t('Две константы','Două constante'),()=>['const','I:Max','=','K:30',';',t('I:Selo','I:Sat'),'=',"K:'Congaz'",';']],[3,()=>t('Перечисляемый тип','Tip enumerare'),()=>['(',...t('I:zima , I:vesna , I:leto , I:osen','I:iarna , I:primavara , I:vara , I:toamna').split(' '),')']],[1,()=>t('Интервальный и переименованный типы','Tip subdomeniu și tip redenumit'),()=>['type','I:TNota','=','T:1..10',';','I:TBall','=','T:TNota',';']],[2,()=>t('Несколько переменных','Mai multe variabile'),()=>['var','I:a',',','I:b',':','T:integer',';',t('I:bukva','I:litera'),':','T:char',';']],[4,()=>t('Интервал символов','Subdomeniu de caractere'),()=>["K:'a'",'..',"K:'f'"]]];
+const fst=n=>n.t=='S'?fst(n.xs[0]):n.t=='P'?fst(n.x):n,lst=n=>n.t=='S'?lst(n.xs.at(-1)):n.t=='P'?lst(n.x):n;
+const fol=(n,m=new Map())=>{const ad=(a,b)=>{a=lst(a).id;m.set(a,[...(m.get(a)||[]),fst(b).id])};if(n.t=='S'){n.xs.forEach((x,i)=>{fol(x,m);if(i)ad(n.xs[i-1],x)})}if(n.t=='P'){fol(n.x,m);if(n.s){ad(n.x,n.s);ad(n.s,n.x)}else ad(n.x,n.x)}return m};
+const nd=(n,id)=>n.id==id?n:[...(n.xs||[]),n.x,n.s].filter(Boolean).reduce((a,c)=>a||nd(c,id),null);
+const lab=k=>/^[IKT]:/.test(k)?{I:IM(),K:KO(),T:TI()}[k[0]]:k,txt=k=>k.replace(/^[IKT]:/,'');
+/* общее */
+const keep=()=>{try{pageStore.setItem('m4-tr',JSON.stringify(S))}catch{}};
+const mix=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const say_=(s,c='')=>{const m=$('#ms');m.textContent=s;m.className='msg '+c};
+function draw3(){const T=TP.length,i=rnd(T),x=TP[i](),n=x[1].length,k=pick(x[2]?['ord','succ','pred','cnt','ord','succ','end']:['succ','pred','cnt','ord','max']);if(!x[2]&&k=='ord'&&i==5)return draw3();return{i,k,j:k=='succ'?rnd(n-1):k=='pred'?1+rnd(n-1):k=='end'?n-1:rnd(n)}}
+function fresh(p){ok=0;let a;if(p==0){const kind=pick(['I','C','N']);do a=rnd(P1.length);while(P1[a][1]!=kind||last[0]==a);last[0]=a;Tk[0]={a}}
+ else if(p==1){do a=rnd(P2.length);while(last[1]==a||(last[1]!=null&&P2[a][0]==P2[last[1]][0]));last[1]=a;Tk[1]={a,sh:mix([...Array(20).keys()]),on:new Set}}
+ else if(p==2){let q;do q=draw3();while(JSON.stringify(q)==last[2]);last[2]=JSON.stringify(q);Tk[2]=q}
+ else Tk[3]={a:S[3]<P4.length?S[3]:rnd(P4.length),at:null,k:0}}
+function win(s){if(ok)return;ok=1;S[cur]++;keep();posts();say_(s,'ok');$('#nx').hidden=false;if(S[cur]>=G[cur]&&!$('#rb').innerHTML)$('#rb').innerHTML=rx.bar('p'+cur,t('Пост пройден! Как это было?','Punctul este trecut! Cum a fost?'))}
+function posts(){$('#po').innerHTML=PN().map((x,i)=>`<button type="button" data-p="${i}" ${i==cur?'aria-current="true"':''}><span>${x}</span><span class="pt" role="img" aria-label="${Math.min(S[i],G[i])} ${t('из','din')} ${G[i]}">${Array.from({length:G[i]},(_,k)=>`<i class="${k<S[i]?'d':''}"></i>`).join('')}</span></button>`).join('')}
+const H=()=>[[t('Пропустит ли таможня a := b ?','Trece prin vamă a := b ?'),t('Прочитайте описания. Груз из b едет в ячейку a.','Citiți descrierile. Încărcătura din b merge în celula a.')+' '+t('Правила: урок','Reguli: lecția')+' '+ll('sov')+'.'],[t('Что входит в багаж?','Ce intră în bagaj?'),t('Тип задаёт множество значений и допустимые операции. Правила: урок','Tipul stabilește mulțimea valorilor și operațiile admise. Reguli: lecția')+' '+ll('dan')+'.'],[t('Найдите место на ленте','Găsiți locul pe bandă'),t('Значения порядкового типа стоят в ряд. Правила: урок','Valorile unui tip ordinal stau în șir. Reguli: lecția')+' '+ll('por')+'.'],[t('Проведите описание по диаграмме','Conduceți descrierea prin diagramă'),t('Нажимайте на станции в том порядке, в котором идут части записи. Правила: урок','Apăsați stațiile în ordinea în care urmează părțile scrierii. Reguli: lecția')+' '+ll('kon')+'.']];
+function show(){posts();const h=H()[cur],q=Tk[cur];let b='';
+ if(cur==0){const s=P1[q.a][0]();b=`<pre>${esc(s)}</pre><div class="gate" id="gt" aria-hidden="true"><div class="cell"><span>a</span></div><div class="bar"><i></i></div><div class="cell"><span>b</span></div><span class="bx1">?</span></div><div class="row" id="an">${[['I',t('Да, типы идентичны','Da, tipurile sunt identice')],['C',t('Да, типы только совместимы','Da, tipurile sunt doar compatibile')],['N',t('Нет, нельзя','Nu, nu se poate')]].map(([k,l])=>`<button type="button" class="btn g" data-k="${k}">${l}</button>`).join('')}</div>`}
+ if(cur==1){const x=P2[q.a],all=[...f(x[2]).map(v=>[v]),...f(x[3])],o=q.sh.filter(i=>i<all.length);b=`<p>${x[0]=='v'?t('Отметьте все значения, которые принадлежат типу','Marcați toate valorile care aparțin tipului')+(x[4]?t(' (дни идут по порядку: ',' (zilele merg în ordine: ')+DEN().slice(1,-1)+')':''):t('Отметьте все допустимые выражения, если переменная x имеет тип','Marcați toate expresiile admise, dacă variabila x are tipul')}</p><p class="big">${esc(f(x[1]))}</p><div class="vs" id="vs">${o.map((i,n)=>`<button type="button" style="--i:${n}" data-i="${i}" aria-pressed="${q.on.has(i)}">${esc(all[i][0])}</button>`).join('')}</div><button type="button" class="btn" id="ck">${t('Проверить','Verifică')}</button>`}
+ if(cur==2){const x=TP[q.i](),v=x[1][q.j],c={ord:`ord(${v}) = ?`,succ:`succ(${v}) = ?`,end:`succ(${v}) = ?`,pred:`pred(${v}) = ?`,cnt:t('Сколько значений в типе?','Câte valori are tipul?'),max:t('Какое значение наибольшее?','Care este valoarea cea mai mare?')}[q.k],num=q.k=='ord'||q.k=='cnt',n=x[1].length;
+  b=`<pre>${esc(x[2]?`type ${x[0]} = (${x[1].join(', ')});`:t('type TInterval = ','type TSubdomeniu = ')+x[0]+';')}</pre><p class="big">${esc(c)}</p><div class="tp" id="tp">${x[1].map((v,i)=>`<button type="button" data-i="${i}" class="${i==q.j&&!'cnt max'.includes(q.k)?'c':''}">${esc(v)}</button>`).join('')}</div>`;
+  const a=q.k=='ord'?(x[2]?q.j:+v):n;q.r=num?a:null;if(num){q.o??=mix([...new Set([a,a+1,a-1,x[2]&&q.k=='ord'?a+2:q.k=='ord'?q.j:a+2])]);b+=`<div class="row" id="nm">${q.o.map(v=>`<button type="button" class="btn g" data-n="${v}">${v}</button>`).join('')}</div>`}else b+=`<p class="s">${t('Ответьте, нажав на значение в ленте.','Răspundeți apăsând pe valoarea din bandă.')}</p><div class="row" id="nm"><button type="button" class="btn g" data-n="no">${t('Такого значения нет','Nu există o asemenea valoare')}</button></div>`}
+ if(cur==3){const x=P4[q.a];q.g=D4[x[0]]();q.m=fol(q.g);q.k=0;q.at=null;b=`<p><b>${x[1]()}</b></p><div class="ln" id="ln"></div><div class="dg" id="dg"></div>`}
+ $('#c').innerHTML=`<h2>${h[0]}</h2><p class="s">${h[1]}</p>${b}<p class="msg" id="ms" aria-live="polite"></p><button type="button" class="btn" id="nx" hidden>${t('Следующее задание','Sarcina următoare')}</button><div id="rb"></div>`;ok=0;say_(t('Жду ответа.','Aștept răspunsul.'));if(cur==3)route();if(S[cur]>=G[cur])$('#rb').innerHTML=rx.bar('p'+cur)}
+function route(){const q=Tk[3],l=P4[q.a][2]();$('#ln').innerHTML=l.map((k,i)=>`<span class="${i<q.k?'p':i==q.k?'n':''}">${esc(txt(k))}</span>`).join('');draw($('#dg'),q.g,q.at?new Set([q.at]):null);const s=$('#dg .sel rect'),d=$('#dg');if(s&&d.scrollWidth>d.clientWidth)d.scrollTo({left:s.x.baseVal.value-d.clientWidth/2,behavior:slow?'auto':'smooth'})}
+$('#po').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.p;if(!Tk[cur]||ok)fresh(cur);show()};
+$('#c').addEventListener('click',e=>{const b=e.target.closest('button'),q=Tk[cur];
+ if(b?.id=='nx'){fresh(cur);show();$('#c').scrollIntoView({block:'nearest'});return}
+ if(ok)return;
+ if(cur==0&&b?.dataset.k){const x=P1[q.a],g=$('#gt');g.className='gate';void g.offsetWidth;g.classList.add(x[1]=='N'?'st':'go');$('.bx1').textContent=x[1]=='N'?'×':'b';
+  if(b.dataset.k==x[1]){b.style.cssText='background:var(--grn);color:var(--card)';win(t('Верно. ','Corect. ')+x[2]())}else{b.style.color='var(--red)';b.disabled=true;say_(x[1]=='N'?t('Таможня не пропустила груз. Подумайте, что не поместилось.','Vama nu a lăsat încărcătura să treacă. Gândiți-vă ce nu a încăput.'):b.dataset.k=='N'?t('Груз проехал: присвоить можно. Осталось решить, один это тип или два.','Încărcătura a trecut: atribuirea este posibilă. Rămâne de stabilit: este un tip sau două.'):b.dataset.k=='I'?t('Не совсем. Проверьте: имя типа одно, список общий или это отдельные описания?','Nu chiar. Verificați: același nume de tip, o singură listă sau descrieri separate?'):t('Здесь связь сильнее: это один и тот же тип.','Aici legătura este mai puternică: este același tip.'),'no')}}
+ if(cur==1&&b?.dataset.i){const i=+b.dataset.i;q.on.has(i)?q.on.delete(i):q.on.add(i);b.ariaPressed=q.on.has(i);b.classList.remove('w')}
+ if(cur==1&&b?.id=='ck'){const x=P2[q.a],g=f(x[2]),bad=f(x[3]),n=g.length,ex=[...q.on].filter(i=>i>=n),ms=g.filter((_,i)=>!q.on.has(i)).length,B=i=>$(`#vs [data-i="${i}"]`);
+  if(!q.on.size)return say_(t('Пока ничего не отмечено.','Încă nu este marcat nimic.'),'no');
+  if(ex.length){ex.forEach(i=>{B(i).classList.remove('w');void B(i).offsetWidth;B(i).classList.add('w')});return say_(`${t('Лишнее','În plus')}: ${bad[ex[0]-n][0]} — ${RS[bad[ex[0]-n][1]]()}.`,'no')}
+  if(ms)return say_(t(`Лишнего нет, но не хватает ещё: ${ms}.`,`Nu este nimic în plus, dar mai lipsesc: ${ms}.`),'no');g.forEach((_,i)=>B(i).classList.add('r'));win(t('Верно, багаж собран полностью.','Corect, bagajul este complet.'))}
+ if(cur==2&&b){const x=TP[q.i](),B=i=>$(`#tp [data-i="${i}"]`),vals=x[1],miss=s=>{b.classList.remove('w');void b.offsetWidth;b.classList.add('w');if(b.closest('#nm'))b.style.color='var(--red)';say_(s,'no')};
+  if(q.r!==null){if(!b.dataset.n)return say_(t('Здесь нужен числовой ответ под лентой.','Aici este nevoie de răspunsul numeric de sub bandă.'),'no');if(+b.dataset.n==q.r){b.style.cssText='background:var(--grn);color:var(--card)';if(q.k=='ord')B(q.j).classList.add('r');win(q.k=='cnt'?t('Верно. Границы тоже входят в тип.','Corect. Limitele fac și ele parte din tip.'):x[2]?t('Верно: нумерация перечисления начинается с нуля.','Corect: numerotarea enumerării începe de la zero.'):t('Верно: для целых чисел ord равен самому числу.','Corect: pentru numerele întregi ord este chiar numărul.'))}else miss(q.k=='cnt'?t('Посчитайте клетки ленты вместе с обеими границами.','Numărați celulele benzii împreună cu ambele limite.'):x[2]?t('Первое значение перечисления имеет номер 0.','Prima valoare a enumerării are numărul 0.'):t('Это целое число. Номер по порядку на ленте здесь ни при чём.','Este un număr întreg. Poziția pe bandă nu contează aici.'))}
+  else{const a=q.k=='succ'?q.j+1:q.k=='pred'?q.j-1:q.k=='max'?vals.length-1:'no',g=b.dataset.n||+b.dataset.i;if(g===a){if(a=='no')b.style.cssText='background:var(--grn);color:var(--card)';else B(a).classList.add('r');win(q.k=='end'?t('Верно: у последнего значения нет следующего.','Corect: ultima valoare nu are următoare.'):q.k=='max'?t('Верно: верхняя граница входит в тип.','Corect: limita superioară face parte din tip.'):`${t('Верно','Corect')}: ${q.k}(${vals[q.j]}) = ${vals[a]}.`)}else miss(q.k=='max'?t('Посмотрите на верхнюю границу.','Priviți limita superioară.'):q.k=='pred'?t('pred — предыдущее значение: шаг влево.','pred este valoarea precedentă: un pas la stânga.'):t('succ — следующее значение: шаг вправо. Есть ли там клетка?','succ este valoarea următoare: un pas la dreapta. Este acolo o celulă?'))}}
+ if(cur==3){const s=e.target.closest('.bx');if(!s)return;const l=P4[q.a][2](),id=+s.dataset.id,can=q.at?q.m.get(q.at)||[]:[fst(q.g).id],n=nd(q.g,id),w=lab(l[q.k]);if(!can.includes(id)||n.v!=w){s.classList.remove('sh');void s.getBoundingClientRect();s.classList.add('sh');return say_(!can.includes(id)?t('Из текущей станции туда нет пути. Следите за стрелками.','Din stația curentă nu există drum într-acolo. Urmăriți săgețile.'):t(`Путь есть, но следующая часть записи — «${txt(l[q.k])}».`,`Drumul există, dar următoarea parte a scrierii este „${txt(l[q.k])}”.`),'no')}
+  q.at=id;q.k++;route();if(q.k==l.length)win(t('Маршрут пройден: запись соответствует диаграмме.','Traseul este parcurs: scrierea corespunde diagramei.'));else say_(t(`Пройдено ${q.k} из ${l.length}.`,`Parcurs: ${q.k} din ${l.length}.`))}});
+function render(){$('#hd').innerHTML=`<h1>${t('Таможня типов','Vama tipurilor')}</h1><p class="sub">${t('Модуль 3, тренажёр. Каждое значение проходит проверку: подходит ли оно по типу. Пройдите четыре поста, задания каждый раз новые.','Modulul 3, antrenament. Fiecare valoare este verificată: se potrivește după tip? Treceți prin patru puncte, sarcinile sunt mereu altele.')}</p>`;$('#rf').innerHTML=`<h2>${t('Рефлексия','Reflecție')}</h2>${rx.panel()}`;if(!Tk[cur])fresh(cur);if(Tk[2])delete Tk[2].o;show()}
+rx.on($('#w'));setLang(lang);
+</script></body></html>

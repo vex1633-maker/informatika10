@@ -1,0 +1,948 @@
+<!doctype html><html lang="ru"><head><meta charset=utf8><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='kon:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(min-width:1300px){body{zoom:1.2}}@media(min-width:1700px){body{zoom:1.45}}</style></head><body>
+<title>Константы, типы, переменные</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column of lesson stages; a sticky stage bar on top; const/type/var each keep their own colour across the page */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunk:#e3e8ef; --ink:#14213d; --muted:#566079; --line:#c8d0dc;
+  --accent:#e9a514; --accent-ink:#3a2700; --accent-soft:#fbefd0;
+  --c-const:#16707a; --c-const-soft:#d9eef0;
+  --c-type:#6f46b0; --c-type-soft:#ebe3f7;
+  --c-var:#b8432b; --c-var-soft:#f8e2dc;
+  --ok:#23784a; --ok-soft:#dcf1e4; --err:#b3261e; --err-soft:#fbe0de;
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141d; --surface:#171e2a; --sunk:#111721; --ink:#e5eaf2; --muted:#98a3b7; --line:#2b3545;
+  --accent:#f1b431; --accent-ink:#2a1c00; --accent-soft:#3a2f16;
+  --c-const:#55b7c1; --c-const-soft:#163236;
+  --c-type:#ac8ae2; --c-type-soft:#2a2240;
+  --c-var:#ef7c61; --c-var-soft:#3a1f19;
+  --ok:#5cc58c; --ok-soft:#173525; --err:#ff7d74; --err-soft:#3d1a18;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f141d; --surface:#171e2a; --sunk:#111721; --ink:#e5eaf2; --muted:#98a3b7; --line:#2b3545;
+  --accent:#f1b431; --accent-ink:#2a1c00; --accent-soft:#3a2f16;
+  --c-const:#55b7c1; --c-const-soft:#163236;
+  --c-type:#ac8ae2; --c-type-soft:#2a2240;
+  --c-var:#ef7c61; --c-var-soft:#3a1f19;
+  --ok:#5cc58c; --ok-soft:#173525; --err:#ff7d74; --err-soft:#3d1a18;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:920px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.3rem,3vw,1.75rem);font-weight:700}
+h3{font-size:1.05rem;font-weight:500}
+p{margin:0;max-width:66ch}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+.kc{color:var(--c-const);font-weight:600}.kt{color:var(--c-type);font-weight:600}.kv{color:var(--c-var);font-weight:600}
+.kw{font-weight:600}
+.str{color:var(--ok)}
+.cm{color:var(--muted);font-style:italic}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1.5px solid var(--ink);background:var(--surface);border-radius:999px;padding:.45rem 1rem;font-weight:600;font-size:.95rem}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.small{padding:.25rem .7rem;font-size:.85rem}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.stages::-webkit-scrollbar{display:none}
+.stages a{flex:none;text-decoration:none;color:var(--muted);font-size:.82rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.stages a b{font-family:var(--f-mono);font-weight:600;margin-right:4px;color:var(--ink)}
+.stages a.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.stages a.on b{color:var(--accent)}
+.score{flex:none;font-family:var(--f-mono);font-size:.85rem;background:var(--accent-soft);border:1px solid var(--accent);padding:.3rem .7rem;border-radius:999px;font-variant-numeric:tabular-nums}
+.tbtn{flex:none;font-size:.82rem;border:1px dashed var(--muted);background:none;border-radius:999px;padding:.3rem .7rem}
+body.teacher .tbtn{background:var(--ink);color:var(--surface);border-style:solid}
+
+/* hero */
+.hero{padding-block:44px 28px;display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center}
+.hero > *{min-width:0}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.hero p.lead{margin-top:16px;font-size:1.08rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;padding:.2rem .65rem;border-radius:6px}
+.tag.c{background:var(--c-const-soft);color:var(--c-const)}
+.tag.t{background:var(--c-type-soft);color:var(--c-type)}
+.tag.v{background:var(--c-var-soft);color:var(--c-var)}
+.code{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;font-family:var(--f-mono);font-size:.86rem;line-height:1.7;overflow-x:auto;white-space:pre;margin:0}
+.hero .code{box-shadow:0 18px 40px -24px rgba(20,33,61,.45)}
+.code .sec{display:block;margin-left:-18px;padding-left:15px;border-left:3px solid transparent}
+.code .sec.c{border-color:var(--c-const)}.code .sec.t{border-color:var(--c-type)}.code .sec.v{border-color:var(--c-var)}
+
+details.plan{margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.plan summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details.plan .in{padding:0 16px 16px;display:grid;gap:12px}
+details.plan table{border-collapse:collapse;width:100%;font-size:.9rem}
+details.plan td,details.plan th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details.plan th{font-weight:600;color:var(--muted)}
+.tw{overflow-x:auto}
+
+/* stages */
+section.stage{padding-block:36px;border-top:1px solid var(--line);display:grid;gap:18px;scroll-margin-top:64px}
+.sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sh .num{font-family:var(--f-mono);font-weight:600;font-size:.85rem;color:var(--accent-ink);background:var(--accent);padding:.15rem .5rem;border-radius:5px}
+.sh .min{font-size:.85rem;color:var(--muted);margin-left:auto}
+.tnote{display:none;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-size:.92rem}
+.tnote b{font-weight:600}
+body.teacher .tnote{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 > *{min-width:0}
+.rule{display:grid;gap:8px}
+.rule h3{display:flex;align-items:center;gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.feedback{min-height:1.6em;font-size:.95rem}
+.feedback.ok{color:var(--ok)}.feedback.err{color:var(--err)}
+
+/* sort game */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:.45rem .8rem;font-size:.95rem;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+.chip.done{opacity:.35;pointer-events:none;text-decoration:line-through}
+.chip.mono{font-family:var(--f-mono)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bin{border:2px dashed var(--line);border-radius:var(--r);padding:14px;min-height:140px;display:flex;flex-direction:column;gap:8px;text-align:left;background:transparent}
+.bin:hover{border-style:solid}
+.bin.c{border-color:var(--c-const)}.bin.v{border-color:var(--c-var)}
+.bin .bt{font-family:var(--f-display);font-size:.95rem}
+.bin.c .bt{color:var(--c-const)}.bin.v .bt{color:var(--c-var)}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.placed{font-size:.85rem;padding:.2rem .55rem;border-radius:6px;background:var(--sunk)}
+
+/* structure */
+.struct{display:grid;gap:10px}
+.sblock{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px}
+.sblock > *{min-width:0}
+.sblock .k{font-family:var(--f-mono);font-weight:600;font-size:1rem}
+.sblock .d{font-size:.93rem;color:var(--muted)}
+.sblock .d code{color:var(--ink)}
+.sblock.c .k{color:var(--c-const)}.sblock.t .k{color:var(--c-type)}.sblock.v .k{color:var(--c-var)}
+.sblock.dim{opacity:.55}
+
+/* rail */
+.rail{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.rail svg{display:block}
+.rail .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+.rail .tm{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.rail .nt{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.rail .ar{fill:var(--ink)}
+.rail text{font-family:var(--f-mono);font-size:13px;fill:var(--ink)}
+.rail text.i{font-family:var(--f-body);font-style:italic;font-size:13.5px}
+.rail .cap{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+.bnf{font-family:var(--f-mono);font-size:.85rem;background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;line-height:1.7}
+
+/* quiz buttons */
+.qrow{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.qrow > *{min-width:0}
+.qrow .lit{font-family:var(--f-mono);font-size:1.05rem;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-family:var(--f-mono);font-size:.85rem;border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:.25rem .6rem}
+.opt:hover{border-color:var(--ink)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--err-soft);border-color:var(--err);color:var(--err);text-decoration:line-through}
+.qrow .why{grid-column:2;font-size:.88rem;color:var(--muted)}
+
+/* builders */
+.field{display:grid;gap:4px}
+.field label{font-size:.85rem;color:var(--muted);font-weight:500}
+input[type=text],textarea{font-family:var(--f-mono);font-size:.92rem;background:var(--sunk);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:.5rem .65rem;width:100%}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);outline:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row .field{flex:1;min-width:110px}
+.vals{display:flex;flex-wrap:wrap;gap:5px}
+.val{font-family:var(--f-mono);font-size:.8rem;border-radius:5px;padding:.15rem .45rem;background:var(--c-type-soft);color:var(--c-type);display:inline-flex;gap:5px}
+.val i{font-style:normal;opacity:.7}
+
+/* boxes game */
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.box{text-align:left;border:2px solid var(--c-var);background:var(--surface);border-radius:8px;padding:10px;display:grid;gap:4px;position:relative}
+.box .bn{font-family:var(--f-mono);font-weight:600;color:var(--c-var)}
+.box .bty{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.box .bv{font-family:var(--f-mono);font-size:.9rem;background:var(--sunk);border-radius:4px;padding:2px 6px;min-height:1.6em}
+.box.flash-ok{animation:fok .6s}
+.box.flash-err{animation:ferr .5s}
+@keyframes fok{0%{background:var(--ok-soft)}100%{background:var(--surface)}}
+@keyframes ferr{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lab > *{min-width:0}
+textarea#lab-src{min-height:300px;resize:vertical;line-height:1.6;white-space:pre;overflow-x:auto}
+.status{border-radius:8px;padding:10px 12px;font-size:.93rem}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.err{background:var(--err-soft);color:var(--err)}
+.status .hint{display:block;color:var(--ink);margin-top:4px}
+.listing{font-family:var(--f-mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:8px 0;overflow-x:auto;max-height:220px;overflow-y:auto}
+.listing div{white-space:pre;padding:0 10px}
+.listing div span{display:inline-block;width:2.2em;color:var(--muted);user-select:none}
+.listing div.bad{background:var(--err-soft);color:var(--err)}
+.mem{display:grid;gap:10px}
+.mem h4{margin:0;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase}
+.mem .col{display:grid;gap:6px}
+.mitem{font-family:var(--f-mono);font-size:.82rem;border-radius:6px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.mitem b{font-weight:600}
+.mitem.c{background:var(--c-const-soft)}.mitem.c b{color:var(--c-const)}
+.mitem.t{background:var(--c-type-soft)}.mitem.t b{color:var(--c-type)}
+.mitem.v{background:var(--c-var-soft)}.mitem.v b{color:var(--c-var)}
+.mitem small{color:var(--muted);font-size:.78rem}
+.notes{font-size:.88rem;color:var(--muted);display:grid;gap:4px}
+
+/* find error */
+.fe{font-family:var(--f-mono);font-size:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.feline{display:grid;grid-template-columns:2.6em 1fr;width:100%;text-align:left;border:0;background:none;padding:5px 10px;border-top:1px solid var(--line);white-space:pre}
+.feline:first-child{border-top:0}
+.feline > *{min-width:0;overflow-x:auto}
+.feline .n{color:var(--muted)}
+.feline.hdr{cursor:default}
+.feline.mark{background:var(--accent-soft)}
+.feline.hit{background:var(--ok-soft)}
+.feline.miss{background:var(--err-soft)}
+.feline .ex{grid-column:2;font-family:var(--f-body);font-size:.85rem;white-space:normal;margin-top:3px}
+
+/* test */
+.q{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.q .qt{font-weight:600}
+.q .ans{display:grid;gap:6px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.q label:hover{border-color:var(--ink)}
+.q label.right{border-color:var(--ok);background:var(--ok-soft)}
+.q label.wrong{border-color:var(--err);background:var(--err-soft)}
+.q .ex{font-size:.88rem;color:var(--muted)}
+.result{font-family:var(--f-display);font-size:1.2rem}
+
+/* reflection */
+.refl{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rrow > *{min-width:0}
+.lights{display:flex;gap:6px;flex-wrap:wrap}
+.light{font-size:.82rem;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .7rem}
+.light.on.g{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.light.on.y{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.light.on.r{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+footer{padding-block:28px 48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+@media (max-width:760px){
+  .hero,.grid2,.lab{grid-template-columns:1fr}
+  .hero{padding-block:28px 20px}
+  .bins{grid-template-columns:1fr}
+  .sblock{grid-template-columns:1fr;gap:4px}
+  .qrow{grid-template-columns:1fr}
+  .qrow .why{grid-column:1}
+  .score{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<nav class="bar" aria-label="Этапы урока">
+  <div class="wrap">
+    <div class="stages" id="stages">
+      <a href="#razminka"><b>1</b>Разминка</a>
+      <a href="#struktura"><b>2</b>Структура</a>
+      <a href="#konstanty"><b>3</b>const</a>
+      <a href="#tipy"><b>4</b>type</a>
+      <a href="#peremennye"><b>5</b>var</a>
+      <a href="#laboratoriya"><b>6</b>Лаборатория</a>
+      <a href="#oshibki"><b>7</b>Найди ошибку</a>
+      <a href="#test"><b>8</b>Тест</a>
+      <a href="#refleksiya"><b>9</b>Рефлексия</a>
+    </div>
+    <span class="score" id="score" aria-live="polite">Очки: 0</span>
+    <button class="tbtn" id="tbtn" aria-pressed="false">Учителю</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Информатика · 10 класс · урок 12</div>
+      <h1>Константы, типы и переменные</h1>
+      <p class="lead">Прежде чем программа начнёт работать, она должна знать, с какими данными имеет дело. Сегодня учимся объявлять их на языке Pascal: что никогда не меняется, какие значения допустимы и где хранить то, что меняется.</p>
+      <div class="legend">
+        <span class="tag c">const: неизменное</span>
+        <span class="tag t">type: набор значений</span>
+        <span class="tag v">var: ячейка памяти</span>
+      </div>
+    </div>
+<pre class="code" aria-label="Пример раздела описаний"><span class="kw">program</span> Journal;
+<span class="sec c"><span class="kc">const</span>
+  MaxMark = 10;
+  School  = <span class="str">'Лицей №1'</span>;</span><span class="sec t"><span class="kt">type</span>
+  Mark = 1..MaxMark;
+  Day  = (Luni, Marti, Miercuri, Joi, Vineri);</span><span class="sec v"><span class="kv">var</span>
+  pupil   : string;
+  grade   : Mark;
+  today   : Day;
+  average : real;</span><span class="kw">begin</span>
+  <span class="cm">{ здесь будут операторы }</span>
+<span class="kw">end</span>.</pre>
+  </header>
+
+  <details class="plan" id="plan">
+    <summary>План урока для учителя: цели, этапы, время</summary>
+    <div class="in">
+      <p><b>Модуль 3.</b> Концепция данных. Простые типы данных. Урок 12 из 34 (по плану 24.11). Следующий урок, 01.12, суммативное оценивание, поэтому тест в конце урока служит подготовкой к нему.</p>
+      <p><b>Цели.</b> Ученик умеет: отличать константы от переменных; записывать разделы <code>const</code>, <code>type</code>, <code>var</code> по синтаксическим диаграммам и формулам БНФ; определять тип константы по её записи; описывать перечисляемые и интервальные типы; определять множество значений переменной заданного типа.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Этап</th><th>Время</th><th>Что делают ученики</th></tr></thead>
+        <tbody>
+          <tr><td>1. Разминка</td><td>5 мин</td><td>Сортируют величины из жизни: константа или переменная</td></tr>
+          <tr><td>2. Структура программы</td><td>3 мин</td><td>Находят место разделов описаний в программе</td></tr>
+          <tr><td>3. Объявление констант</td><td>7 мин</td><td>Диаграмма и БНФ, определяют тип константы по записи</td></tr>
+          <tr><td>4. Объявление типов</td><td>7 мин</td><td>Конструируют перечисление и интервал</td></tr>
+          <tr><td>5. Описание переменных</td><td>6 мин</td><td>Раскладывают значения по «ящикам» переменных</td></tr>
+          <tr><td>6. Лаборатория</td><td>6 мин</td><td>Пишут свой раздел описаний, проверка мини-компилятором</td></tr>
+          <tr><td>7. Найди ошибку</td><td>4 мин</td><td>Ищут ошибки в чужом коде</td></tr>
+          <tr><td>8. Тест</td><td>5 мин</td><td>9 вопросов, подготовка к суммативному оцениванию</td></tr>
+          <tr><td>9. Рефлексия и д/з</td><td>2 мин</td><td>Самооценка «светофор», домашнее задание</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Кнопка «Учителю» в верхней панели показывает подсказки к каждому этапу: вопросы для обсуждения и типичные ошибки.</p>
+    </div>
+  </details>
+
+  <!-- 1 -->
+  <section class="stage" id="razminka">
+    <div class="sh"><span class="num">1</span><h2>Что меняется, а что нет?</h2><span class="min">5 минут</span></div>
+    <p>Выберите карточку, затем нажмите на корзину. Константа — величина, значение которой известно заранее и не меняется. Переменная может принимать разные значения.</p>
+    <div class="tnote"><b>Вопрос классу:</b> «Число учеников в классе» — константа или переменная? Ответ зависит от задачи: для программы на один день это константа, для журнала на год — переменная. Хороший повод сказать, что выбор делает программист.</div>
+    <div class="chips" id="sort-chips"></div>
+    <div class="bins">
+      <button class="bin c" id="bin-c" type="button"><span class="bt">Константа</span><span class="small muted">не меняется во время работы программы</span><span class="items"></span></button>
+      <button class="bin v" id="bin-v" type="button"><span class="bt">Переменная</span><span class="small muted">может меняться</span><span class="items"></span></button>
+    </div>
+    <div class="feedback" id="sort-fb" aria-live="polite"></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="stage" id="struktura">
+    <div class="sh"><span class="num">2</span><h2>Где живут описания</h2><span class="min">3 минуты</span></div>
+    <p>Программа на Pascal состоит из заголовка, раздела описаний и раздела операторов. Всё, что программа использует, должно быть описано до слова <code>begin</code>. Нажмите на раздел, чтобы увидеть его роль.</p>
+    <div class="struct" id="struct">
+      <button class="sblock" type="button" data-k="p"><span class="k">program</span><span class="d">Заголовок: имя программы. <code>program Journal;</code></span></button>
+      <button class="sblock c" type="button" data-k="c"><span class="k">const</span><span class="d">Константы: имена для значений, которые не меняются. <code>MaxMark = 10;</code> Знак: <code>=</code></span></button>
+      <button class="sblock t" type="button" data-k="t"><span class="k">type</span><span class="d">Типы: новые наборы допустимых значений. <code>Mark = 1..10;</code> Знак: <code>=</code></span></button>
+      <button class="sblock v" type="button" data-k="v"><span class="k">var</span><span class="d">Переменные: имя и тип каждой ячейки памяти. <code>grade: Mark;</code> Знак: <code>:</code></span></button>
+      <button class="sblock" type="button" data-k="b"><span class="k">begin … end.</span><span class="d">Раздел операторов: действия программы. Здесь переменным присваивают значения: <code>grade := 9;</code></span></button>
+    </div>
+    <div class="card small" id="struct-info"><b>Запомните порядок:</b> const → type → var. Имя можно использовать только после того, как оно описано: тип <code>Mark = 1..MaxMark</code> возможен лишь потому, что константа <code>MaxMark</code> описана выше.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="stage" id="konstanty">
+    <div class="sh"><span class="num">3</span><h2>Объявление констант</h2><span class="min">7 минут</span></div>
+    <div class="grid2">
+      <div class="rule">
+        <h3><span class="tag c">const</span>Правило</h3>
+        <p>После слова <code class="kc">const</code> идут определения: <b>имя = значение ;</b> Тип константы компилятор определяет сам по записи значения.</p>
+        <p class="small muted">Константы делают программу понятной: <code>MaxMark</code> читается легче, чем загадочное число 10 в десяти местах. А если максимальная оценка изменится, исправить нужно одну строку.</p>
+      </div>
+<pre class="code"><span class="kc">const</span>
+  Days    = 7;          <span class="cm">{ integer }</span>
+  G       = 9.81;       <span class="cm">{ real    }</span>
+  Founded = 1436;       <span class="cm">{ integer }</span>
+  Grade   = <span class="str">'A'</span>;        <span class="cm">{ char    }</span>
+  City    = <span class="str">'Кишинёв'</span>;  <span class="cm">{ string  }</span>
+  Debug   = false;      <span class="cm">{ boolean }</span></pre>
+    </div>
+    <div class="rail" id="rail-const"></div>
+    <div class="bnf">&lt;описание констант&gt; ::= const &lt;определение константы&gt; { &lt;определение константы&gt; }
+&lt;определение константы&gt; ::= &lt;идентификатор&gt; = &lt;константа&gt; ;</div>
+    <div class="tnote"><b>Типичные ошибки:</b> <code>:=</code> вместо <code>=</code> (это присваивание из раздела операторов); запятая в дробном числе <code>9,81</code>; кавычки <code>"…"</code> вместо апострофов. Попросите учеников пройти по диаграмме пальцем для строки <code>Days = 7;</code>.</div>
+    <div class="card">
+      <h3>Какого типа константа?</h3>
+      <p class="small muted" style="margin-top:4px">Определите тип по записи значения. Осторожно: в списке есть ловушки.</p>
+      <div id="ctype-quiz" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="stage" id="tipy">
+    <div class="sh"><span class="num">4</span><h2>Объявление типов</h2><span class="min">7 минут</span></div>
+    <div class="grid2">
+      <div class="rule">
+        <h3><span class="tag t">type</span>Правило</h3>
+        <p>Тип задаёт <b>множество значений</b> и операции над ними. Стандартные типы уже есть: <code>integer</code>, <code>real</code>, <code>boolean</code>, <code>char</code>, <code>string</code>. В разделе <code class="kt">type</code> программист создаёт свои: <b>имя = описание типа ;</b></p>
+        <p class="small"><b>Перечисляемый тип</b> перечисляет все значения в скобках. <b>Интервальный тип</b> берёт отрезок порядкового типа: <code>нижняя..верхняя</code>.</p>
+      </div>
+<pre class="code"><span class="kt">type</span>
+  Day    = (Luni, Marti, Miercuri,
+            Joi, Vineri);   <span class="cm">{ перечисление }</span>
+  Mark   = 1..10;           <span class="cm">{ интервал     }</span>
+  Letter = <span class="str">'A'</span>..<span class="str">'Z'</span>;        <span class="cm">{ интервал     }</span>
+  Number = integer;         <span class="cm">{ идентичен integer }</span></pre>
+    </div>
+    <div class="rail" id="rail-type"></div>
+    <div class="bnf">&lt;описание типов&gt; ::= type &lt;определение типа&gt; { &lt;определение типа&gt; }
+&lt;определение типа&gt; ::= &lt;идентификатор&gt; = &lt;тип&gt; ;
+&lt;перечисляемый тип&gt; ::= ( &lt;идентификатор&gt; { , &lt;идентификатор&gt; } )
+&lt;интервальный тип&gt; ::= &lt;константа&gt; .. &lt;константа&gt;</div>
+    <div class="tnote"><b>Обсудите:</b> почему нельзя <code>0.5..2.5</code>? Между двумя дробными числами бесконечно много значений, у них нет «следующего». Интервал строится только из порядкового типа: целые, символы, логический, перечисление. Связь с прошлыми уроками: функция <code>ord</code> даёт номер значения.</div>
+    <div class="grid2">
+      <div class="card" style="display:grid;gap:12px">
+        <h3>Конструктор перечисления</h3>
+        <div class="row">
+          <div class="field" style="flex:0 1 140px"><label for="en-name">Имя типа</label><input type="text" id="en-name" value="Day" spellcheck="false"></div>
+          <div class="field" style="flex:1 1 220px"><label for="en-vals">Значения через запятую</label><input type="text" id="en-vals" value="Luni, Marti, Miercuri, Joi, Vineri" spellcheck="false"></div>
+        </div>
+        <pre class="code" id="en-code" style="white-space:pre-wrap"></pre>
+        <div id="en-out"></div>
+      </div>
+      <div class="card" style="display:grid;gap:12px">
+        <h3>Конструктор интервала</h3>
+        <div class="row">
+          <div class="field"><label for="iv-name">Имя типа</label><input type="text" id="iv-name" value="Mark" spellcheck="false"></div>
+          <div class="field"><label for="iv-lo">Нижняя граница</label><input type="text" id="iv-lo" value="1" spellcheck="false"></div>
+          <div class="field"><label for="iv-hi">Верхняя граница</label><input type="text" id="iv-hi" value="10" spellcheck="false"></div>
+        </div>
+        <pre class="code" id="iv-code"></pre>
+        <div id="iv-out"></div>
+        <div class="row"><span class="small muted">Попробуйте:</span>
+          <button class="btn small" type="button" data-iv="'a','z'">'a'..'z'</button>
+          <button class="btn small" type="button" data-iv="0.5,2.5">0.5..2.5</button>
+          <button class="btn small" type="button" data-iv="10,1">10..1</button>
+          <button class="btn small" type="button" data-iv="Marti,Joi">Marti..Joi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="stage" id="peremennye">
+    <div class="sh"><span class="num">5</span><h2>Описание переменных</h2><span class="min">6 минут</span></div>
+    <div class="grid2">
+      <div class="rule">
+        <h3><span class="tag v">var</span>Правило</h3>
+        <p>Переменная — именованная ячейка памяти. В разделе <code class="kv">var</code> для каждой указывают имя и тип: <b>имя1, имя2 : тип ;</b> Тип определяет, какие значения можно положить в ячейку и что с ними можно делать.</p>
+        <p class="small muted">После описания значение переменной ещё не определено. Его задают в разделе операторов: <code>age := 16;</code></p>
+      </div>
+<pre class="code"><span class="kv">var</span>
+  age, year : integer;
+  height    : real;
+  initial   : char;
+  city      : string;
+  passed    : boolean;
+  grade     : Mark;       <span class="cm">{ свой тип }</span>
+  today     : Day;
+  level     : 1..3;       <span class="cm">{ анонимный тип }</span></pre>
+    </div>
+    <div class="rail" id="rail-var"></div>
+    <div class="bnf">&lt;описание переменных&gt; ::= var &lt;объявление&gt; { &lt;объявление&gt; }
+&lt;объявление&gt; ::= &lt;идентификатор&gt; { , &lt;идентификатор&gt; } : &lt;тип&gt; ;</div>
+    <div class="tnote"><b>Акцент:</b> в <code>const</code> и <code>type</code> пишут «=», в <code>var</code> — двоеточие. Тип <code>1..3</code> прямо в <code>var</code> называется анонимным: у него нет имени. Тип <code>Mark</code> — явно определённый.</div>
+    <div class="card" style="display:grid;gap:12px">
+      <h3>Разложи по ящикам</h3>
+      <p class="small muted">Каждый ящик — переменная из программы выше (тип <code>Mark = 1..10</code>, <code>Day = (Luni … Vineri)</code>). Выберите значение и положите его в подходящий ящик. Компилятор проверит тип.</p>
+      <div class="chips" id="box-chips"></div>
+      <div class="boxes" id="boxes"></div>
+      <div class="feedback" id="box-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="stage" id="laboratoriya">
+    <div class="sh"><span class="num">6</span><h2>Лаборатория: мини-компилятор</h2><span class="min">6 минут</span></div>
+    <p>Напишите свой раздел описаний и нажмите «Проверить» (или Ctrl+Enter). Компилятор, как настоящий, остановится на первой ошибке и объяснит её. Если ошибок нет, справа появится «карта памяти».</p>
+    <div class="tnote"><b>Задание для пар:</b> опишите данные для школьной библиотеки: 2 константы, 1 перечисление (жанры), 1 интервал, не меньше 4 переменных. Затем обменяйтесь компьютерами и испортите соседу одну строку: пусть найдёт ошибку по сообщению компилятора.</div>
+    <div class="row">
+      <button class="btn small" type="button" id="ex1">Пример: журнал</button>
+      <button class="btn small" type="button" id="ex2">Пример с ошибкой</button>
+      <button class="btn small" type="button" id="ex3">Задание: библиотека</button>
+    </div>
+    <div class="lab">
+      <div style="display:grid;gap:10px;align-content:start">
+        <label for="lab-src" class="small muted">Раздел описаний</label>
+        <textarea id="lab-src" spellcheck="false" autocomplete="off"></textarea>
+        <div class="row"><button class="btn primary" type="button" id="lab-run">Проверить</button></div>
+      </div>
+      <div style="display:grid;gap:10px;align-content:start" aria-live="polite">
+        <div id="lab-status"></div>
+        <div id="lab-listing"></div>
+        <div id="lab-mem" class="mem"></div>
+        <div class="card" style="display:grid;gap:8px;padding:14px">
+          <label for="asg" class="small"><b>Проверка присваивания</b> <span class="muted">для описанных имён</span></label>
+          <div class="row"><input type="text" id="asg" value="grade := 11" spellcheck="false" style="flex:1;min-width:140px"><button class="btn small" type="button" id="asg-run">Проверить</button></div>
+          <div id="asg-out" class="feedback"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="stage" id="oshibki">
+    <div class="sh"><span class="num">7</span><h2>Найди ошибку</h2><span class="min">4 минуты</span></div>
+    <p>В этом коде несколько ошибок. Отметьте строки, в которых они есть, и нажмите «Проверить».</p>
+    <div class="fe" id="fe"></div>
+    <div class="row"><button class="btn primary" type="button" id="fe-check">Проверить</button><button class="btn" type="button" id="fe-reset">Заново</button><span class="feedback" id="fe-fb"></span></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="stage" id="test">
+    <div class="sh"><span class="num">8</span><h2>Тест</h2><span class="min">5 минут</span></div>
+    <p>Девять вопросов. Это разминка перед суммативным оцениванием 1 декабря.</p>
+    <form id="quiz"></form>
+    <div class="row"><button class="btn primary" type="button" id="quiz-check">Проверить ответы</button><button class="btn" type="button" id="quiz-reset">Начать заново</button><span class="result" id="quiz-res" aria-live="polite"></span></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="stage" id="refleksiya">
+    <div class="sh"><span class="num">9</span><h2>Рефлексия и домашнее задание</h2><span class="min">2 минуты</span></div>
+    <div class="grid2">
+      <div class="card refl">
+        <h3>Светофор: оцените себя</h3>
+        <div id="refl"></div>
+      </div>
+      <div class="card" style="display:grid;gap:10px;align-content:start">
+        <h3>Домашнее задание</h3>
+        <p>Выберите своё увлечение (музыка, футбол, кулинария, игры) и опишите для него данные на Pascal:</p>
+        <ul style="margin:0;padding-left:1.2em" class="small">
+          <li>2 константы разных типов;</li>
+          <li>1 перечисляемый и 1 интервальный тип;</li>
+          <li>не меньше 5 переменных, хотя бы одна с вашим типом;</li>
+          <li>для каждой переменной напишите в комментарии, какие значения она может принимать.</li>
+        </ul>
+        <p class="small muted">Проверьте свой код в лаборатории (этап 6) до отправки.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Урок 12 по дидактическому планированию «Информатика, 10 класс, гуманитарный профиль». Модуль 3: «Концепция данных. Простые типы данных». Язык программирования: Pascal.</div></footer>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- score ---------- */
+let score=0;
+function addPts(n){score+=n;$('#score').textContent='Очки: '+score}
+
+/* ---------- teacher toggle ---------- */
+$('#tbtn').addEventListener('click',()=>{const on=document.body.classList.toggle('teacher');$('#tbtn').setAttribute('aria-pressed',on);if(on)$('#plan').open=true});
+
+/* ---------- stage highlight ---------- */
+const links=[...document.querySelectorAll('#stages a')];
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(a=>a.classList.contains('on'));if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('section.stage').forEach(s=>io.observe(s));
+}
+
+/* ========== Pascal mini-analyzer ========== */
+const RESERVED=new Set('and array begin case const div do downto else end file for function goto if in label mod nil not of or packed procedure program record repeat set then to type until var while with'.split(' '));
+const SECTION=new Set(['const','type','var','begin','program']);
+const INT={kind:'int',name:'integer'},REAL={kind:'real',name:'real'},BOOL={kind:'bool',name:'boolean'},CHAR={kind:'char',name:'char'},STRING={kind:'string',name:'string'};
+const STD={integer:INT,longint:{kind:'int',name:'longint'},real:REAL,boolean:BOOL,char:CHAR,string:STRING,
+  byte:{kind:'range',base:INT,lo:0,hi:255,name:'byte'},word:{kind:'range',base:INT,lo:0,hi:65535,name:'word'},shortint:{kind:'range',base:INT,lo:-128,hi:127,name:'shortint'}};
+class PErr{constructor(line,msg,hint){this.line=line;this.msg=msg;this.hint=hint||''}}
+const CYR=/[А-Яа-яЁё]/;
+
+function tokenize(src){
+  const T=[];let i=0,line=1;const n=src.length;
+  const fail=(m,h)=>{throw new PErr(line,m,h)};
+  while(i<n){
+    const c=src[i];
+    if(c==='\n'){line++;i++;continue}
+    if(/\s/.test(c)){i++;continue}
+    if(c==='{'){const j=src.indexOf('}',i);if(j<0)fail('Комментарий «{» не закрыт.','Закройте его фигурной скобкой «}».');line+=(src.slice(i,j).match(/\n/g)||[]).length;i=j+1;continue}
+    if(src.startsWith('(*',i)){const j=src.indexOf('*)',i+2);if(j<0)fail('Комментарий «(*» не закрыт.','Закройте его символами «*)».');line+=(src.slice(i,j).match(/\n/g)||[]).length;i=j+2;continue}
+    if(src.startsWith('//',i)){while(i<n&&src[i]!=='\n')i++;continue}
+    if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/[A-Za-z0-9_]/.test(src[j]))j++;
+      if(j<n&&CYR.test(src[j])){let k=j;while(k<n&&/[A-Za-zА-Яа-яЁё0-9_]/.test(src[k]))k++;fail(`В имени «${src.slice(i,k)}» есть русская буква.`,'Имена в Pascal пишут латинскими буквами, цифрами и знаком «_». Русские буквы можно использовать только внутри строк в апострофах. Проверьте раскладку: русская «с» похожа на латинскую «c».')}
+      const w=src.slice(i,j);T.push({t:'id',v:w,low:w.toLowerCase(),line});i=j;continue}
+    if(CYR.test(c)){let j=i;while(j<n&&/[A-Za-zА-Яа-яЁё0-9_]/.test(src[j]))j++;fail(`«${src.slice(i,j)}»: русские буквы в имени недопустимы.`,'Имена в Pascal пишут латинскими буквами, цифрами и знаком «_». Русский текст пишут только в апострофах: \'Кишинёв\'.')}
+    if(/[0-9]/.test(c)){const m=/^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(src.slice(i));const s=m[0];let j=i+s.length;
+      if(j<n&&/[A-Za-z_А-Яа-яЁё]/.test(src[j])){let k=j;while(k<n&&/[A-Za-zА-Яа-яЁё0-9_]/.test(src[k]))k++;fail(`«${src.slice(i,k)}»: имя не может начинаться с цифры.`,'Имя начинается с латинской буквы или «_», цифры можно ставить дальше: pupils2.')}
+      if(src[j]==='.'&&src[j+1]!=='.'&&!/\d/.test(src[j+1]||''))fail(`После точки в числе «${s}.» нет цифр.`,`Запишите ${s}.0 или просто ${s}.`);
+      T.push({t:'num',v:s,real:/[.eE]/.test(s),line});i=j;continue}
+    if(c==="'"){let j=i+1,s='';for(;;){if(j>=n||src[j]==='\n')fail('Строка не закрыта апострофом.','Строка начинается и заканчивается апострофом: \'текст\'.');if(src[j]==="'"){if(src[j+1]==="'"){s+="'";j+=2;continue}break}s+=src[j];j++}
+      T.push({t:'str',v:s,line});i=j+1;continue}
+    if('"«»“”„'.includes(c))fail('Кавычки для строк в Pascal не используются.','Строки и символы пишут в апострофах: \'Кишинёв\', \'A\'.');
+    if(src.startsWith(':=',i)){T.push({t:'sym',v:':=',line});i+=2;continue}
+    if(src.startsWith('..',i)){T.push({t:'sym',v:'..',line});i+=2;continue}
+    if('=;:,()[]+-.'.includes(c)){T.push({t:'sym',v:c,line});i++;continue}
+    fail(`Недопустимый символ «${c}».`);
+  }
+  T.push({t:'eof',v:'',line});return T;
+}
+
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
+const baseOf=t=>t.kind==='range'?t.base:t;
+const ordinal=t=>['int','char','bool','enum'].includes(baseOf(t).kind);
+const ordv=(t,v)=>{const b=baseOf(t);return b.kind==='char'?v.charCodeAt(0):b.kind==='bool'?(v?1:0):v};
+function fmtVal(t,v){const b=baseOf(t);if(b.kind==='char'||b.kind==='string')return "'"+String(v).replace(/'/g,"''")+"'";if(b.kind==='bool')return v?'true':'false';if(b.kind==='enum')return b.values[v];if(b.kind==='real'){const s=String(v);return /[.e]/i.test(s)?s:s+'.0'}return String(v)}
+function typeName(t){if(t.name)return t.name;if(t.kind==='enum')return '('+t.values.join(', ')+')';if(t.kind==='range')return fmtVal(t.base,t.lo)+'..'+fmtVal(t.base,t.hi);if(t.kind==='string'&&t.max)return 'string['+t.max+']';return t.kind}
+function kindRu(t){const b=baseOf(t);return {int:'целое число',real:'вещественное число',char:'символ',string:'строка',bool:'логическое значение',enum:'значение типа '+typeName(b)}[b.kind]}
+function show(tk){return tk.t==='eof'?'конец текста':tk.t==='str'?"'"+tk.v+"'":tk.v}
+
+function newScope(){const s=new Map();for(const k in STD)s.set(k,{cat:'type',type:STD[k],std:true});
+  s.set('true',{cat:'const',type:BOOL,v:true,std:true});s.set('false',{cat:'const',type:BOOL,v:false,std:true});s.set('maxint',{cat:'const',type:INT,v:32767,std:true});return s}
+
+function makeParser(toks,scope){
+  let p=0;const decls=[];
+  const peek=(k=0)=>toks[p+k],next=()=>toks[p++];
+  const isSym=(tk,s)=>tk.t==='sym'&&tk.v===s;
+  const prevLine=()=>p>0?toks[p-1].line:1;
+  function expect(s,hintFn){const tk=peek();if(isSym(tk,s)){next();return}
+    const line=s===';'?prevLine():tk.line;
+    throw new PErr(line,`Ожидается «${s}», а встретилось «${show(tk)}».`,hintFn?hintFn(tk):'')}
+  function name(what){const tk=next();
+    if(tk.t==='num')throw new PErr(tk.line,`Ожидается имя ${what}, а встретилось число «${tk.v}».`,'Имя не может начинаться с цифры.');
+    if(tk.t!=='id')throw new PErr(tk.line,`Ожидается имя ${what}, а встретилось «${show(tk)}».`);
+    if(RESERVED.has(tk.low))throw new PErr(tk.line,`«${tk.v}» — служебное слово, его нельзя использовать как имя.`,'Выберите другое имя, например добавьте к нему букву или цифру.');
+    const ex=scope.get(tk.low);
+    if(ex&&ex.std)throw new PErr(tk.line,`«${tk.v}» — стандартное имя Pascal.`,'Технически его можно переопределить, но это запутает читателя программы. Выберите другое имя.');
+    if(ex)throw new PErr(tk.line,`Имя «${tk.v}» уже описано в строке ${ex.line}.`,'В Pascal регистр букв не важен: Mark и mark — одно и то же имя.');
+    return tk}
+  function constant(){let sign=null;if(isSym(peek(),'+')||isSym(peek(),'-'))sign=next().v;
+    const tk=next();let r;
+    if(tk.t==='num'){r=tk.real?{type:REAL,v:parseFloat(tk.v)}:{type:INT,v:parseInt(tk.v,10)}}
+    else if(tk.t==='str'){if(sign)throw new PErr(tk.line,'Знак «'+sign+'» нельзя ставить перед строкой.');return {type:tk.v.length===1?CHAR:STRING,v:tk.v}}
+    else if(tk.t==='id'){const e=scope.get(tk.low);
+      if(!e)throw new PErr(tk.line,`Неизвестное имя «${tk.v}».`,'Значением константы может быть число, строка в апострофах, true/false или константа, описанная выше.');
+      if(e.cat==='var')throw new PErr(tk.line,`«${tk.v}» — переменная, а здесь нужно значение, известное до запуска программы.`,'Используйте число, строку или константу.');
+      if(e.cat==='type')throw new PErr(tk.line,`«${tk.v}» — это тип, а не значение.`);
+      r={type:e.type,v:e.v}}
+    else throw new PErr(tk.line,`Ожидается значение, а встретилось «${show(tk)}».`);
+    if(sign){const b=baseOf(r.type).kind;if(b!=='int'&&b!=='real')throw new PErr(tk.line,'Знак «'+sign+'» можно ставить только перед числом.');if(sign==='-')r={type:r.type,v:-r.v}}
+    return r}
+  function typeSpec(){const tk=peek();
+    if(isSym(tk,'(')){next();const vals=[],toksv=[];
+      for(;;){const nt=name('значения перечисления');if(vals.some(v=>v.toLowerCase()===nt.low))throw new PErr(nt.line,`Значение «${nt.v}» повторяется в перечислении.`);vals.push(nt.v);toksv.push(nt);
+        if(isSym(peek(),',')){next();continue}
+        if(isSym(peek(),')')){next();break}
+        throw new PErr(peek().line,`В перечислении ожидается «,» или «)», а встретилось «${show(peek())}».`,'Значения перечисления разделяют запятыми и заключают в круглые скобки: (Luni, Marti, Joi).')}
+      const t={kind:'enum',values:vals,name:null};
+      toksv.forEach((nt,i)=>scope.set(nt.low,{cat:'enumval',type:t,v:i,line:nt.line,name:nt.v}));return t}
+    if(tk.t==='id'&&!isSym(peek(1),'..')){const e=scope.get(tk.low);
+      if(e&&e.cat==='type'){next();if(tk.low==='string'&&isSym(peek(),'[')){next();const nt=next();if(nt.t!=='num'||nt.real)throw new PErr(nt.line,'В string[ ] указывают целую длину строки, например string[20].');expect(']');return {kind:'string',max:parseInt(nt.v,10),name:null}}return e.type}
+      if(!e){let best=null,bd=3;for(const [k,v] of scope)if(v.cat==='type'){const d=lev(tk.low,k);if(d<bd){bd=d;best=v.type.name||k}}
+        throw new PErr(tk.line,`Неизвестный тип «${tk.v}».`,best?`Возможно, вы имели в виду «${best}»?`:'Используйте стандартный тип (integer, real, char, string, boolean) или тип, описанный в разделе type.')}
+      if(e.cat==='var')throw new PErr(tk.line,`«${tk.v}» — переменная, а здесь нужен тип.`);
+    }
+    const lo=constant();
+    if(!isSym(peek(),'..'))throw new PErr(peek().line,`Ожидается «..» (интервал) или имя типа, а встретилось «${show(peek())}».`,'Интервал записывают двумя точками: 1..10.');
+    next();const hi=constant();
+    if(!ordinal(lo.type)||!ordinal(hi.type)){const bad=!ordinal(lo.type)?lo:hi;const k=baseOf(bad.type).kind;
+      throw new PErr(prevLine(),k==='real'?'Границы интервала не могут быть вещественными числами.':'Границы интервала должны быть порядкового типа.',k==='real'?'У дробных чисел нет «следующего» значения, поэтому интервал строят из целых чисел, символов или значений перечисления.':(k==='string'?'Строка из нескольких символов не подходит. Интервал символов пишут так: \'A\'..\'Z\'.':''))}
+    if(baseOf(lo.type)!==baseOf(hi.type)&&!(baseOf(lo.type).kind==='int'&&baseOf(hi.type).kind==='int'))throw new PErr(prevLine(),'Границы интервала имеют разные типы.',`Слева ${kindRu(lo.type)}, справа ${kindRu(hi.type)}.`);
+    if(ordv(lo.type,lo.v)>ordv(hi.type,hi.v))throw new PErr(prevLine(),'Нижняя граница интервала больше верхней.',`Поменяйте местами: ${fmtVal(hi.type,hi.v)}..${fmtVal(lo.type,lo.v)}.`);
+    return {kind:'range',base:baseOf(lo.type),lo:lo.v,hi:hi.v,name:null}}
+  function startsDecl(){const tk=peek();return (tk.t==='id'&&!SECTION.has(tk.low))||tk.t==='num'}
+  function constSec(kw){if(!startsDecl())throw new PErr(kw.line,'После «const» должна идти хотя бы одна константа.');
+    while(startsDecl()){const nt=name('константы');
+      expect('=',tk=>isSym(tk,':=')?'В разделе const пишут «=». Знак «:=» — это присваивание, его используют между begin и end.':isSym(tk,':')?'В разделе const после имени ставят «=». Двоеточие используют в var.':'Определение константы: имя = значение;');
+      const v=constant();
+      expect(';',tk=>isSym(tk,',')&&toks[p-1].t==='num'?'Дробную часть отделяют точкой, а не запятой: 9.81.':'Каждое определение заканчивается точкой с запятой.');
+      const e={cat:'const',type:v.type,v:v.v,line:nt.line,name:nt.v};scope.set(nt.low,e);decls.push(e)}}
+  function typeSec(kw){if(!startsDecl())throw new PErr(kw.line,'После «type» должен идти хотя бы один тип.');
+    while(startsDecl()){const nt=name('типа');
+      expect('=',tk=>isSym(tk,':')?'В разделе type после имени ставят «=». Двоеточие используют в var.':'Определение типа: имя = описание типа;');
+      let t=typeSpec();let alias=null;
+      if(t.name){alias=t}else t.name=nt.v;
+      expect(';',()=> 'Каждое определение типа заканчивается точкой с запятой.');
+      const e={cat:'type',type:alias||t,line:nt.line,name:nt.v,alias:!!alias};scope.set(nt.low,e);decls.push(e)}}
+  function varSec(kw){if(!startsDecl())throw new PErr(kw.line,'После «var» должна идти хотя бы одна переменная.');
+    while(startsDecl()){const names=[name('переменной')];
+      while(isSym(peek(),',')){next();const nt=name('переменной');if(names.some(x=>x.low===nt.low))throw new PErr(nt.line,`Переменная «${nt.v}» указана дважды.`);names.push(nt)}
+      expect(':',tk=>isSym(tk,'=')?'В разделе var после имени ставят двоеточие «:». Знак «=» используют в const и type.':tk.t==='id'?'Несколько переменных перечисляют через запятую, а перед типом ставят двоеточие.':'Описание переменных: имя1, имя2 : тип;');
+      const t=typeSpec();
+      expect(';',()=> 'Каждое описание заканчивается точкой с запятой.');
+      names.forEach(nt=>{const e={cat:'var',type:t,line:nt.line,name:nt.v};scope.set(nt.low,e);decls.push(e)})}}
+  return {peek,next,isSym,name,constant,typeSpec,constSec,typeSec,varSec,expect,decls}
+}
+
+function analyze(src){
+  const toks=tokenize(src);const scope=newScope();const P=makeParser(toks,scope);const notes=[];const order=[];
+  if(P.peek().t==='id'&&P.peek().low==='program'){P.next();P.name('программы');P.expect(';',()=> 'После имени программы ставят точку с запятой.')}
+  while(P.peek().t!=='eof'){const tk=P.peek();
+    if(tk.t==='id'&&tk.low==='const'){P.next();order.push('const');P.constSec(tk)}
+    else if(tk.t==='id'&&tk.low==='type'){P.next();order.push('type');P.typeSec(tk)}
+    else if(tk.t==='id'&&tk.low==='var'){P.next();order.push('var');P.varSec(tk)}
+    else if(tk.t==='id'&&tk.low==='begin'){notes.push('Раздел операторов begin … end на этом уроке не проверяется.');break}
+    else throw new PErr(tk.line,`Ожидается служебное слово const, type или var, а встретилось «${show(tk)}».`,tk.t==='id'?'Возможно, пропущено слово const, type или var, или опечатка в нём.':'')}
+  if(!order.length)throw new PErr(1,'Описаний нет.','Начните с const, type или var.');
+  const rank={const:0,type:1,var:2};
+  for(let i=1;i<order.length;i++)if(rank[order[i]]<rank[order[i-1]]){notes.push('Разделы идут не в порядке const → type → var. Turbo Pascal и Free Pascal это разрешают, но принят именно такой порядок.');break}
+  return {decls:P.decls,scope,notes};
+}
+
+function parseValue(text,scope){
+  const toks=tokenize(text);const P=makeParser(toks,scope);const v=P.constant();
+  if(P.peek().t!=='eof'){const tk=P.peek();throw new PErr(1,`Лишнее после значения: «${show(tk)}».`,P.isSym(tk,',')&&toks[0].t==='num'?'Дробную часть отделяют точкой: 3.5.':'')}
+  return v;
+}
+function compat(t,val,raw){
+  const tb=baseOf(t),vb=baseOf(val.type);const vs=fmtVal(val.type,val.v);
+  const rng=()=>{if(t.kind==='range'&&(ordv(t,val.v)<ordv(t,t.lo)||ordv(t,val.v)>ordv(t,t.hi)))return {ok:false,msg:`${vs} не входит в интервал ${fmtVal(t.base,t.lo)}..${fmtVal(t.base,t.hi)}.`};return {ok:true}};
+  switch(tb.kind){
+    case 'int':if(vb.kind==='int')return rng();if(vb.kind==='real')return {ok:false,msg:`${vs} — вещественное число, а переменная целого типа. Дробная часть не поместится.`};break;
+    case 'real':if(vb.kind==='int'||vb.kind==='real')return {ok:true,msg:vb.kind==='int'?`Целое число подходит и для real: хранится как ${vs}.0`:''};break;
+    case 'bool':if(vb.kind==='bool')return {ok:true};if(vb.kind==='string'&&/^(true|false)$/i.test(val.v))return {ok:false,msg:`${vs} в апострофах — это строка. Логическое значение пишут без апострофов: ${val.v.toLowerCase()}.`};break;
+    case 'char':if(vb.kind==='char')return rng();if(vb.kind==='string')return {ok:false,msg:`${vs} — строка из ${val.v.length} символов, а в char помещается ровно один символ.`};break;
+    case 'string':if(vb.kind==='char'||vb.kind==='string')return {ok:true};break;
+    case 'enum':if(vb===tb)return rng();if(vb.kind==='string'&&tb.values.some(x=>x.toLowerCase()===String(val.v).toLowerCase()))return {ok:false,msg:`${vs} в апострофах — это строка. Значение перечисления пишут без апострофов: ${val.v}.`};break;
+  }
+  let extra='';if(tb.kind==='int'&&vb.kind==='string'&&/^-?\d+$/.test(val.v))extra=' Цифры в апострофах — это текст, а не число.';
+  return {ok:false,msg:`Тип не совпадает: переменной типа ${typeName(t)} нужно ${kindRu(t)}, а ${vs} — ${kindRu(val.type)}.${extra}`};
+}
+
+/* ---------- railroad diagrams ---------- */
+function rail(el,items,loops,cap){
+  const G=36,H=30,Y=34;let x=34;const pos=[];
+  items.forEach(it=>{const w=Math.max(it.text.length*(it.term?8.2:7.6)+26,34);pos.push({x,w});x+=w+G});
+  const endX=x-G+28;const maxL=Math.max(0,...loops.map(l=>l.level));const Hh=Y+H/2+maxL*34+16;
+  let s=`<svg width="${endX+16}" height="${Hh}" viewBox="0 0 ${endX+16} ${Hh}" role="img" aria-label="${esc(cap||'Синтаксическая диаграмма')}">`;
+  s+=`<defs><marker id="m${el.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ar"/></marker></defs>`;
+  s+=`<circle cx="12" cy="${Y}" r="5" class="nt"/>`;
+  s+=`<path class="ln" d="M17,${Y} L${pos[0].x},${Y}" marker-end="url(#m${el.id})"/>`;
+  pos.forEach((p,i)=>{if(i<pos.length-1)s+=`<path class="ln" d="M${p.x+p.w},${Y} L${pos[i+1].x},${Y}" marker-end="url(#m${el.id})"/>`});
+  const last=pos[pos.length-1];s+=`<path class="ln" d="M${last.x+last.w},${Y} L${endX-6},${Y}" marker-end="url(#m${el.id})"/><circle cx="${endX}" cy="${Y}" r="5" class="nt"/>`;
+  loops.forEach(l=>{const jr=pos[l.to].x+pos[l.to].w+G/2,jl=pos[l.from].x-G/2,yb=Y+l.level*34;
+    s+=`<path class="ln" d="M${jr-8},${Y} Q${jr},${Y} ${jr},${Y+8} L${jr},${yb-8} Q${jr},${yb} ${jr-8},${yb} L${jl+8},${yb} Q${jl},${yb} ${jl},${yb-8} L${jl},${Y+8} Q${jl},${Y} ${jl+8},${Y}"/>`;
+    const mx=(jl+jr)/2;
+    if(l.via){const w=l.via.length*8.2+26;s+=`<rect x="${mx-w/2}" y="${yb-12}" width="${w}" height="24" rx="12" class="tm"/><text x="${mx}" y="${yb+4.5}" text-anchor="middle">${esc(l.via)}</text>`;
+      s+=`<path class="ar" d="M${mx-w/2-6},${yb-5} L${mx-w/2-14},${yb} L${mx-w/2-6},${yb+5} z"/>`}
+    else s+=`<path class="ar" d="M${mx+4},${yb-5} L${mx-6},${yb} L${mx+4},${yb+5} z"/>`});
+  items.forEach((it,i)=>{const p=pos[i];
+    if(it.term)s+=`<rect x="${p.x}" y="${Y-H/2}" width="${p.w}" height="${H}" rx="${H/2}" class="tm"/><text x="${p.x+p.w/2}" y="${Y+4.5}" text-anchor="middle" font-weight="600">${esc(it.text)}</text>`;
+    else s+=`<rect x="${p.x}" y="${Y-H/2}" width="${p.w}" height="${H}" rx="3" class="nt"/><text x="${p.x+p.w/2}" y="${Y+4.5}" text-anchor="middle" class="i">${esc(it.text)}</text>`});
+  el.innerHTML=s+'</svg>'+(cap?`<div class="small muted" style="margin-top:4px;white-space:normal">${esc(cap)}</div>`:'');
+}
+const T=t=>({text:t,term:true}),N=t=>({text:t,term:false});
+rail($('#rail-const'),[T('const'),N('идентификатор'),T('='),N('константа'),T(';')],[{from:1,to:4,level:1}],'Синтаксическая диаграмма раздела const: петля снизу означает «повторить сколько угодно раз»');
+rail($('#rail-type'),[T('type'),N('идентификатор'),T('='),N('тип'),T(';')],[{from:1,to:4,level:1}],'Синтаксическая диаграмма раздела type');
+rail($('#rail-var'),[T('var'),N('идентификатор'),T(':'),N('тип'),T(';')],[{from:1,to:1,level:1,via:','},{from:1,to:4,level:2}],'Синтаксическая диаграмма раздела var: через запятую можно перечислить несколько имён');
+
+/* ---------- 1. sort game ---------- */
+const SORT=[
+  ['Число дней в неделе','c','7 всегда.'],['Температура воздуха за окном','v','Меняется в течение дня.'],
+  ['Год основания Кишинёва (1436)','c','История не меняется.'],['Курс лея к евро','v','Меняется каждый день.'],
+  ['Количество минут в часе','c','Всегда 60.'],['Средний балл ученика','v','Меняется с каждой новой оценкой.'],
+  ['Ускорение свободного падения 9.81','c','Для школьных задач — постоянная величина.'],['Число просмотров видео','v','Растёт с каждым просмотром.'],
+  ['Максимальная оценка (10)','c','В системе оценивания Молдовы это всегда 10.'],['Ваш ответ в тесте','v','Ученик может его изменить.']
+];
+let sortSel=null;const sortTried=new Set();let sortLeft=SORT.length;
+const sc=$('#sort-chips');
+SORT.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=s[0];b.dataset.i=i;
+  b.onclick=()=>{sc.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');sortSel=i};sc.appendChild(b)});
+function sortDrop(bin){const fb=$('#sort-fb');if(sortSel===null){fb.className='feedback';fb.textContent='Сначала выберите карточку.';return}
+  const s=SORT[sortSel],chip=sc.querySelector(`[data-i="${sortSel}"]`);
+  if(s[1]===bin){chip.classList.remove('sel');chip.classList.add('done');const it=document.createElement('span');it.className='placed';it.textContent=s[0];$('#bin-'+bin+' .items').appendChild(it);
+    if(!sortTried.has(sortSel))addPts(1);fb.className='feedback ok';fb.textContent='Верно. '+s[2];sortSel=null;sortLeft--;if(!sortLeft)fb.textContent+=' Все карточки разложены!'}
+  else{sortTried.add(sortSel);fb.className='feedback err';fb.textContent='Подумайте ещё. '+(bin==='c'?'Может ли это значение измениться, пока программа работает?':'Бывает ли так, что это значение другое?')}}
+$('#bin-c').onclick=()=>sortDrop('c');$('#bin-v').onclick=()=>sortDrop('v');
+
+/* ---------- 2. structure ---------- */
+document.querySelectorAll('#struct .sblock').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.k;document.querySelectorAll('#struct .sblock').forEach(x=>x.classList.toggle('dim',x!==b));
+  const info={p:'Заголовок необязателен в Turbo Pascal, но его принято писать. После имени программы ставится точка с запятой.',
+    c:'<b>const</b> — константы. Их значения задаются один раз и не меняются. Попытка написать в программе <code>MaxMark := 12;</code> вызовет ошибку компиляции.',
+    t:'<b>type</b> — собственные типы. Сам тип не занимает память под данные: это шаблон, по которому потом создают переменные.',
+    v:'<b>var</b> — переменные. Компьютер выделяет под каждую ячейку памяти нужного размера: под <code>real</code> больше, чем под <code>boolean</code>.',
+    b:'<b>begin … end.</b> — действия. Здесь можно пользоваться только тем, что описано выше. После последнего <code>end</code> ставится точка.'}[k];
+  $('#struct-info').innerHTML=info}));
+
+/* ---------- 3. const type quiz ---------- */
+const CQ=[['2026','integer','Целое число без точки.'],['-15','integer','Знак минус не меняет тип: это целое число.'],['9.81','real','Есть десятичная точка, значит real.'],
+  ['1.5E3','real','Запись с порядком: 1.5·10³ = 1500.0. Это real, даже если значение «круглое».'],["'Я'",'char','Один символ в апострофах — char.'],
+  ["'Кишинёв'",'string','Несколько символов в апострофах — string.'],['false','boolean','true и false — значения логического типа.'],
+  ["'5'",'char','Ловушка: цифра в апострофах — это символ, а не число. С ним нельзя выполнять арифметику.'],['5.0','real','Ловушка: точка делает число вещественным, хотя дробная часть нулевая.']];
+const OPTS=['integer','real','char','string','boolean'];
+const cqEl=$('#ctype-quiz');
+CQ.forEach(q=>{const r=document.createElement('div');r.className='qrow';r.innerHTML=`<span class="lit">${esc(q[0])}</span><div class="opts"></div><div class="why" hidden></div>`;
+  const o=r.querySelector('.opts');let tried=false,done=false;
+  OPTS.forEach(op=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=op;
+    b.onclick=()=>{if(done)return;if(op===q[1]){b.classList.add('right');done=true;if(!tried)addPts(1);const w=r.querySelector('.why');w.hidden=false;w.textContent=q[2]}else{b.classList.add('wrong');tried=true}};o.appendChild(b)});
+  cqEl.appendChild(r)});
+
+/* ---------- 4. builders ---------- */
+function hlDecl(s){return esc(s).replace(/\b(type|const|var)\b/g,'<span class="kt">$1</span>').replace(/(&#39;|')[^']*'/g,m=>'<span class="str">'+m+'</span>')}
+function errBox(e){return `<div class="status err">${esc(e.msg)}${e.hint?`<span class="hint">${esc(e.hint)}</span>`:''}</div>`}
+function buildEnum(){const nm=$('#en-name').value.trim()||'?';const vals=$('#en-vals').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const src=`type\n  ${nm} = (${vals.join(', ')});`;$('#en-code').innerHTML=hlDecl(src);
+  try{const r=analyze(src);const t=r.decls[0].type;
+    $('#en-out').innerHTML=`<div class="small" style="margin-bottom:6px">Множество значений: ${t.values.length} шт. Номер <code>ord</code> начинается с 0.</div><div class="vals">${t.values.map((v,i)=>`<span class="val"><i>${i}</i>${esc(v)}</span>`).join('')}</div><p class="small muted" style="margin-top:8px">Значения упорядочены: <code>${esc(t.values[0])} &lt; ${esc(t.values[t.values.length-1]||t.values[0])}</code>${t.values.length>1?`, <code>succ(${esc(t.values[0])}) = ${esc(t.values[1])}</code>`:''}.</p>`}
+  catch(e){$('#en-out').innerHTML=e instanceof PErr?errBox(e):'' }}
+function buildIv(){const nm=$('#iv-name').value.trim()||'?',lo=$('#iv-lo').value.trim(),hi=$('#iv-hi').value.trim();
+  const needEnum=/^[A-Za-z_]/.test(lo)&&!/^(true|false|maxint)$/i.test(lo);
+  const pre=needEnum?`type\n  Day = (Luni, Marti, Miercuri, Joi, Vineri);\n`:'type\n';
+  const src=`${pre}  ${nm} = ${lo}..${hi};`;$('#iv-code').innerHTML=hlDecl(src);
+  try{const r=analyze(src);const t=r.decls[r.decls.length-1].type;const a=ordv(t,t.lo),b=ordv(t,t.hi),cnt=b-a+1;const list=[];
+    for(let k=a;k<=Math.min(b,a+19);k++){const v=t.base.kind==='char'?String.fromCharCode(k):t.base.kind==='bool'?!!k:k;list.push(fmtVal(t.base,v))}
+    $('#iv-out').innerHTML=`<div class="small" style="margin-bottom:6px">Базовый тип: <b>${esc(typeName(t.base))}</b>. Значений: <b>${cnt}</b>.</div><div class="vals">${list.map(v=>`<span class="val">${esc(v)}</span>`).join('')}${cnt>20?'<span class="val">…</span>':''}</div>`}
+  catch(e){$('#iv-out').innerHTML=e instanceof PErr?errBox(e):''}}
+['#en-name','#en-vals'].forEach(s=>$(s).addEventListener('input',buildEnum));
+['#iv-name','#iv-lo','#iv-hi'].forEach(s=>$(s).addEventListener('input',buildIv));
+document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{const [l,h]=b.dataset.iv.split(',');$('#iv-lo').value=l;$('#iv-hi').value=h;buildIv()});
+buildEnum();buildIv();
+
+/* ---------- 5. boxes ---------- */
+const BOX_SRC=`const MaxMark = 10;
+type Mark = 1..MaxMark;
+  Day = (Luni, Marti, Miercuri, Joi, Vineri);
+var age: integer; height: real; initial: char; city: string;
+  passed: boolean; grade: Mark; today: Day;`;
+const boxScope=analyze(BOX_SRC).scope;
+const BOXV=['age','height','initial','city','passed','grade','today'];
+const BCHIPS=['16','1.72',"'A'","'Кишинёв'",'true','9','11','Joi',"'Luni'",'3.5',"'AB'",'0',"'false'",'-3'];
+let bSel=null;const bTried=new Set();let bLeft=BCHIPS.length;
+const bc=$('#box-chips'),bx=$('#boxes');
+BCHIPS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='chip mono';b.textContent=c;b.dataset.i=i;
+  b.onclick=()=>{bc.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');bSel=i};bc.appendChild(b)});
+BOXV.forEach(v=>{const e=boxScope.get(v);const b=document.createElement('button');b.type='button';b.className='box';
+  b.innerHTML=`<span class="bn">${v}</span><span class="bty">${esc(typeName(e.type))}</span><span class="bv">?</span>`;
+  b.onclick=()=>{const fb=$('#box-fb');if(bSel===null){fb.className='feedback';fb.textContent='Сначала выберите значение.';return}
+    const raw=BCHIPS[bSel];let res;try{res=compat(e.type,parseValue(raw,boxScope),raw)}catch(er){res={ok:false,msg:er.msg}}
+    b.classList.remove('flash-ok','flash-err');void b.offsetWidth;
+    if(res.ok){b.classList.add('flash-ok');b.querySelector('.bv').textContent=raw;const chip=bc.querySelector(`[data-i="${bSel}"]`);chip.classList.remove('sel');chip.classList.add('done');
+      if(!bTried.has(bSel))addPts(1);fb.className='feedback ok';fb.textContent=`${v} := ${raw};  Подходит. ${res.msg||''}`;bSel=null;bLeft--;if(!bLeft)fb.textContent+=' Все значения разложены!'}
+    else{b.classList.add('flash-err');bTried.add(bSel);fb.className='feedback err';fb.textContent=`${v} := ${raw};  Ошибка: ${res.msg}`}};
+  bx.appendChild(b)});
+
+/* ---------- 6. lab ---------- */
+const EX1=`program Journal;
+const
+  MaxMark = 10;
+  School  = 'Лицей №1';
+type
+  Mark = 1..MaxMark;
+  Day  = (Luni, Marti, Miercuri, Joi, Vineri);
+var
+  pupil, teacher : string;
+  grade   : Mark;
+  today   : Day;
+  average : real;
+  level   : 1..3;`;
+const EX2=`const
+  Pi2 = 6.28;
+  Year := 2026;
+var
+  count: integer;`;
+const EX3=`{ Школьная библиотека: допишите описания }
+const
+  MaxBooks = 5;      { сколько книг можно взять }
+
+type
+  Genre = (Novel, Poetry, Science);
+
+var
+  title  : string;
+  genre  : Genre;
+`;
+let labScope=null;
+function runLab(){const src=$('#lab-src').value;const lines=src.split('\n');
+  const listing=bad=>`<div class="listing">${lines.map((l,i)=>`<div class="${i+1===bad?'bad':''}"><span>${i+1}</span>${esc(l)||' '}</div>`).join('')}</div>`;
+  try{const r=analyze(src);labScope=r.scope;
+    const C=r.decls.filter(d=>d.cat==='const'),Ty=r.decls.filter(d=>d.cat==='type'),V=r.decls.filter(d=>d.cat==='var');
+    $('#lab-status').innerHTML=`<div class="status ok">Компиляция прошла успешно. Констант: ${C.length}, типов: ${Ty.length}, переменных: ${V.length}.</div>`;
+    $('#lab-listing').innerHTML='';
+    const col=(title,cls,arr,f)=>arr.length?`<div class="col"><h4 class="k${cls}">${title}</h4>${arr.map(f).join('')}</div>`:'';
+    const valSet=t=>{const b=baseOf(t);if(b.kind==='enum'&&t.kind!=='range')return `${b.values.length} значений`;if(t.kind==='range'){const n=ordv(t,t.hi)-ordv(t,t.lo)+1;return `${n} значений`}if(t.kind==='string'&&t.max)return `до ${t.max} символов`;return {int:'целые числа',real:'дробные числа',bool:'true / false',char:'один символ',string:'текст',enum:''}[b.kind]};
+    $('#lab-mem').innerHTML=col('Константы','c',C,d=>`<div class="mitem c"><b>${esc(d.name)}</b><span>= ${esc(fmtVal(d.type,d.v))}</span><small>${esc(typeName(baseOf(d.type)))}, не меняется</small></div>`)
+      +col('Типы','t',Ty,d=>`<div class="mitem t"><b>${esc(d.name)}</b><span>${d.alias?'= '+esc(typeName(d.type)):esc(d.type.kind==='enum'?'('+d.type.values.join(', ')+')':typeName({...d.type,name:null}))}</span><small>${d.alias?'идентичен типу '+esc(typeName(d.type)):valSet(d.type)}</small></div>`)
+      +col('Переменные','v',V,d=>`<div class="mitem v"><b>${esc(d.name)}</b><span>: ${esc(typeName(d.type))}</span><small>${valSet(d.type)}; значение пока не определено</small></div>`)
+      +(r.notes.length?`<div class="notes">${r.notes.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:'');
+  }catch(e){if(!(e instanceof PErr))throw e;labScope=null;
+    $('#lab-status').innerHTML=`<div class="status err"><b>Ошибка в строке ${e.line}:</b> ${esc(e.msg)}${e.hint?`<span class="hint">${esc(e.hint)}</span>`:''}</div>`;
+    $('#lab-listing').innerHTML=listing(e.line);$('#lab-mem').innerHTML=''}}
+function runAsg(){const out=$('#asg-out');const s=$('#asg').value.trim();
+  if(!labScope){out.className='feedback err';out.textContent='Сначала исправьте ошибки в разделе описаний.';return}
+  let m=/^([A-Za-z_][A-Za-z0-9_]*)\s*(:=|=)\s*(.+?);?\s*$/.exec(s);
+  if(!m){out.className='feedback err';out.textContent='Запишите присваивание так: имя := значение';return}
+  if(m[2]==='='){out.className='feedback err';out.textContent='Присваивание пишется «:=». Одиночный знак «=» в программе означает сравнение.';return}
+  const e=labScope.get(m[1].toLowerCase());
+  if(!e){out.className='feedback err';out.textContent=`Имя «${m[1]}» не описано.`;return}
+  if(e.cat==='const'){out.className='feedback err';out.textContent=`«${m[1]}» — константа. Её значение ${fmtVal(e.type,e.v)} задано в разделе const и в программе не меняется.`;return}
+  if(e.cat!=='var'){out.className='feedback err';out.textContent=`«${m[1]}» — ${e.cat==='type'?'тип':'значение перечисления'}, присвоить ему ничего нельзя.`;return}
+  let res;try{const v=parseValue(m[3],labScope);res=compat(e.type,v,m[3])}catch(er){res={ok:false,msg:er.msg+(er.hint?' '+er.hint:'')}}
+  out.className='feedback '+(res.ok?'ok':'err');out.textContent=res.ok?`Допустимо. ${res.msg||''}`:`Ошибка: ${res.msg}`}
+$('#lab-run').onclick=runLab;$('#asg-run').onclick=runAsg;
+$('#asg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runAsg()}});
+$('#lab-src').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runLab()}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const t=e.target,a=t.selectionStart;t.setRangeText('  ',a,t.selectionEnd,'end')}});
+$('#ex1').onclick=()=>{$('#lab-src').value=EX1;runLab()};$('#ex2').onclick=()=>{$('#lab-src').value=EX2;runLab()};$('#ex3').onclick=()=>{$('#lab-src').value=EX3;runLab();$('#lab-src').focus()};
+$('#lab-src').value=EX1;runLab();
+
+/* ---------- 7. find error ---------- */
+const FE=[
+  ['const',0],['  Days = 7;',0],['  G = 9,81;',1,'Дробную часть отделяют точкой: 9.81.'],["  School := 'Liceu';",1,'В const пишут «=», а не «:=».'],
+  ['type',0],['  Mark = 1..10;',0],['  Part = 0.5..2.5;',1,'Интервал нельзя строить из вещественных чисел.'],['  Color = (Red, Green, Blue);',0],
+  ['var',0],['  2pupils: integer;',1,'Имя не может начинаться с цифры.'],['  name, city: string;',0],['  avg = real;',1,'В var после имени ставят двоеточие: avg: real;'],
+  ['  end: char;',1,'end — служебное слово, его нельзя брать как имя.'],['  paint: Color;',0]];
+const feEl=$('#fe');let feChecked=false;
+function feRender(){feEl.innerHTML='';feChecked=false;$('#fe-fb').textContent='';
+  FE.forEach((l,i)=>{const hdr=/^(const|type|var)$/.test(l[0]);const b=document.createElement(hdr?'div':'button');if(!hdr)b.type='button';b.className='feline'+(hdr?' hdr':'');b.innerHTML=`<span class="n">${i+1}</span><span>${hlDecl(l[0])}</span>`;
+    if(!hdr)b.onclick=()=>{if(feChecked)return;b.classList.toggle('mark');b.setAttribute('aria-pressed',b.classList.contains('mark'))};b.dataset.i=i;feEl.appendChild(b)})}
+$('#fe-check').onclick=()=>{if(feChecked)return;feChecked=true;let hit=0,fp=0;const total=FE.filter(l=>l[1]).length;
+  feEl.querySelectorAll('.feline').forEach(b=>{const l=FE[b.dataset.i];const m=b.classList.contains('mark');b.classList.remove('mark');
+    if(l[1]){b.classList.add(m?'hit':'miss');b.insertAdjacentHTML('beforeend',`<span class="ex">${m?'Найдено. ':'Пропущено. '}${esc(l[2])}</span>`);if(m)hit++}
+    else if(m){fp++;b.classList.add('miss');b.insertAdjacentHTML('beforeend','<span class="ex">Здесь ошибки нет.</span>')}});
+  addPts(hit);const fb=$('#fe-fb');fb.className='feedback '+(hit===total&&!fp?'ok':'');fb.textContent=`Найдено ${hit} из ${total}${fp?`, лишних отметок: ${fp}`:''}.`};
+$('#fe-reset').onclick=feRender;feRender();
+
+/* ---------- 8. test ---------- */
+const Q=[
+  ['В каком разделе объявляют константы?',['var','const','type','begin … end'],1,'Константы объявляют в разделе const.'],
+  ['Какая запись верная?',['const N := 10;','const N: 10;','const N = 10;','var N = 10;'],2,'В const используется знак «=».'],
+  ["Какого типа константа  C = 'Z'; ?",['string','char','integer','boolean'],1,'Один символ в апострофах — char.'],
+  ['N — константа. Что произойдёт при  N := 20;  в программе?',['N станет равным 20','Ошибка компиляции','N станет равным 0','Ничего не изменится, ошибки нет'],1,'Значение константы изменить нельзя, компилятор сообщит об ошибке.'],
+  ['Какой из типов интервальный?',['(Red, Green)','real','1..10',"'a'"],2,'Интервал записывают через две точки.'],
+  ['Какие значения может принимать переменная  x: 3..6; ?',['3 и 6','3, 4, 5, 6','любые от 3.0 до 6.0','4 и 5'],1,'Интервал включает обе границы и все целые между ними.'],
+  ['Почему нельзя объявить  type T = 0.0..1.0; ?',['Слишком маленький интервал','Нельзя начинать с нуля','real не порядковый тип','Нужно писать в разделе var'],2,'У вещественных чисел нет «следующего» значения.'],
+  ['Сколько переменных описано?   var a, b, c: integer;  x: real;',['2','3','4','1'],2,'a, b, c и x — четыре переменные.'],
+  ['Какой порядок разделов принят в Pascal?',['var → type → const','const → type → var','type → const → var','порядок неважен и не принят'],1,'const → type → var: каждое имя описано до использования.']];
+const qf=$('#quiz');
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="qt">${i+1}. ${esc(q[0])}</div><div class="ans">${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" id="q${i}_${j}" value="${j}"><span class="mono">${esc(a)}</span></label>`).join('')}</div><div class="ex" hidden></div>`;qf.appendChild(d)});
+let quizDone=false;
+$('#quiz-check').onclick=()=>{if(quizDone)return;let ok=0,miss=0;
+  Q.forEach((q,i)=>{const sel=qf.querySelector(`input[name=q${i}]:checked`);if(!sel){miss++;return}});
+  if(miss){$('#quiz-res').textContent=`Ответьте на все вопросы (осталось ${miss}).`;return}
+  quizDone=true;
+  Q.forEach((q,i)=>{const sel=qf.querySelector(`input[name=q${i}]:checked`);const v=+sel.value;const box=qf.children[i];
+    box.querySelectorAll('label').forEach((l,j)=>{if(j===q[2])l.classList.add('right');else if(j===v)l.classList.add('wrong')});
+    if(v===q[2])ok++;else{const ex=box.querySelector('.ex');ex.hidden=false;ex.textContent=q[3]}
+    box.querySelectorAll('input').forEach(x=>x.disabled=true)});
+  addPts(ok);const mark=Math.max(1,Math.round(ok/Q.length*10));
+  $('#quiz-res').textContent=`${ok} из ${Q.length} · ориентировочно ${mark} из 10`};
+$('#quiz-reset').onclick=()=>{quizDone=false;qf.reset();qf.querySelectorAll('label').forEach(l=>l.classList.remove('right','wrong'));qf.querySelectorAll('input').forEach(x=>x.disabled=false);qf.querySelectorAll('.ex').forEach(x=>x.hidden=true);$('#quiz-res').textContent=''};
+
+/* ---------- 9. reflection ---------- */
+const RF=['Я отличаю константу от переменной','Я записываю раздел const без ошибок','Я могу описать перечисление и интервал','Я описываю переменные в разделе var','Я определяю тип константы по записи'];
+let saved={};try{saved=JSON.parse(pageStore.getItem('u12-refl')||'{}')}catch(e){}
+const rf=$('#refl');
+RF.forEach((t,i)=>{const r=document.createElement('div');r.className='rrow';r.innerHTML=`<span class="small">${esc(t)}</span><div class="lights">${[['g','Понял'],['y','Почти'],['r','Нужна помощь']].map(([c,l])=>`<button type="button" class="light ${c}${saved[i]===c?' on':''}" data-c="${c}">${l}</button>`).join('')}</div>`;
+  r.querySelectorAll('.light').forEach(b=>b.onclick=()=>{r.querySelectorAll('.light').forEach(x=>x.classList.remove('on'));b.classList.add('on');saved[i]=b.dataset.c;try{pageStore.setItem('u12-refl',JSON.stringify(saved))}catch(e){}});
+  rf.appendChild(r)});
+})();
+</script>
+
+</body></html>

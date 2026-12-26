@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='ano-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poster: Tipuri de date definite explicit și anonime</title>
+<style>
+  :root {
+    --paper: #E9ECE6;
+    --card: #F6F8F4;
+    --paper-2: #DDE3DB;
+    --ink: #1B2A2F;
+    --ink-soft: #4A5A5F;
+    --drawer: #1F6F6B;
+    --drawer-dark: #164F4C;
+    --signal: #E0592A;
+    --ochre: #E8B04B;
+    --ok: #2E7D4F;
+    --bad: #B23A3A;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    min-height: 800px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 14px;
+  }
+
+  h1 { font-size: clamp(30px, 4.6vw, 48px); }
+  h2 { font-size: clamp(26px, 3.6vw, 36px); }
+  h3 { font-size: 22px; }
+
+  p { margin: 0 0 14px; max-width: 64ch; }
+
+  code { font-family: var(--mono); font-size: 0.92em; }
+
+  /* */
+  .top {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 26px 0 0;
+  }
+
+  .top h1 {
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .top .sub {
+    color: #C9D4CF;
+    margin-bottom: 22px;
+    font-size: 16px;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .nav button {
+    font: inherit;
+    font-size: 15px;
+    background: transparent;
+    color: #C9D4CF;
+    border: none;
+    border-bottom: 4px solid transparent;
+    padding: 12px 16px 10px;
+    cursor: pointer;
+  }
+
+  .nav button:hover { color: #fff; }
+
+  .nav button[aria-selected="true"] {
+    color: #fff;
+    border-bottom-color: var(--ochre);
+  }
+
+  .progress {
+    height: 4px;
+    background: #2F3F45;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--ochre);
+    transition: width 0.3s ease;
+  }
+
+  /* */
+  .stage {
+    padding: 48px 0 64px;
+    min-height: 480px;
+  }
+
+  .panel[hidden] { display: none; }
+
+  .panel-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding-top: 22px;
+    border-top: 2px solid var(--ink);
+    flex-wrap: wrap;
+  }
+
+  .panel-foot .count {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .btn {
+    font: inherit;
+    font-size: 15px;
+    padding: 10px 18px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+  }
+
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .lead {
+    font-size: 20px;
+    color: var(--ink-soft);
+    max-width: 42ch;
+  }
+
+  .cabinet {
+    background: var(--drawer-dark);
+    padding: 18px;
+    border-radius: 6px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .drawer {
+    background: var(--drawer);
+    border: 2px solid #0E3B39;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #F4F7F3;
+    font-size: 15px;
+  }
+
+  .drawer:last-of-type { margin-bottom: 0; }
+
+  .drawer .name { font-family: var(--mono); font-size: 14px; }
+
+  .drawer .handle {
+    width: 56px;
+    height: 8px;
+    background: var(--ochre);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .drawer.loose {
+    background: var(--signal);
+    border-color: #A33E18;
+    transform: rotate(-1.5deg);
+    margin-left: 28px;
+  }
+
+  .drawer.loose .handle { background: #FFF3E8; }
+
+  .cabinet-note {
+    color: #F4F7F3;
+    font-size: 14px;
+    margin: 14px 4px 2px;
+    opacity: 0.85;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .callout {
+    background: var(--card);
+    border-left: 6px solid var(--ochre);
+    padding: 20px 22px;
+  }
+
+  .pre {
+    background: var(--ink);
+    color: #E8EEEA;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 18px 20px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 16px 0 0;
+  }
+
+  .pre .k { color: var(--ochre); }
+  .pre .c { color: #8FA3A0; }
+
+  .type-card {
+    min-width: 0;
+    background: var(--card);
+    padding: 30px 28px 28px;
+    border-top: 8px solid var(--drawer);
+  }
+
+  .type-card.anon { border-top-color: var(--signal); }
+
+  .type-card .tag {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .type-card ul { padding-left: 20px; margin: 12px 0 0; }
+  .type-card li { margin-bottom: 8px; }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  /* */
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+
+  .subtab {
+    font: inherit;
+    font-size: 15px;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+
+  .subtab[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .subpanel {
+    background: var(--card);
+    padding: 26px 28px;
+    border: 2px solid var(--ink);
+  }
+
+  .subpanel[hidden] { display: none; }
+
+  /* */
+  .sort-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .score {
+    font-family: var(--mono);
+    font-size: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6px 12px;
+  }
+
+  .sort-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .sort-item {
+    background: var(--card);
+    padding: 20px 22px;
+    border: 2px solid var(--ink);
+  }
+
+  .sort-item .pre { margin: 0 0 14px; font-size: 13px; }
+
+  .choice-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .choice {
+    font: inherit;
+    font-size: 15px;
+    padding: 8px 14px;
+    border: 2px solid var(--drawer);
+    background: transparent;
+    color: var(--drawer-dark);
+    cursor: pointer;
+  }
+
+  .choice:hover:not(:disabled) { background: var(--drawer); color: #fff; }
+  .choice:disabled { cursor: default; opacity: 0.55; }
+
+  .feedback { margin-top: 12px; font-size: 15px; min-height: 1.5em; }
+  .feedback.ok { color: var(--ok); font-weight: 600; }
+  .feedback.bad { color: var(--bad); font-weight: 600; }
+
+  /* */
+  .tasks { display: grid; gap: 20px; }
+
+  .task {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    padding: 22px 24px;
+  }
+
+  .task-head {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .task-num {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--signal);
+    line-height: 1;
+  }
+
+  .task h3 { margin: 0; font-size: 19px; }
+  .task p { font-size: 16px; white-space: pre-line; }
+
+  .task textarea {
+    width: 100%;
+    min-height: 110px;
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 12px;
+    border: 2px solid var(--ink-soft);
+    background: #fff;
+    color: var(--ink);
+    resize: vertical;
+    margin-top: 8px;
+  }
+
+  .task-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+  .result {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 1.4em;
+  }
+
+  .result.ok { color: var(--ok); }
+  .result.bad { color: var(--bad); }
+
+  .answer {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--paper-2);
+    border-left: 5px solid var(--ok);
+  }
+
+  .answer.show { display: block; }
+
+  .answer pre {
+    font-family: var(--mono);
+    font-size: 14px;
+    white-space: pre-wrap;
+    margin: 8px 0 0;
+  }
+
+  /* */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-top: 20px;
+  }
+
+  .summary-grid h3 { color: var(--drawer-dark); }
+
+  .summary-grid .card {
+    background: var(--card);
+    border-top: 8px solid var(--drawer);
+    padding: 24px 22px;
+  }
+
+  .summary-grid .card.anon { border-top-color: var(--signal); }
+  .summary-grid .card.how { border-top-color: var(--ochre); }
+
+  @media (max-width: 860px) {
+    .hero-grid, .split, .compare, .summary-grid { grid-template-columns: 1fr; }
+    .nav button { padding: 10px 12px 8px; font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Tipul de date: regula după care se păstrează datele</h1>
+    <p class="sub">Tipuri definite explicit și tipuri anonime. Schimbați secțiunile cu ajutorul filelor.</p>
+    <nav class="nav" role="tablist" aria-label="Secțiunile posterului">
+      <button role="tab" id="tab-idea" aria-controls="panel-idea" aria-selected="true" data-idx="0">Ideea</button>
+      <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1" data-idx="1">Comparație</button>
+      <button role="tab" id="tab-examples" aria-controls="panel-examples" aria-selected="false" tabindex="-1" data-idx="2">Exemple</button>
+      <button role="tab" id="tab-game" aria-controls="panel-game" aria-selected="false" tabindex="-1" data-idx="3">Joc</button>
+      <button role="tab" id="tab-practice" aria-controls="panel-practice" aria-selected="false" tabindex="-1" data-idx="4">Practică</button>
+      <button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" tabindex="-1" data-idx="5">Concluzii</button>
+    </nav>
+    <div class="progress" style="margin-top:14px"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- 1 -->
+  <div class="panel wrap" role="tabpanel" id="panel-idea" aria-labelledby="tab-idea">
+    <div class="hero-grid">
+      <div>
+        <h2>Ideea principală</h2>
+        <p class="lead">În program fiecare valoare are un tip: număr, text, da sau nu. Tipul poate fi descris dinainte și poate primi un nume. Sau poate fi descris chiar pe loc, fără nume.</p>
+        <p>Imaginați-vă un dulap cu sertare. Fiecare sertar are o etichetă și știți ce se află în el. Așa funcționează <strong>tipul definit explicit</strong>: a fost descris dinainte, a primit un nume și se folosește iar și iar.</p>
+        <p>Dacă însă avem nevoie de o cutie o singură dată, o punem pe masă și nu îi rezervăm un sertar. Așa funcționează <strong>tipul anonim</strong>: este descris acolo unde este nevoie de el și nu are nume.</p>
+      </div>
+      <div>
+        <div class="cabinet" aria-hidden="true">
+          <div class="drawer"><span class="name">type TOcenka</span><span class="handle"></span></div>
+          <div class="drawer"><span class="name">type TSezon</span><span class="handle"></span></div>
+          <div class="drawer"><span class="name">type TDen</span><span class="handle"></span></div>
+          <div class="drawer loose"><span class="name">var rezhim: (chtenie, zapis)</span><span class="handle"></span></div>
+          <p class="cabinet-note">Sertarele cu etichete sunt tipurile cu nume. Obiectul de pe masă este tipul anonim.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <span class="count">1 din 6</span>
+      <button class="btn" data-go="1">Mai departe: Comparație</button>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="panel wrap" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" hidden>
+    <h2>Două moduri de a descrie un tip</h2>
+    <p>Ambele exemple descriu nota și ziua săptămânii. Diferența este doar dacă tipul are sau nu un nume.</p>
+    <div class="compare">
+      <article class="type-card">
+        <h3>Tip definit explicit</h3>
+        <p class="tag">Tipul primește un nume în secțiunea <code>type</code></p>
+        <p>Numele poate fi folosit oriunde în program, ca un cuvânt din dicționar.</p>
+        <pre class="pre"><span class="c">{ descriem tipul o singură dată }</span>
+<span class="k">type</span>
+  TOcenka = <span class="k">2..10</span>;
+  TDen = (pn, vt, sr, cht, pt);
+
+<span class="k">var</span>
+  ocenka1, ocenka2: TOcenka;
+  den: TDen;</pre>
+        <ul>
+          <li>Tipul este descris o singură dată și are nume.</li>
+          <li>Se pot crea oricâte variabile de acest tip.</li>
+        </ul>
+      </article>
+      <article class="type-card anon">
+        <h3>Tip anonim</h3>
+        <p class="tag">Tipul este descris direct în declarare, fără nume</p>
+        <p>Tipul există doar acolo unde este scris. Alte locuri nu ajung la el.</p>
+        <pre class="pre"><span class="c">{ tipul este descris chiar aici, fără nume }</span>
+<span class="k">var</span>
+  ocenka: 2..10;
+  den: (pn, vt, sr, cht, pt);</pre>
+        <ul>
+          <li>Tipul nu are nume, este descris la locul folosirii.</li>
+          <li>Potrivit pentru o singură folosire.</li>
+        </ul>
+      </article>
+    </div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="0">Înapoi</button>
+      <span class="count">2 din 6</span>
+      <button class="btn" data-go="2">Mai departe: Exemple</button>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="panel wrap" role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" hidden>
+    <h2>Exemple</h2>
+    <p>Alegeți un exemplu ca să vedeți codul și explicația.</p>
+    <div class="subtabs" role="tablist" aria-label="Exemple de cod">
+      <button class="subtab" role="tab" id="st-1" aria-controls="sp-1" aria-selected="true" data-sub="sp-1">Enumerare</button>
+      <button class="subtab" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1" data-sub="sp-2">Folosire repetată</button>
+      <button class="subtab" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1" data-sub="sp-3">Subdomeniu</button>
+    </div>
+    <div class="subpanel" role="tabpanel" id="sp-1" aria-labelledby="st-1">
+      <p>Un tip dintr-o listă de valori date dinainte. Este comod pentru zilele săptămânii, culori, regimuri de lucru.</p>
+      <pre class="pre"><span class="k">type</span> TDen = (pn, vt, sr, cht, pt, sb, vs);
+<span class="k">var</span> segodnya: TDen;
+<span class="c">{ variabila primește doar valori din listă }</span></pre>
+    </div>
+    <div class="subpanel" role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
+      <p>Tipul a fost descris o singură dată și a primit un nume. Apoi folosim acest nume de oricâte ori.</p>
+      <pre class="pre"><span class="k">type</span> TOcenka = 2..10;
+<span class="k">var</span>
+  ocenka1, ocenka2, ocenka3: TOcenka;
+<span class="c">{ toate trei variabilele au unul și același tip }</span></pre>
+    </div>
+    <div class="subpanel" role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
+      <p>Un tip care limitează valorile la un interval. Programul nu permite înscrierea unui număr din afara lui.</p>
+      <pre class="pre"><span class="k">type</span> TOcenka = 2..10;
+<span class="k">var</span> ball: TOcenka;
+<span class="c">{ ball poate fi doar de la 2 la 10 }</span>
+<span class="c">{ varianta anonimă: var ball: 2..10; }</span></pre>
+    </div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="1">Înapoi</button>
+      <span class="count">3 din 6</span>
+      <button class="btn" data-go="3">Mai departe: Joc</button>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="panel wrap" role="tabpanel" id="panel-game" aria-labelledby="tab-game" hidden>
+    <h2>Joc: numiți tipul</h2>
+    <p>Citiți declararea și alegeți: tip explicit (cu nume) sau anonim (fără nume). Explicația apare imediat.</p>
+    <div class="sort-head">
+      <button class="btn ghost" id="resetBtn" type="button">Ia de la început</button>
+      <div class="score" id="score" aria-live="polite">Corecte: 0 din 0</div>
+    </div>
+    <div class="sort-items" id="sortItems"></div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="2">Înapoi</button>
+      <span class="count">4 din 6</span>
+      <button class="btn" data-go="4">Mai departe: Practică</button>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="panel wrap" role="tabpanel" id="panel-practice" aria-labelledby="tab-practice" hidden>
+    <h2>Practică: scriem singuri</h2>
+    <p>Îndepliniți sarcinile în caiet sau aici. „Verifică” compară cu elementele-cheie, „Arată răspunsul” deschide rezolvarea. Numele și valorile se scriu cu litere latine simple: Pascal nu acceptă în ele diacritice.</p>
+    <div class="tasks" id="tasks"></div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="3">Înapoi</button>
+      <span class="count">5 din 6</span>
+      <button class="btn" data-go="5">Mai departe: Concluzii</button>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="panel wrap" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" hidden>
+    <h2>Ce trebuie reținut</h2>
+    <div class="summary-grid">
+      <div class="card">
+        <h3>Tip explicit</h3>
+        <p>Este descris separat și primește un nume. Folosiți-l dacă tipul este necesar în mai multe locuri.</p>
+      </div>
+      <div class="card anon">
+        <h3>Tip anonim</h3>
+        <p>Este descris direct în declararea variabilei, fără nume. Potrivit pentru un singur loc.</p>
+      </div>
+      <div class="card how">
+        <h3>Cum alegem</h3>
+        <p>Întrebați-vă: mai este nevoie de acest tip și în altă parte? Dacă da, dați-i un nume.</p>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn ghost" data-go="4">Înapoi</button>
+      <span class="count">6 din 6</span>
+      <button class="btn" data-go="0">La început</button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="wrap" style="padding:0 28px 36px;font-size:14px;color:var(--ink-soft)">
+  Informatica, clasa a X-a (profil umanist). Poster interactiv.
+</footer>
+
+<script>
+  //
+  const mainTabs = Array.from(document.querySelectorAll('.nav [role="tab"]'));
+  const panels = mainTabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+  const bar = document.getElementById('progressBar');
+
+  function showPanel(idx) {
+    if (idx < 0 || idx >= panels.length) return;
+    mainTabs.forEach((t, i) => {
+      const on = i === idx;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[i].hidden = !on;
+    });
+    bar.style.width = ((idx + 1) / panels.length * 100) + '%';
+    mainTabs[idx].focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  mainTabs.forEach((t, i) => t.addEventListener('click', () => showPanel(i)));
+
+  //
+  document.querySelector('.nav').addEventListener('keydown', e => {
+    const cur = mainTabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight') { e.preventDefault(); showPanel((cur + 1) % panels.length); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showPanel((cur - 1 + panels.length) % panels.length); }
+  });
+
+  //
+  document.querySelectorAll('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => showPanel(Number(btn.dataset.go)));
+  });
+
+  showPanel(0);
+
+  //
+  const subTabs = Array.from(document.querySelectorAll('.subtab'));
+  subTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      subTabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.dataset.sub).hidden = !on;
+      });
+    });
+  });
+
+  //
+  const sortData = [
+    { code: 'type TCvet = (krasny, zeleny, siny);', kind: 'explicit',
+      why: 'Tipul cu numele TCvet este descris separat. Mai departe poate fi folosit după nume.' },
+    { code: 'var ball: 2..10;', kind: 'anon',
+      why: 'Subdomeniul este scris direct în declararea variabilei și nu are nume.' },
+    { code: 'type TDen = (pn, vt, sr, cht, pt);\nvar d1, d2: TDen;', kind: 'explicit',
+      why: 'Tipul are nume și se folosește imediat pentru două variabile.' },
+    { code: 'var cvet: (krasny, zeleny, siny);', kind: 'anon',
+      why: 'Lista valorilor este scrisă direct în declarare, fără nume de tip.' },
+    { code: 'type TMesyac = 1..12;\nvar mesyac: TMesyac;', kind: 'explicit',
+      why: 'Numele TMesyac definește subdomeniul. Poate fi folosit în alte declarări.' },
+    { code: 'var rezhim: (chtenie, zapis);', kind: 'anon',
+      why: 'Enumerarea este descrisă direct la variabilă și nu se mai folosește nicăieri.' }
+  ];
+
+  let correct = 0, answered = 0;
+  const sortBox = document.getElementById('sortItems');
+  const scoreEl = document.getElementById('score');
+
+  function renderScore() {
+    scoreEl.textContent = `Corecte: ${correct} din ${answered}`;
+  }
+
+  function buildSorter() {
+    sortBox.innerHTML = '';
+    sortData.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'sort-item';
+      card.innerHTML = `
+        <pre class="pre"></pre>
+        <div class="choice-row">
+          <button class="choice" type="button" data-answer="explicit">Explicit (cu nume)</button>
+          <button class="choice" type="button" data-answer="anon">Anonim (fără nume)</button>
+        </div>
+        <div class="feedback" aria-live="polite"></div>`;
+      card.querySelector('pre').textContent = item.code;
+      card.querySelectorAll('.choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fb = card.querySelector('.feedback');
+          const ok = btn.dataset.answer === item.kind;
+          card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+          answered++;
+          if (ok) { correct++; fb.className = 'feedback ok'; fb.textContent = 'Corect. ' + item.why; }
+          else { fb.className = 'feedback bad'; fb.textContent = 'Încă nu. ' + item.why; }
+          renderScore();
+        });
+      });
+      sortBox.appendChild(card);
+    });
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    correct = 0; answered = 0; renderScore(); buildSorter();
+  });
+
+  buildSorter();
+  renderScore();
+
+  //
+  const tasks = [
+    {
+      title: 'Tipul „Ziua săptămânii”',
+      text: 'Descrieți tipul explicit TDenNedeli, care enumeră zilele săptămânii (pn, vt, sr, cht, pt, sb, vs). Declarați variabila today de acest tip.',
+      answer: 'type\n  TDenNedeli = (pn, vt, sr, cht, pt, sb, vs);\nvar\n  today: TDenNedeli;',
+      check: t => /type/i.test(t) && /TDenNedeli\s*=\s*\(/i.test(t) && /today\s*:\s*TDenNedeli/i.test(t)
+    },
+    {
+      title: 'Tipul „Anotimpuri”',
+      text: 'Descrieți tipul explicit TSezon, care enumeră anotimpurile (zima, vesna, leto, osen). Declarați variabila sezon de acest tip.',
+      answer: 'type\n  TSezon = (zima, vesna, leto, osen);\nvar\n  sezon: TSezon;',
+      check: t => /TSezon\s*=\s*\(/i.test(t) && /sezon\s*:\s*TSezon/i.test(t)
+    },
+    {
+      title: 'Subdomeniu anonim',
+      text: 'Descrieți variabila mark, care poate primi valori de la 1 la 10. Tipul trebuie să fie anonim: nu creați pentru el un nume în secțiunea type.',
+      answer: 'var\n  mark: 1..10;',
+      check: t => /mark\s*:\s*1\s*\.\.\s*10/i.test(t) && !/\btype\b/i.test(t)
+    },
+    {
+      title: 'Găsiți greșeala',
+      text: 'În programul de mai jos este o greșeală. Ce nu este corect și cum se corectează?\n\nvar\n  ball: 2..10;\n  ball2: TOcenka;',
+      answer: 'Tipul TOcenka nu este descris. El trebuie declarat în secțiunea type, de exemplu: type TOcenka = 2..10; sau înlocuit cu tipul anonim 2..10.',
+      check: t => /TOcenka/i.test(t) && /(nu (este|e) (descris|definit|declarat)|nedeclarat|nedefinit|(trebuie|lipse[sș]te)|declar[aă]|type)/i.test(t),
+      freeText: true
+    }
+  ];
+
+  const tasksBox = document.getElementById('tasks');
+
+  tasks.forEach((task, i) => {
+    const el = document.createElement('div');
+    el.className = 'task';
+    el.innerHTML = `
+      <div class="task-head"><span class="task-num">${i + 1}</span><h3></h3></div>
+      <p></p>
+      <textarea aria-label="Răspunsul dumneavoastră la sarcina ${i + 1}" placeholder="Varianta dumneavoastră de rezolvare"></textarea>
+      <div class="task-actions">
+        <button class="btn" type="button" data-act="check">Verifică</button>
+        <button class="btn ghost" type="button" data-act="show">Arată răspunsul</button>
+      </div>
+      <div class="result" aria-live="polite"></div>
+      <div class="answer"><strong>Rezolvare:</strong><pre></pre></div>`;
+    el.querySelector('h3').textContent = task.title;
+    el.querySelector('p').textContent = task.text;
+    el.querySelector('.answer pre').textContent = task.answer;
+
+    const ta = el.querySelector('textarea');
+    const result = el.querySelector('.result');
+    const ans = el.querySelector('.answer');
+
+    el.querySelector('[data-act="check"]').addEventListener('click', () => {
+      const val = ta.value.trim();
+      if (!val) {
+        result.className = 'result bad';
+        result.textContent = 'Mai întâi scrieți răspunsul.';
+        return;
+      }
+      // Diacriticele se admit doar în comentarii { … } //
+      if (!task.freeText && /[ăâîșț]/i.test(val.replace(/\{[^}]*\}|\/\/.*/g, ''))) {
+        result.className = 'result bad';
+        result.textContent = 'În răspuns sunt litere cu diacritice. Numele în Pascal se scriu cu litere latine simple: a, i, s, t.';
+        return;
+      }
+      const ok = task.check(val);
+      result.className = 'result ' + (ok ? 'ok' : 'bad');
+      result.textContent = ok
+        ? 'Corect! Răspunsul conține elementele-cheie.'
+        : 'Încă nu coincide totul. Comparați cu rezolvarea.';
+    });
+
+    el.querySelector('[data-act="show"]').addEventListener('click', () => {
+      ans.classList.toggle('show');
+    });
+
+    tasksBox.appendChild(el);
+  });
+</script>
+
+</body>
+</html>

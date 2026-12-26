@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><script>
+// Общая часть материалов: язык и высота внутри сайта, отдельная память у каждой страницы.
+(()=>{const P='lex-ro:',own=k=>k=='inf10-lang'?k:P+k;
+window.pageStore={getItem:k=>localStorage.getItem(own(k)),setItem:(k,v)=>localStorage.setItem(own(k),v),removeItem:k=>localStorage.removeItem(own(k))};
+const inside=parent!=window,q=new URLSearchParams(location.search).get('lang');let on=null;
+addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'&&on)on({lang:e.data.lang})});
+window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
+if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
+addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unitățile lexicale ale limbajului</title>
+<meta name="description" content="Lecție interactivă de informatică pentru clasa a X-a, în limba română: unitățile lexicale ale limbajului Pascal. Elevul explorează un poster cu un program și rezolvă un lucru independent pe trei niveluri cu verificare automată.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#eef2f6;--paper:#fbfcfd;--ink:#14213d;--mute:#5b6679;--line:#cfd8e3;--ok:#157347;--bad:#b42318;
+--sym:#c2410c;--kw:#1d4ed8;--id:#15803d;--sep:#7c3aed;--num:#b91c1c;--str:#a16207;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--paper:#162238;--ink:#e8eefb;--mute:#9aa8c2;--line:#2b3b57;--ok:#4ade80;--bad:#f87171;
+--sym:#fb923c;--kw:#60a5fa;--id:#4ade80;--sep:#c4b5fd;--num:#f87171;--str:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0e1626;--paper:#162238;--ink:#e8eefb;--mute:#9aa8c2;--line:#2b3b57;--ok:#4ade80;--bad:#f87171;
+--sym:#fb923c;--kw:#60a5fa;--id:#4ade80;--sep:#c4b5fd;--num:#f87171;--str:#fbbf24}
+*{box-sizing:border-box;font-variant-ligatures:none}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Golos Text",system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 12px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:20px;margin-bottom:22px;box-shadow:6px 6px 0 var(--line)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:2px solid var(--c);color:var(--c);background:transparent;border-radius:999px;padding:5px 13px;font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--c);color:var(--paper)}
+.chip:focus-visible,.tok:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--kw);outline-offset:2px}
+.code{background:var(--bg);border-left:6px solid var(--ink);padding:14px 16px;font-size:clamp(15px,3.6vw,22px);line-height:2.1;overflow-x:auto;white-space:pre;border-radius:4px}
+.tok{color:var(--c);cursor:pointer;border-bottom:3px solid transparent;border-radius:2px}
+.tok:hover{border-bottom-color:var(--c)}
+.tok.on{background:var(--c);color:var(--paper)}
+.dim .tok:not(.hl){opacity:.18}
+.gap.show{background:radial-gradient(circle,var(--sep) 2px,transparent 2.5px) center/100% 100% no-repeat}
+.info{margin-top:14px;padding:14px 16px;border:2px dashed var(--c,var(--line));border-radius:6px;min-height:92px}
+.info b{color:var(--c)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.btn{font:600 16px "Golos Text",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+.lvl{border-left:8px solid var(--c);padding-left:16px;margin:0 0 26px}
+.lvl h3{margin:0 0 4px;font-size:20px}
+.lr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lr .mono{min-width:120px;font-size:19px}
+.lr select,.lr input{font:500 17px "JetBrains Mono",monospace;padding:7px 9px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink)}
+.lr input{width:150px}.lr select{font-family:"Golos Text",sans-serif;font-weight:600;max-width:100%}
+.lr.r-ok select,.lr.r-ok input{border-color:var(--ok)}.lr.r-bad select,.lr.r-bad input{border-color:var(--bad)}
+.lr .m{font-size:15px;font-weight:600}.r-ok .m{color:var(--ok)}.r-bad .m{color:var(--bad)}
+.res{margin-left:12px;font-weight:800}
+.note{color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Unitățile lexicale ale limbajului de programare</h1>
+<p class="sub">Informatica, clasa a X-a. Exemplele sunt scrise în limbajul Pascal. Un program este alcătuit din unități lexicale de șase tipuri.</p>
+
+<section class="card" aria-labelledby="h-poster">
+  <h2 id="h-poster">Poster: din ce este alcătuit un program</h2>
+  <div class="legend" id="legend" role="group" aria-label="Filtru după tip"></div>
+  <div class="code mono" id="code"></div>
+  <div class="row" style="margin-top:12px"><button class="btn alt" id="gapBtn" aria-pressed="false">Arată spațiile</button><span class="note">Apăsați pe orice unitate sau pe un tip de mai sus.</span></div>
+  <div class="info" id="info"><b>Indiciu.</b> Alegeți o unitate din program: aici vor apărea tipul ei și regula de scriere.</div>
+</section>
+
+<section class="card" aria-labelledby="h-self">
+  <h2 id="h-self">Lucru independent</h2>
+  <p class="sub">Trei sarcini, de la simplu la complex. Fiecare se verifică imediat cu butonul: răspunsurile corecte apar cu verde, iar greșelile cu roșu și cu explicații.</p>
+  <div class="lvl" style="--c:var(--id)"><h3>Nivelul 1. De bază: determină tipul</h3><p class="note">Alegeți tipul fiecărei unități.</p><div id="L1"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-chk="1">Verifică</button><span class="res" id="R1"></span></div></div>
+  <div class="lvl" style="--c:var(--kw)"><h3>Nivelul 2. Mediu: corectează scrierea</h3><p class="note">Fiecare unitate este scrisă greșit. Introduceți varianta corectă.</p><div id="L2"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-chk="2">Verifică</button><span class="res" id="R2"></span></div></div>
+  <div class="lvl" style="--c:var(--num)"><h3>Nivelul 3. Avansat: analizează rândul</h3>
+   <p class="note">Numărați unitățile lexicale de fiecare tip din rând. Spațiile nu se numără, iar comentariul se numără ca un singur separator.</p>
+   <div class="code mono" style="line-height:1.6;margin-bottom:8px">if (a&lt;&gt;b) then s:=s+2.5E-1; { total }</div><div id="L3"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-chk="3">Verifică</button><span class="res" id="R3"></span></div></div>
+</section>
+</main>
+<script>
+var CATS={
+sym:{n:"Simboluri speciale",d:"Semne de operații și de punctuație formate din unul sau două caractere. Simbolurile compuse nu se despart prin spațiu: := și &lt;&gt; sunt fiecare o singură unitate.",e:"+  -  *  /  =  &lt;&gt;  &lt;=  &gt;=  :=  ( )  [ ]  ,  ;  :  .  .."},
+kw:{n:"Cuvinte-cheie",d:"Cuvinte rezervate cu sens fix. Nu pot fi folosite ca nume.",e:"program  var  begin  end  if  then  for  to  do  while  repeat"},
+id:{n:"Identificatori",d:"Nume de variabile, constante, proceduri. Primul caracter este o literă latină sau _, apoi urmează litere, cifre și _. Nu conțin spații. Literele mari și mici nu se deosebesc: Summa și SUMMA sunt același nume.",e:"x1  Summa  raza_cercului"},
+sep:{n:"Separatori",d:"Spațiul, sfârșitul de rând și comentariul { … }. Ei despart unitățile vecine: fără ei begin x ar deveni un singur cuvânt, beginx.",e:"spațiu,  sfârșit de rând,  { comentariu }"},
+num:{n:"Numere",d:"Întregi (125) și reale: cu punct zecimal (3.14) sau cu factor de scală (2.5E-3 înseamnă 2,5·10⁻³). Nu se folosește virgula, iar cifrele sunt obligatorii de ambele părți ale punctului.",e:"10  -7  3.14  2.5E-3  1E6"},
+str:{n:"Șiruri de caractere",d:"Orice caractere între apostrofuri. Apostroful din interiorul șirului se scrie de două ori. Șirul vid se scrie cu două apostrofuri alăturate.",e:"'Salut'  'it''s'  ''"}
+};
+var ORDER=["sym","kw","id","sep","num","str"];
+var PROG=[[["for","kw"],[" ",0],["i","id"],[" ",0],[":=","sym"],[" ",0],["1","num"],[" ",0],["to","kw"],[" ",0],["10","num"],[" ",0],["do","kw"],["\n",0]],
+[["  ",0],["s","id"],[" ",0],[":=","sym"],[" ",0],["s","id"],[" ",0],["+","sym"],[" ",0],["2.5E-3","num"],[";","sym"],[" ",0],["{ suma }","sep"],["\n",0]],
+[["writeln","id"],["(","sym"],["'Suma = '","str"],[",","sym"],[" ",0],["s","id"],[")","sym"],[";","sym"]]];
+var $=function(i){return document.getElementById(i)};
+function col(c){return "var(--"+c+")"}
+/* poster */
+var sel=null;
+function renderPoster(){
+ var h="";
+ PROG.forEach(function(line){line.forEach(function(t){
+  if(!t[1]){h+='<span class="gap">'+t[0]+'</span>';return}
+  var hl=!sel||sel===t[1];
+  h+='<span class="tok'+(hl?' hl':'')+'" tabindex="0" role="button" data-c="'+t[1]+'" data-t="'+t[0]+'" style="--c:'+col(t[1])+'">'+t[0]+'</span>';
+ })});
+ var c=$("code");c.innerHTML=h;c.classList.toggle("dim",!!sel);gaps();
+ var lg="";ORDER.forEach(function(k){lg+='<button class="chip" data-k="'+k+'" aria-pressed="'+(sel===k)+'" style="--c:'+col(k)+'">'+CATS[k].n+'</button>'});
+ $("legend").innerHTML=lg;
+}
+function gaps(){var on=$("gapBtn").getAttribute("aria-pressed")==="true";
+ document.querySelectorAll(".gap").forEach(function(g){if(g.textContent!=="\n")g.classList.toggle("show",on)})}
+function showInfo(k,tok){
+ var i=$("info");i.style.setProperty("--c",col(k));
+ i.innerHTML=(tok?'<span class="mono">'+tok+'</span> — ':'')+'<b>'+CATS[k].n+'.</b> '+CATS[k].d+'<br><span class="note">Exemple:</span> <span class="mono">'+CATS[k].e+'</span>';
+}
+$("code").addEventListener("click",function(e){var t=e.target.closest(".tok");if(!t)return;
+ document.querySelectorAll(".tok.on").forEach(function(x){x.classList.remove("on")});t.classList.add("on");showInfo(t.dataset.c,t.dataset.t)});
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var t=e.target.closest(".tok");if(t){e.preventDefault();t.click()}}});
+$("legend").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;
+ sel=sel===b.dataset.k?null:b.dataset.k;renderPoster();if(sel)showInfo(sel,"")});
+$("gapBtn").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);
+ this.textContent=on?"Ascunde spațiile":"Arată spațiile";gaps();if(on)showInfo("sep","spațiu")});
+renderPoster();
+var KW=["program","var","const","type","begin","end","if","then","else","for","to","downto","do","while","repeat","until","case","of","and","or","not","div","mod","procedure","function","array","record","label","in","goto","with","nil","set","packed","file"];
+function idCheck(s){
+ if(!s)return"Câmpul este gol.";
+ if(/\s/.test(s))return"Identificatorul nu poate conține spații.";
+ if(/^[0-9]/.test(s))return"Identificatorul nu poate începe cu o cifră.";
+ if(/[ăâîșțşţ]/i.test(s))return"Literele cu diacritice nu se admit: doar litere latine simple, cifre și _.";
+ if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s))return"Caracter neadmis. Sunt permise litere latine, cifre și _.";
+ if(KW.indexOf(s.toLowerCase())>=0)return"„"+s+"” este cuvânt-cheie și nu poate fi folosit ca nume.";
+ return"";}
+var E=/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/,P=/^[+-]?\d+\.\d+$/;
+/* apostroful tipografic de pe telefon este acceptat */
+function norm(v){return v.trim().replace(/[‘’]/g,"'")}
+/* lucru independent */
+var A1=[["end","kw"],["<>","sym"],["Sum2","id"],["7.5E2","num"],["'Hi'","str"],["{ ok }","sep"]];
+var A2=[["2x","Începe cu o cifră. Introduceți un nume admis care începe cu x.",function(v){return !idCheck(v)&&/^x/i.test(v)}],
+["3,14","În scrierea numărului separatorul zecimal este punctul.",function(v){return P.test(v)&&Math.abs(parseFloat(v)-3.14)<1e-9}],
+['"Salut"',"Șirul se delimitează prin apostrofuri, nu prin ghilimele.",function(v){return v==="'Salut'"}],
+[": =","Simbolul compus se scrie legat.",function(v){return v===":="}],
+["1.E5","După punct este nevoie de o cifră. Scrieți 100000 cu factor de scală.",function(v){return E.test(v)&&Math.abs(parseFloat(v)-100000)<1e-6}]];
+var A3=[["kw","Cuvinte-cheie",2],["id","Identificatori",4],["sym","Simboluri speciale",6],["num","Numere",1],["str","Șiruri de caractere",0],["sep","Separatori",1]];
+(function(){var h="",o="",q=function(t){return t.replace(/</g,"&lt;").replace(/"/g,"&quot;")};ORDER.forEach(function(k){o+='<option value="'+k+'">'+CATS[k].n+'</option>'});
+ A1.forEach(function(a,i){h+='<div class="lr"><span class="mono">'+q(a[0])+'</span><select id="a'+i+'" aria-label="Tipul unității '+q(a[0])+'"><option value="">— alegeți —</option>'+o+'</select><span class="m"></span></div>'});$("L1").innerHTML=h;
+ h="";A2.forEach(function(a,i){h+='<div class="lr"><span class="mono">'+q(a[0])+'</span><input id="b'+i+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Corectare pentru '+q(a[0])+'"><span class="m"></span></div>'});$("L2").innerHTML=h;
+ h="";A3.forEach(function(a,i){h+='<div class="lr"><span style="min-width:190px;color:'+col(a[0])+';font-weight:600">'+a[1]+'</span><input type="number" min="0" id="d'+i+'" aria-label="'+a[1]+'"><span class="m"></span></div>'});$("L3").innerHTML=h})();
+function setRow(r,good,msg){r.className="lr "+(good?"r-ok":"r-bad");r.querySelector(".m").textContent=(good?"✓ ":"✗ ")+msg}
+document.querySelectorAll("[data-chk]").forEach(function(b){b.onclick=function(){var n=b.dataset.chk,rows=document.querySelectorAll("#L"+n+" .lr"),g=0;
+ rows.forEach(function(r,i){var el=r.querySelector("select,input"),v=norm(el.value),good,msg;
+  if(n==="1"){good=v===A1[i][1];msg=good?"Corect.":(v?"Tipul corect: „"+CATS[A1[i][1]].n.toLowerCase()+"”.":"Alegeți tipul.")}
+  else if(n==="2"){good=A2[i][2](v);msg=good?"Corect.":(v?A2[i][1]:"Introduceți răspunsul.")}
+  else{good=v!==""&&+v===A3[i][2];msg=good?"Corect.":(v===""?"Introduceți un număr.":"Greșit. Verificați încă o dată.")}
+  if(good)g++;setRow(r,good,msg)});
+ $("R"+n).textContent="Rezultat: "+g+" din "+rows.length}});
+</script>
+</body>
+</html>
