@@ -8,7 +8,7 @@ addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'
 window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
 if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
 addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
 </script><title>Анкета: мои цифровые умения</title>
 <meta name="description" content="Анкета самооценки цифровых умений для учеников на уроках информатики, на русском и румынском. Ученик отмечает десять утверждений по шкале от 1 до 5 и получает короткий код для учителя. Синее оформление в стиле среды Turbo Pascal. Chestionar de autoevaluare a competențelor digitale.">
 <meta name="viewport" content="width=device-width,initial-scale=1">

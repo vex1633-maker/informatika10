@@ -8,7 +8,7 @@ addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'
 window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
 if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
 addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
 </script><title>Таможня типов</title>
 <meta name="description" content="Тренажёр по информатике для 10 класса на русском и румынском: простые типы данных Pascal. Четыре поста: идентичные и совместимые типы, множество значений и операции, ord, pred и succ на ленте значений, маршрут описания const, type и var по синтаксической диаграмме.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -110,14 +110,14 @@ function lay(n,sel){switch(n.t){
  case'A':{const it=n.xs.map(x=>lay(x,sel)),W=Math.max(...it.map(i=>i.w)),o=[0];for(let k=1;k<it.length;k++)o.push(o[k-1]+it[k-1].dn+14+it[k].up);return{w:W+4*R,up:it[0].up,dn:o.at(-1)+it.at(-1).dn,d:(x,y)=>it.map((i,k)=>{const Y=y+o[k],b=x+2*R,e=b+W;return(k?`<path class="trk" d="M${x} ${y}q${R} 0 ${R} ${R}V${Y-R}q0 ${R} ${R} ${R}M${e} ${Y}q${R} 0 ${R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`:ln(x,y,b)+ln(e,y,e+2*R))+i.d(b,Y)+ln(b+i.w,Y,e)}).join('')}}
  default:{const i=lay(n.x,sel),h=i.up+12,q=i.dn+12;return{w:i.w+4*R,up:h+3,dn:n.t=='R'?q+4:i.dn,d:(x,y)=>{const b=x+2*R,e=b+i.w;return ln(x,y,b)+i.d(b,y)+ln(e,y,e+2*R)+`<path class="trk" d="M${x} ${y}q${R} 0 ${R} ${-R}V${y-h+R}q0 ${-R} ${R} ${-R}H${e}q${R} 0 ${R} ${R}V${y-R}q0 ${R} ${R} ${R}"/>`+tri((b+e)/2,y-h,1)+(n.t=='R'?`<path class="trk" d="M${e} ${y}q${R} 0 ${R} ${R}V${y+q-R}q0 ${R} ${-R} ${R}H${b}q${-R} 0 ${-R} ${-R}V${y+R}q0 ${-R} ${R} ${-R}"/>`+tri((b+e)/2,y+q,-1):'')}}}}}
 function draw(el,tree,sel){const L=tree?lay(tree,sel):{w:120,up:17,dn:17,d:(x,y)=>ln(x,y,x+120)},W=L.w+84,H=L.up+L.dn+24,y=L.up+12;el.innerHTML=`<svg class="rr" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Синтаксическая диаграмма','Diagramă sintactică')}"><path class="trk" d="M12 ${y-10}v20M${W-17} ${y-10}v20M${W-12} ${y-10}v20"/>${ln(12,y,42,1)}${L.d(42,y)}${ln(42+L.w,y,W-17,1)}</svg>`}
-const LESSON='../index.html#urok-bnf';
+const LESSON='index.html#urok-bnf';
 function setLang(l){if(l!='ru'&&l!='ro')return;const was=lang;lang=l;document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.ariaPressed=b.lang==l);document.querySelectorAll('[data-ru]').forEach(e=>e.innerHTML=e.dataset[l]);render(was)}
 document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b){try{pageStore.setItem('inf10-lang',b.lang)}catch{}setLang(b.lang)}};
 /* внутри сайта язык приходит от переключателя RU / RO */
 (async()=>{try{const e=await window.kit?.use?.('embed');if(!e)return;const f=i=>{if(i?.lang)setLang(i.lang)};f(await e.input?.());e.onInput?.(f);e.fit?.(true)}catch{}})();
 /* уроки модуля 4 и разбор описаний const / type / var */
 const LS={dan:['dan','Концепция данных','Conceptul de date'],sov:['sov','Идентичные, совместимые и перечисляемые типы','Tipuri identice, compatibile și enumerare'],por:['por','Порядковые и интервальные типы','Tipuri ordinale și subdomeniu'],kon:['kon','Константы, типы, переменные','Constante, tipuri, variabile']};
-const ll=k=>`<a href="../index.html#urok-${LS[k][0]}">${t('«'+LS[k][1]+'»','„'+LS[k][2]+'”')}</a>`;
+const ll=k=>`<a href="index.html#urok-${LS[k][0]}">${t('«'+LS[k][1]+'»','„'+LS[k][2]+'”')}</a>`;
 const PKW='program var const type begin end if then else for to downto do while repeat until case of and or not div mod procedure function array record label in goto with nil set packed file'.split(' ');
 const PST={integer:{k:'int'},real:{k:'real'},char:{k:'char'},boolean:{k:'bool'},string:{k:'str'}};
 const pv=(ty,v)=>{const b=ty.b||ty;return b.k=='enum'?b.v[v]:b.k=='char'?`'${String.fromCharCode(v)}'`:b.k=='bool'?String(!!v):b.k=='str'?`'${v}'`:String(v)};

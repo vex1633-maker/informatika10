@@ -10,7 +10,7 @@ addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'
 window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
 if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
 addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vânătoarea de buguri</title>
@@ -267,7 +267,7 @@ textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
   </div>
 </div>
 
-<script src="../qr.js"></script><script>window.QRCode=function(el,o){const q=qrcode(0,"M");q.addData(o.text);q.make();el.innerHTML=q.createSvgTag({scalable:true})};QRCode.CorrectLevel={}</script>
+<script src="qr.js"></script><script>window.QRCode=function(el,o){const q=qrcode(0,"M");q.addData(o.text);q.make();el.innerHTML=q.createSvgTag({scalable:true})};QRCode.CorrectLevel={}</script>
 <script>
 {
 const PIN='1010', KEY='bug10-v1', SALT='bug-10-informatika';

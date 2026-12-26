@@ -419,10 +419,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#urok-"
 const drop=()=>{try{live?.remove()}catch{}live=null;$('box').textContent=''};
 const WIN=["bnf", "kon", "ohota", "osn", "otl", "prob", "prob5", "vyr"];
 addEventListener('message',e=>{if(e.data&&e.data.inf10=='h'&&live&&e.source==live.f.contentWindow)live.f.style.height=e.data.h+'px'});
-const open=(k,x)=>{cur=k;drop();const url='m/'+k+(lang=='ro'&&x.ro?'-ro':'')+'.html'+(x.bi?'?lang='+lang:'');$('vt').textContent=T(x.t);$('back').href='#'+(from||x.s);$('hint').hidden=!x.g;$('solo').href=url;
+const open=(k,x)=>{cur=k;drop();const url=k+(lang=='ro'&&x.ro?'-ro':'')+'.html'+(x.bi?'?lang='+lang:'');$('vt').textContent=T(x.t);$('back').href='#'+(from||x.s);$('hint').hidden=!x.g;$('solo').href=url;
 const i=L.findIndex(l=>l[0]==k);for(const[b,l]of[['prev',i<0?0:L[i-1]],['next',i<0?0:L[i+1]]]){$(b).hidden=!l;if(l)$(b).href='#urok-'+l[0]}
 const f=document.createElement('iframe');f.id='doc-'+k;f.title=T(x.t);f.src=url;if(WIN.includes(k))f.className='tall';$('box').append(f);
-live={f,remove(){f.remove()},lang(){f.title=T(x.t);f.contentWindow.postMessage({inf10:'lang',lang},'*');$('solo').href='m/'+k+'.html?lang='+lang}}};
+live={f,remove(){f.remove()},lang(){f.title=T(x.t);f.contentWindow.postMessage({inf10:'lang',lang},'*');$('solo').href=k+'.html?lang='+lang}}};
 const route=()=>{const h=location.hash.slice(1),k=h.startsWith('urok-')?h.slice(5):'',x=X[k];$('view').hidden=!x;$('home').hidden=!!x;
 if(x){if(cur!=k)open(k,x);refl();scrollTo({top:0,behavior:'instant'});$('vt').focus({preventScroll:true})}else{cur='';from='';drop();faces();refl();const t=$(h);t?t.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'})}};
 {const u=location.href.split(/[?#]/)[0].replace(/index\.html$/,''),q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x+4} ${y+4}h1v1h-1z`;$('qrp').setAttribute('d',p);document.querySelectorAll('.qrs').forEach(e=>e.setAttribute('viewBox',`0 0 ${n+8} ${n+8}`));$('qru').textContent=u.replace(/^https?:\/\//,'')}

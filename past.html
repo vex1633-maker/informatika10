@@ -10,7 +10,7 @@ addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'
 window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
 if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
 addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
 </script>
 <title>Паскаль-тренажёр</title>
 <meta name="description" content="Тренажёр набора программ на Pascal для 10 класса: выберите программу, наберите её и сравните с эталоном построчно. На русском и румынском.">

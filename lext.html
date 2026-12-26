@@ -8,7 +8,7 @@ addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'
 window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
 if(inside&&true){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
 addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
 </script><title>Тренажёр лексических единиц</title>
 <meta name="description" content="Тренажёр по лексическим единицам языка Pascal для 10 класса: определить вид единицы и записать её самому, с проверкой и пояснением. На русском и румынском.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

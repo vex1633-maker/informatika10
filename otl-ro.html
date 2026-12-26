@@ -10,7 +10,7 @@ addEventListener('message',e=>{if(e.source==parent&&e.data&&e.data.inf10=='lang'
 window.kit={use:async n=>n=='embed'?{input:async()=>q?{lang:q}:null,onInput:f=>{on=f},fit(){}}:null};
 if(inside&&false){let h=0;const send=()=>{const n=Math.ceil(document.documentElement.getBoundingClientRect().height);if(n!=h)parent.postMessage({inf10:'h',h:h=n},'*')};
 addEventListener('DOMContentLoaded',()=>{new ResizeObserver(send).observe(document.documentElement);send()});addEventListener('load',send)}
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('../index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(u.startsWith('index.html'))a.target='_top';else if(/^https?:/.test(u))a.target='_blank'},true)})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Depanarea programelor în Pascal</title>
@@ -455,7 +455,7 @@ textarea.ed:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <li>Găsiți și corectați trei greșeli: <code>var r: integer; s: integer; begin readln(r) s := 3.14 * r^2; writeln(s:0:2); end.</code></li>
  </ol>
 </div></section>
-<script src="../qr.js"></script>
+<script src="qr.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
